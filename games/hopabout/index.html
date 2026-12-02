@@ -282,6 +282,7 @@ function sfx(name, pitch) {
     case 'stomp': tone(fxBus, 90, 40, t, 0.5, 'sine', 0.35); noise(fxBus, t, 0.3, 0.4, 200, 0.7); break;
     case 'chomp': tone(fxBus, 320, 90, t, 0.16, 'square', 0.07); tone(fxBus, 280, 80, t + 0.1, 0.12, 'square', 0.06); break;
     case 'caw': tone(fxBus, 900, 480, t, 0.16, 'sawtooth', 0.05); tone(fxBus, 860, 460, t + 0.2, 0.16, 'sawtooth', 0.05); break;
+    case 'slide': noise(fxBus, t, 0.28, 0.12, 3200, 0.8); tone(fxBus, 1200, 700, t, 0.22, 'sine', 0.04); break;
     case 'pickup': tone(fxBus, 880, 880, t, 0.1, 'sine', 0.08); tone(fxBus, 1320, 1320, t + 0.07, 0.1, 'sine', 0.08); tone(fxBus, 1760, 1760, t + 0.14, 0.16, 'sine', 0.08); break;
     case 'shield': tone(fxBus, 640, 300, t, 0.28, 'triangle', 0.12); break;
     case 'tug': tone(fxBus, 200, 150, t, 0.12, 'square', 0.05); break;
@@ -387,7 +388,11 @@ function pickKind() {
   return 'double';
 }
 function makeLane(r) {
-  const d = Math.min(1, r / 200);
+  const d = Math.min(1, Math.pow(r / 320, 1.4));
+  if (mod(r, 120) >= 105 && mod(r, 120) < 108) {
+    gen.type = 'meadow'; gen.left = 0;
+    return { type: 'meadow', decor: makeDecor(ri(4, 7)), pick: mod(r, 120) === 106 ? { c: ri(0, COLS - 1), k: pickKind(), taken: false } : null };
+  }
   if (gen.left <= 0) {
     const prev = gen.type;
     if (prev === 'meadow') gen.type = (r > 20 && Math.random() < 0.14) ? 'giant' : (Math.random() < 0.55 ? 'path' : 'river');
@@ -397,12 +402,19 @@ function makeLane(r) {
   }
   gen.left--;
   if (gen.type === 'meadow') {
-    return { type: 'meadow', decor: makeDecor(ri(4, 7)), pick: (r >= 8 && Math.random() < 0.2) ? { c: ri(0, COLS - 1), k: pickKind(), taken: false } : null };
+    if (r >= 150 && Math.random() < (r < 165 ? 0.5 : 0.25)) return { type: 'meadow', ice: true, decor: [], pick: null };
+    return { type: 'meadow', decor: makeDecor(ri(4, 7)), pick: (r >= 8 && Math.random() < 0.28) ? { c: ri(0, COLS - 1), k: pickKind(), taken: false } : null };
   }
   if (gen.type === 'giant') return { type: 'giant', dir: Math.random() < 0.5 ? 1 : -1, phase: 'wait', t: rand(1.5, 4), gx: 0 };
   if (gen.type === 'path') {
     const dir = Math.random() < 0.7 ? -gen.path : (Math.random() < 0.5 ? 1 : -1);
     gen.path = dir;
+    if (r >= 50 && Math.random() < (r < 62 ? 0.6 : 0.2)) {
+      const spd = rand(1.8, 2.5) * (1 + 0.5 * d), x0 = rand(-M, COLS + M);
+      const foxes = [0, 1].map(k => ({ x: mod(x0 + k * L / 2 + M, L) - M, dir, spd, t: rand(0.8, 2.6) + k, stop: 0 }));
+      const decor = []; for (let i = 0; i < 10; i++) decor.push({ x: rand(-M, COLS + M), y: rand(0.15, 0.9), s: rand(0.6, 1.3) });
+      return { type: 'path', v: dir * spd, objs: [], extra: [], decor, foxes };
+    }
     const roll = Math.random();
     let kind, v, objs;
     if (roll < 0.34) { kind = 'elf'; v = rand(2.4, 3.4) * (1 + 0.8 * d); objs = fill(1, 1, 3, 6.5 - 1.5 * d); }
@@ -442,10 +454,21 @@ function objUnder(l, x) {
   for (const o of l.objs) { const ox = objX(l, o); if (x >= ox - 0.12 && x <= ox + o.w + 0.12) return o; }
   return null;
 }
+function stepFoxes(l, wdt) {
+  for (const f of l.foxes) {
+    if (f.stop > 0) { f.stop -= wdt; if (f.stop <= 0) f.dir = -f.dir; }
+    else {
+      f.x += f.dir * f.spd * wdt; f.t -= wdt;
+      if (f.t <= 0) { f.stop = 0.45; f.t = rand(1.4, 3); }
+    }
+    if (f.x >= COLS + M) f.x -= L; else if (f.x < -M) f.x += L;
+  }
+}
 function updateLanes(wdt) {
   const a = Math.max(0, Math.floor(camRow) - 2), b = Math.min(genRow - 1, Math.ceil(camRow + V) + 2);
   for (let r = a; r <= b; r++) {
     const l = lanes.get(r); if (!l) continue;
+    if (l.foxes) stepFoxes(l, wdt);
     if (l.type === 'giant') {
       l.t -= wdt;
       if (l.phase === 'wait') {
@@ -481,7 +504,7 @@ function makePlayer(i, col) {
     i, x: col + 0.5, row: 1, fx: 0, frow: 1, tx: 0, hop: -1, hopDur: HOP, hrows: 1, queued: 0, qclk: 0,
     alive: true, death: null, deathT: 0, dx: 0, drow: 0, score: 0, streak: 0, mult: 1,
     shield: false, invT: 0, dblT: 0, tug: 0, press: null, pressAt: 0, pressClock: 0, atk: 0,
-    started: false, idleT: 0, beatFlash: 0, cawed: false
+    started: false, idleT: 0, beatFlash: 0, cawed: false, nextMile: 50
   }, LOOK[i]);
 }
 function startGame(m) {
@@ -489,7 +512,7 @@ function startGame(m) {
   resetWorld();
   players = m === 1 ? [makePlayer(0, 4)] : [makePlayer(0, 2), makePlayer(1, 6)];
   camRow = camTarget = 1 - Math.floor(V * 0.36);
-  overTimer = 0; shake = 0; slowT = 0; fog = [0, 0]; pops = []; creepOn = false;
+  overTimer = 0; shake = 0; slowT = 0; fog = [0, 0]; pops = []; creepOn = false; banner = null;
   buildHud();
   pauseBtn.classList.remove('hidden');
   showScreen(null);
@@ -497,6 +520,15 @@ function startGame(m) {
   startBeat();
 }
 function pop(p, text, color) { pops.push({ x: p.x, row: p.row, text, color, t: 0 }); }
+let banner = null;
+function milestone(p) {
+  const m = p.nextMile, bonus = m / 5;
+  p.nextMile += 50;
+  p.score += bonus;
+  pop(p, '+' + bonus, '#ffe39a');
+  sfx('pickup');
+  if (!banner || banner.m < m) banner = { m, text: 'Row ' + m + '!', sub: (m === 50 ? 'Foxes ahead · ' : m === 150 ? 'Frost ahead · ' : '') + '+' + bonus + ' bonus', t: 0 };
+}
 
 /* ---- input ---- */
 function playerFor(clientX) {
@@ -539,6 +571,7 @@ function doHop(p, rows, clk) {
   const pts = rows * p.mult * (p.dblT > 0 ? 2 : 1);
   p.score += pts;
   p.fx = p.x; p.frow = p.row; p.row += rows; p.hrows = rows;
+  if (p.row >= p.nextMile) milestone(p);
   p.hopDur = rows === 2 ? LONG : HOP;
   p.started = true; p.idleT = 0; p.cawed = false; creepOn = true;
   const l = lane(p.row);
@@ -590,8 +623,17 @@ function kill(p, type) {
   shake = Math.max(shake, 0.3);
   sfx({ bonk: 'bonk', stomp: 'stomp', splash: 'splash', bitten: 'chomp', raven: 'caw', poof: 'poof' }[type] || 'bonk');
 }
+function slide(p) {
+  p.fx = p.x; p.frow = p.row; p.row += 1; p.hrows = 1;
+  p.hopDur = HOP * 1.6; p.slide = true; p.hop = 0;
+  const l = lane(p.row);
+  p.tx = l.type === 'river' ? p.x : clamp(Math.round(p.x - 0.5) + 0.5, 0.5, COLS - 0.5);
+  sfx('slide');
+  if (p.row >= p.nextMile) milestone(p);
+}
 function land(p) {
   const l = lane(p.row);
+  if (l.ice) { slide(p); return; }
   if (l.type === 'river') {
     const o = objUnder(l, p.x);
     if (!o) { kill(p, 'splash'); return; }
@@ -617,9 +659,9 @@ function stepPlayer(p, dt, wdt) {
     const t = Math.min(1, p.hop);
     p.x = p.fx + (p.tx - p.fx) * t;
     if (p.hop >= 1) {
-      p.hop = -1; p.x = p.tx;
+      p.hop = -1; p.x = p.tx; p.slide = false;
       land(p);
-      if (p.alive && p.queued) { const q = p.queued; p.queued = 0; doHop(p, q, p.qclk); }
+      if (p.alive && p.queued && p.hop < 0) { const q = p.queued; p.queued = 0; doHop(p, q, p.qclk); }
     }
   } else {
     const l = lane(p.row);
@@ -639,11 +681,11 @@ function stepPlayer(p, dt, wdt) {
     if (l.type === 'path') {
       for (const o of l.objs) if (hitKind(o.kind, objX(l, o), o.w, p.x)) { hurt(p, 'bonk'); break; }
       if (p.alive) for (const e of l.extra) if (hitKind('elf', e.x, 1, p.x)) { hurt(p, 'bonk'); break; }
+      if (p.alive && l.foxes) for (const f of l.foxes) if (hitKind('fox', f.x, 1, p.x)) { hurt(p, 'bonk'); break; }
     } else if (l.type === 'giant' && l.phase === 'go') {
       if (p.x + 0.24 > l.gx + 0.3 && p.x - 0.24 < l.gx + GIANT_W - 0.3) hurt(p, 'stomp');
     }
   }
-  if (p.alive && p.hop < 0 && p.idleT > 8.5) kill(p, 'raven');
 }
 function update(dt) {
   RT += dt;
@@ -662,16 +704,16 @@ function update(dt) {
   if (alive.length) {
     const lead = Math.max(...alive.map(p => p.row));
     camTarget = Math.max(camTarget, lead - Math.floor(V * 0.36));
-    if (creepOn) camTarget += Math.min(0.75, 0.32 + lead * 0.002) * wdt;
+    if (creepOn) camTarget += Math.min(0.7, 0.26 + lead * 0.0012) * wdt;
   }
   camRow += (camTarget - camRow) * Math.min(1, dt * 4);
   for (const p of alive) {
-    if (p.hop < 0 && p.row < camRow - 0.55) kill(p, 'raven');
-    else if ((p.row < camRow + 1.2 || p.idleT > 6.8) && !p.cawed) { p.cawed = true; sfx('caw'); }
+    if (p.hop < 0 && p.row < camRow - 0.55) kill(p, 'behind');
   }
   for (const q of pops) q.t += dt;
   pops = pops.filter(q => q.t < 0.9);
   cleanup();
+  if (banner) { banner.t += dt; if (banner.t > 2) banner = null; }
   updateHud();
   if (players.every(p => !p.alive)) { overTimer += dt; if (overTimer > 1.3) endGame(); }
 }
@@ -722,6 +764,15 @@ function drawLaneBg(r) {
   const l = lane(r), below = lane(r - 1), above = lane(r + 1);
   if (l.type === 'meadow') {
     ctx.fillStyle = (r & 1) ? '#a9c18b' : '#b4ca96'; ctx.fillRect(0, y, W, cs + 1);
+    if (l.ice) {
+      ctx.fillStyle = (r & 1) ? '#bcdcea' : '#c8e3ef'; ctx.fillRect(0, y, W, cs + 1);
+      ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = Math.max(1.5, cs * 0.04); ctx.lineCap = 'round';
+      for (let i = 0; i < 7; i++) {
+        const sx = colX(mod(i * 2.9 + r * 1.3, COLS + 2) - 1), sy = y + cs * (0.2 + 0.6 * ((i * 0.41 + r * 0.17) % 1));
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + cs * 0.5, sy - cs * 0.06); ctx.stroke();
+        glow(sx + cs * 0.25, sy, cs * 0.3, '220,240,255', 0.5);
+      }
+    }
     for (const t of l.decor) {
       const tx = colX(t.x), ty = y + t.y * cs, s = t.s * cs;
       if (t.k === 0) {
@@ -952,6 +1003,35 @@ function drawSerpent(o, ox, y, dir) {
   ctx.fillStyle = INK; ell(ex + dir * u * 0.01, ey, u * 0.03, u * 0.06); ctx.fill();
   glow(ex, ey, u * 0.38, '200,255,170', 0.85, u * 0.035);
 }
+function drawFox(f, y) {
+  const u = cs, dir = f.dir, cx = colX(f.x + 0.5), base = y + u * 0.82;
+  const run = f.stop > 0 ? 0 : Math.sin(T * 18 + f.x * 2), crouch = f.stop > 0 ? u * 0.05 : 0;
+  ctx.fillStyle = 'rgba(0,0,0,.18)'; ell(cx, base + u * 0.02, u * 0.34, u * 0.06); ctx.fill();
+  ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1.5, u * 0.05); ctx.lineCap = 'round';
+  ctx.beginPath();
+  for (const s of [-1, 1]) { const lx = cx + s * u * 0.14; ctx.moveTo(lx, base - u * 0.14); ctx.lineTo(lx + run * s * u * 0.06, base); }
+  ctx.stroke();
+  const tx = cx - dir * u * 0.36, ty = base - u * 0.3 + crouch;
+  ctx.fillStyle = '#e07a3a'; ell(tx, ty, u * 0.2, u * 0.1, -dir * 0.5 + run * 0.15); F();
+  ctx.fillStyle = '#fffaf0'; ell(tx - dir * u * 0.15, ty - u * 0.06, u * 0.07, u * 0.055); ctx.fill();
+  ctx.fillStyle = '#e07a3a'; ell(cx, base - u * 0.24 + crouch, u * 0.26, u * 0.13); F();
+  const hx = cx + dir * u * 0.26, hy = base - u * 0.36 + crouch;
+  for (const s of [-1, 1]) {
+    const ex = hx + s * u * 0.08;
+    ctx.beginPath(); ctx.moveTo(ex - u * 0.05, hy - u * 0.06); ctx.lineTo(ex, hy - u * 0.22); ctx.lineTo(ex + u * 0.05, hy - u * 0.06); ctx.closePath(); F();
+  }
+  ell(hx, hy, u * 0.13, u * 0.11); F();
+  ctx.fillStyle = '#fffaf0';
+  ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + dir * u * 0.22, hy + u * 0.03); ctx.lineTo(hx, hy + u * 0.1); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = INK; ell(hx + dir * u * 0.22, hy + u * 0.03, u * 0.03, u * 0.03); ctx.fill();
+  ell(hx + dir * u * 0.05, hy - u * 0.03, u * 0.025, u * 0.03); ctx.fill();
+  glow(hx + dir * u * 0.05, hy - u * 0.03, u * 0.3, '255,190,120', 0.7, u * 0.03);
+  if (f.stop > 0) {
+    ctx.font = Math.round(u * 0.45) + 'px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = Math.max(3, u * 0.08); ctx.strokeStyle = INK; ctx.strokeText('!', hx, hy - u * 0.42);
+    ctx.fillStyle = '#ffe39a'; ctx.fillText('!', hx, hy - u * 0.42);
+  }
+}
 function drawPick(pk, y) {
   const cx = colX(pk.c + 0.5), cy = y + cs * 0.45 + Math.sin(RT * 3 + pk.c) * cs * 0.05, R = cs * 0.24, info = PICK[pk.k];
   ctx.fillStyle = 'rgba(0,0,0,.15)'; ell(cx, y + cs * 0.82, R * 0.8, cs * 0.06); ctx.fill();
@@ -985,6 +1065,7 @@ function drawRowObjects(r) {
       else drawBoulder(ox, y);
     }
     for (const e of l.extra) drawElf(e.x, y, Math.sign(e.v) || 1, e.c);
+    if (l.foxes) for (const f of l.foxes) drawFox(f, y);
   } else if (l.type === 'river') {
     const dir = Math.sign(l.v) || 1;
     for (const o of l.objs) {
@@ -1032,7 +1113,7 @@ function drawCreature(cx, cy, p, sx, sy, alpha, dead) {
 }
 function pVis(p) {
   if (p.hop >= 0) {
-    const t = Math.min(1, p.hop), hgt = p.hrows === 2 ? 0.7 : 0.38;
+    const t = Math.min(1, p.hop), hgt = p.slide ? 0 : p.hrows === 2 ? 0.7 : 0.38;
     return { vr: p.frow + (p.row - p.frow) * t, lift: Math.sin(Math.PI * t) * hgt * cs, t };
   }
   return { vr: p.row, lift: 0, t: 0 };
@@ -1108,7 +1189,7 @@ function drawDeath(p) {
       const rad = cs * (0.12 + t * 0.9 + k * 0.14);
       ell(cx, y + cs * 0.55, rad, rad * 0.45); ctx.stroke();
     }
-  } else if (p.death === 'poof') {
+  } else if (p.death === 'poof' || p.death === 'behind') {
     if (t < 0.3) drawCreature(cx, y + cs * 0.52, p, 1 + t * 2, 1 + t * 2, 1 - t / 0.3, true);
     ctx.fillStyle = 'rgba(255,250,240,' + Math.max(0, 0.9 - t).toFixed(3) + ')';
     for (let k = 0; k < 6; k++) { const a = k * 1.047; ell(cx + Math.cos(a) * cs * (0.2 + t), y + cs * 0.5 + Math.sin(a) * cs * (0.2 + t) * 0.6, cs * 0.12, cs * 0.1); ctx.fill(); }
@@ -1172,6 +1253,22 @@ function drawPops() {
   }
   ctx.globalAlpha = 1;
 }
+function drawBanner() {
+  if (!banner || state !== 'play') return;
+  const t = banner.t;
+  const a = t < 0.2 ? t / 0.2 : t > 1.5 ? Math.max(0, 1 - (t - 1.5) / 0.5) : 1;
+  const s = t < 0.25 ? 0.6 + 0.4 * (t / 0.25) : 1;
+  ctx.save();
+  ctx.globalAlpha = a; ctx.translate(W / 2, H * 0.3); ctx.scale(s, s);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+  ctx.font = Math.round(cs * 1.1) + 'px ' + FONT;
+  ctx.lineWidth = Math.max(4, cs * 0.16); ctx.strokeStyle = INK; ctx.strokeText(banner.text, 0, 0);
+  ctx.fillStyle = '#ffe39a'; ctx.fillText(banner.text, 0, 0);
+  ctx.font = Math.round(cs * 0.45) + 'px ' + FONT;
+  ctx.lineWidth = Math.max(3, cs * 0.1); ctx.strokeText(banner.sub, 0, cs * 0.8);
+  ctx.fillStyle = '#fffaf0'; ctx.fillText(banner.sub, 0, cs * 0.8);
+  ctx.restore();
+}
 function drawHints() {
   if (state !== 'play') return;
   const a = 0.65 + 0.35 * Math.sin(RT * 5);
@@ -1202,14 +1299,13 @@ function draw() {
   const sk = sky(camRow + V * 0.5); G = sk.g;
   const r0 = Math.floor(camRow) - 1, r1 = Math.ceil(camRow + V) + 3;
   for (let r = r1; r >= r0; r--) drawLaneBg(r);
-  for (const p of players) if (!p.alive && p.death !== 'raven' && p.death !== 'poof') drawDeath(p);
+  for (const p of players) if (!p.alive && p.death !== 'raven' && p.death !== 'poof' && p.death !== 'behind') drawDeath(p);
   for (let r = r1; r >= r0; r--) {
     drawRowObjects(r);
     for (const p of players) if (p.alive && Math.round(pVis(p).vr) === r) drawPlayer(p);
   }
   if (mode === 'coop' && players.length === 2 && state !== 'menu') drawRope();
-  for (const p of players) if (!p.alive && (p.death === 'raven' || p.death === 'poof') && p.deathT < 2) drawDeath(p);
-  if (state === 'play') drawRavenWarnings();
+  for (const p of players) if (!p.alive && (p.death === 'raven' || p.death === 'poof' || p.death === 'behind') && p.deathT < 2) drawDeath(p);
   if (x0 > 0) {
     ctx.fillStyle = 'rgba(30,35,30,.35)';
     ctx.fillRect(-20, -20, x0 + 20, H + 40);
@@ -1242,6 +1338,7 @@ function draw() {
     ctx.setLineDash([]);
   }
   drawPops();
+  drawBanner();
   drawHints();
   ctx.restore();
 }
@@ -1306,7 +1403,7 @@ function renderBest() {
   const b = board();
   $('bestLine').textContent = b.length ? 'Best: ' + b[0].s + ' by ' + b[0].n : '';
 }
-const DEATH_TITLE = { bonk: 'Bonked', stomp: 'Stomped', splash: 'Splash', bitten: 'Chomped', raven: 'Snatched', poof: 'Tangled' };
+const DEATH_TITLE = { bonk: 'Bonked', stomp: 'Stomped', splash: 'Splash', bitten: 'Chomped', raven: 'Snatched', poof: 'Tangled', behind: 'Left behind' };
 function endGame() {
   state = 'over';
   stopBeat();
