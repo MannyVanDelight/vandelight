@@ -256,6 +256,40 @@ body.sheet-open { overflow: hidden }
 .toast[hidden] { display: none }
 @media (prefers-reduced-motion: no-preference) { .sheet { animation: up .18s ease-out } @keyframes up { from { transform: translateY(24px); opacity: .6 } } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important } }
+
+/* Labels only shown on desktop (.d) or only on phones (.m) */
+.m { display: none }
+
+/* Phones: everything visible without sliding, edges aligned, larger tap targets */
+@media (max-width: 640px) {
+  .wrap { padding-top: 24px }
+  .d { display: none }
+  .m { display: inline }
+  .btn, .chip, .seg button { min-height: 44px }
+  details.more summary { padding: 10px 0 }
+
+  /* Section bar: two rows (3 + 2), stuck to the top while scrolling */
+  .tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: grid; grid-template-columns: repeat(6, 1fr); gap: 1px; background: var(--hair); overflow: visible; box-shadow: 0 6px 12px -10px rgba(14,14,15,.25) }
+  .tab { border: 0; padding: 10px 4px; grid-column: span 2 }
+  .tab:nth-child(n+4) { grid-column: span 3 }
+
+  /* Role filter: "All roles" full width, then even pairs */
+  .filters { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--hair); width: 100% }
+  .chip { border: 0; padding: 8px 6px }
+  .chip:first-child { grid-column: 1 / -1 }
+  .findrow { flex-direction: column; align-items: stretch; gap: 8px }
+  .findrow .search { max-width: none; flex: none }
+
+  /* Pre-flight */
+  .highlight { max-height: none; overflow: visible }
+  .btnrow.pair { display: grid; grid-template-columns: 1fr 1fr; align-self: stretch !important }
+  .btnrow.pair .btn.ghost { border-color: var(--hair) }
+
+  /* Fill-in sheet: main action on top, Close at the bottom, all full width */
+  .sheet .actions { flex-direction: column-reverse; align-items: stretch }
+  .sheet .actions .btnrow { flex-direction: column-reverse; align-items: stretch }
+  .sheet .actions .btn { width: 100% }
+}
 </style>
 </head>
 <body>
@@ -274,10 +308,10 @@ body.sheet-open { overflow: hidden }
 
   <nav class="tabs" role="tablist" aria-label="Kit sections">
     <button class="tab" role="tab" id="tab-prompts" aria-controls="panel-prompts" aria-selected="true">Prompts</button>
-    <button class="tab" role="tab" id="tab-check" aria-controls="panel-check" aria-selected="false" tabindex="-1">Pre-flight check</button>
-    <button class="tab" role="tab" id="tab-auto" aria-controls="panel-auto" aria-selected="false" tabindex="-1">Automate safely</button>
+    <button class="tab" role="tab" id="tab-check" aria-controls="panel-check" aria-selected="false" tabindex="-1">Pre-flight<span class="d"> check</span></button>
+    <button class="tab" role="tab" id="tab-auto" aria-controls="panel-auto" aria-selected="false" tabindex="-1">Automate<span class="d"> safely</span></button>
     <button class="tab" role="tab" id="tab-safe" aria-controls="panel-safe" aria-selected="false" tabindex="-1">Safe use</button>
-    <button class="tab" role="tab" id="tab-session" aria-controls="panel-session" aria-selected="false" tabindex="-1">Run a session</button>
+    <button class="tab" role="tab" id="tab-session" aria-controls="panel-session" aria-selected="false" tabindex="-1"><span class="d">Run a </span><span class="m">S</span><span class="d">s</span>ession</button>
   </nav>
 
   <!-- PROMPTS -->
@@ -313,7 +347,7 @@ body.sheet-open { overflow: hidden }
             <label for="pfNames">Names to always remove (optional, comma separated)</label>
             <input id="pfNames" type="text" placeholder="e.g. Harbourview, Aroha" autocomplete="off">
           </div>
-          <div class="btnrow" style="align-self:end">
+          <div class="btnrow pair" style="align-self:end">
             <button type="button" class="btn" id="pfExample">Load an example</button>
             <button type="button" class="btn ghost" id="pfClear">Clear everything</button>
           </div>
@@ -576,13 +610,19 @@ body.sheet-open { overflow: hidden }
 
   /* ---------- Tabs ---------- */
   var tabs = $$(".tab");
+  // Brings the start of the section into view, just under the bar (which sticks on phones).
+  function toSectionTop() {
+    var head = $("header.top"), y = head.offsetTop + head.offsetHeight;
+    if (window.scrollY > y) window.scrollTo({ top: y });
+  }
   function selectTab(tab, focus) {
     tabs.forEach(function (t) {
       var on = t === tab;
       t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1;
       document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
     });
-    if (focus) tab.focus();
+    if (focus) tab.focus({ preventScroll: true });
+    toSectionTop();
   }
   tabs.forEach(function (t, i) {
     t.addEventListener("click", function () { selectTab(t, false); });
@@ -600,7 +640,6 @@ body.sheet-open { overflow: hidden }
     if (!a) return;
     e.preventDefault();
     selectTab(document.getElementById(a.getAttribute("data-goto")), true);
-    window.scrollTo({ top: 0 });
   });
 
   /* ---------- Scanner: finds sensitive details in text, all in the browser ---------- */
@@ -806,7 +845,7 @@ body.sheet-open { overflow: hidden }
   var filtersEl = $("#filters"), listEl = $("#list"), countEl = $("#count"), qEl = $("#q");
   function withMarks(s) { return esc(s).replace(/\[([^\]]+)\]/g, "<mark>[$1]</mark>"); }
   function renderFilters() {
-    filtersEl.innerHTML = ROLES.map(function (r) { return '<button type="button" class="chip" data-role="' + r[0] + '" aria-pressed="' + (state.role === r[0]) + '">' + esc(r[1]) + "</button>"; }).join("");
+    filtersEl.innerHTML = ROLES.map(function (r) { return '<button type="button" class="chip" data-role="' + r[0] + '" aria-pressed="' + (state.role === r[0]) + '">' + esc(r[1]) + (r[0] === "all" ? '<span class="m"> roles</span>' : "") + "</button>"; }).join("");
   }
   function matches(p) {
     if (state.role !== "all" && p.role !== state.role) return false;
@@ -906,7 +945,7 @@ body.sheet-open { overflow: hidden }
     var text = assembled();
     fill.opener = null; closeFill();
     pfIn.value = text; pfAns.value = ""; pf.ticked = {}; pfScan();
-    selectTab($("#tab-check"), true); window.scrollTo({ top: 0 });
+    selectTab($("#tab-check"), true);
   });
 
   /* ---------- Automate tab ---------- */
