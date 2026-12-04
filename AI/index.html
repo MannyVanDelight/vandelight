@@ -53,7 +53,6 @@ h1 { font-family: var(--serif); font-weight: 300; font-size: clamp(28px, 4.4vw, 
 .tab:first-child { border-left: 0 }
 .tab:hover { color: var(--ink); background: var(--paper) }
 .tab[aria-selected="true"] { background: var(--gold); color: var(--white); cursor: default }
-.tab .new { font-size: 8.5px; letter-spacing: .14em; margin-left: 6px; padding: 1px 5px; border: 1px solid currentColor; vertical-align: 1px }
 
 .panel { padding-top: 34px }
 .panel[hidden] { display: none }
@@ -275,8 +274,8 @@ body.sheet-open { overflow: hidden }
 
   <nav class="tabs" role="tablist" aria-label="Kit sections">
     <button class="tab" role="tab" id="tab-prompts" aria-controls="panel-prompts" aria-selected="true">Prompts</button>
-    <button class="tab" role="tab" id="tab-check" aria-controls="panel-check" aria-selected="false" tabindex="-1">Pre-flight check<span class="new">New</span></button>
-    <button class="tab" role="tab" id="tab-auto" aria-controls="panel-auto" aria-selected="false" tabindex="-1">Automate safely<span class="new">New</span></button>
+    <button class="tab" role="tab" id="tab-check" aria-controls="panel-check" aria-selected="false" tabindex="-1">Pre-flight check</button>
+    <button class="tab" role="tab" id="tab-auto" aria-controls="panel-auto" aria-selected="false" tabindex="-1">Automate safely</button>
     <button class="tab" role="tab" id="tab-safe" aria-controls="panel-safe" aria-selected="false" tabindex="-1">Safe use</button>
     <button class="tab" role="tab" id="tab-session" aria-controls="panel-session" aria-selected="false" tabindex="-1">Run a session</button>
   </nav>
