@@ -724,6 +724,14 @@ class Component extends DCLogic {
     };
     window.addEventListener('keydown', this.onKey);
 
+    /* Back/forward between a project link (#mooning) and the page keeps the overlay in step. */
+    this.onPop = () => {
+      const id = this.projectFromHash();
+      if (id) { if (this.state.project !== id) this.openProject(id, false); }
+      else if (this.state.project) this.closeProject(false);
+    };
+    window.addEventListener('popstate', this.onPop);
+
     this.initCursor();
     this.initReveal();
     this.initSliders();
@@ -732,10 +740,40 @@ class Component extends DCLogic {
     /* Deep links (e.g. /#client-work): the page is rendered by script, so the browser's own
        anchor jump fires before the section exists. Jump once it does, and keep it pinned while
        images above it load and shift the layout — until the visitor scrolls themselves. */
-    if (location.hash.length > 1) {
+    const linked = this.projectFromHash();
+    if (linked) this.openProject(linked, false);
+    else if (location.hash.length > 1) {
       try { history.scrollRestoration = 'manual'; } catch (e) {}
       requestAnimationFrame(() => this.jumpToHash(true));
     }
+  }
+
+  /* Project deep links: vandelight.art/#mooning opens that project straight away. */
+  projectFromHash() {
+    let id = location.hash.slice(1);
+    try { id = decodeURIComponent(id); } catch (e) {}
+    return this.projects.some(p => p.id === id) ? id : null;
+  }
+
+  openProject(id, push = true) {
+    this.setState({ project: id, menuOpen: false });
+    this.lockScroll(true);
+    if (push && location.hash !== '#' + id) {
+      try { history.pushState(null, '', '#' + id); } catch (e) {}
+    }
+    requestAnimationFrame(() => { if (this.modalRef.current) this.modalRef.current.scrollTop = 0; });
+  }
+
+  closeProject(updateUrl = true) {
+    this.setState({ project: null });
+    this.lockScroll(false);
+    if (updateUrl && this.projectFromHash()) {
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    }
+  }
+
+  closeLightbox() {
+    this.setState({ lb: null });
   }
 
   jumpToHash(settle) {
@@ -810,6 +848,7 @@ class Component extends DCLogic {
     document.removeEventListener('scroll', this.onScroll, { capture: true });
     window.removeEventListener('resize', this.onScroll);
     window.removeEventListener('keydown', this.onKey);
+    window.removeEventListener('popstate', this.onPop);
     if (this.io) this.io.disconnect();
     if (this.moveHandler) window.removeEventListener('mousemove', this.moveHandler);
     document.documentElement.removeAttribute('data-cursor');
@@ -1115,15 +1154,8 @@ class Component extends DCLogic {
         const which = e.currentTarget.dataset.reel;
         this.setState({ ['reel' + which]: true });
       },
-      openProject: (e) => {
-        this.setState({ project: e.currentTarget.dataset.project, menuOpen: false });
-        this.lockScroll(true);
-        requestAnimationFrame(() => { if (this.modalRef.current) this.modalRef.current.scrollTop = 0; });
-      },
-      closeProject: () => {
-        this.setState({ project: null });
-        this.lockScroll(false);
-      },
+      openProject: (e) => this.openProject(e.currentTarget.dataset.project),
+      closeProject: () => this.closeProject(),
       openVideo: (e) => {
         const d = e.currentTarget.dataset;
         this.setState({ lb: { type: 'video', src: 'https://www.youtube-nocookie.com/embed/' + d.yt + '?autoplay=1&rel=0&loop=1&playlist=' + d.yt, title: d.title } });
@@ -1140,7 +1172,7 @@ class Component extends DCLogic {
         this.setState({ lb: { type: 'image', src, title: d.title } });
       },
       sendContact: () => this.sendContact(),
-      closeLightbox: () => this.setState({ lb: null })
+      closeLightbox: () => this.closeLightbox()
     };
   }
 }
