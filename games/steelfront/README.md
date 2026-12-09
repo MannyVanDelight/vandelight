@@ -40,6 +40,7 @@ Every December the game turns festive by itself: snow falling on a snowy map, wi
 
 - Hits on an enemy's **side or rear** do more damage, and hits on the front can bounce off. The sight turns green when you're aiming at a weak side.
 - The ring on your gun sight shrinks while you sit still, so stop before a long shot.
+- From wave 5 on, difficulty climbs at half speed: fewer enemy tanks, softer hits, worse aim and slower reloads than before, and later bosses have less health and fewer escorts.
 - The first boss (wave 5) is the gentle one: much less health, slower reloads and weaker shots than later bosses, and it comes alone with no escorts.
 - Rocks and houses block shells, and houses can be destroyed. Hills hide tanks too.
 - Sturmtiger: the orange ring shows the reload, and the number under the sight is the range to where the round will land. Turn the hull to aim, because the gun only swings a little each way.
