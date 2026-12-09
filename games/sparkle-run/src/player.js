@@ -1,0 +1,249 @@
+// The unicorn's controller (handover §5). Runs at a fixed 60 Hz step.
+// It knows nothing about rendering: it sends events (jump, land, dash, …)
+// that main.js turns into sound, particles and camera moves.
+
+import { tuning, toggles, derived } from './tuning.js';
+import { moveBody, supported, wallBeside, HAZARD } from './physics.js';
+
+const approach = (v, target, delta) =>
+  v < target ? Math.min(v + delta, target) : Math.max(v - delta, target);
+
+export class Player {
+  constructor(world, spawn, emit) {
+    this.world = world;
+    this.emit = emit;
+    this.hw = 0.42;          // hitbox half-width (tiles)
+    this.h = 1.25;           // hitbox height
+    this.checkpoint = { x: spawn.x, y: spawn.y };
+    this.reset(spawn.x, spawn.y);
+  }
+
+  reset(x, y) {
+    this.x = x; this.y = y; this.px = x; this.py = y;
+    this.vx = 0; this.vy = 0;
+    this.facing = 1;
+    this.grounded = false;
+    this.coyote = 0;          // time left to still jump after leaving the ground
+    this.buffer = 0;          // time left on a remembered Jump press
+    this.bufferAge = 0;
+    this.jumpHeldTime = 0;
+    this.rising = false;      // in a jump that can still be cut short
+    this.pendingCut = false;
+    this.dashCharges = tuning.dashCharges;
+    this.dashing = false; this.dashTimer = 0; this.dashDir = { x: 1, y: 0 };
+    this.airJumps = 1;
+    this.kickLock = 0;        // steering locked briefly after a wall-kick
+    this.wallDir = 0; this.sliding = false; this.gliding = false;
+    this.dropThrough = 0;
+    this.dead = false; this.deadTimer = 0;
+    this.lastJump = '';       // for the debug readout: normal / coyote / buffered / double / wall-kick
+  }
+
+  get state() {
+    if (this.dead) return 'poof';
+    if (this.dashing) return 'dash';
+    if (this.grounded) return Math.abs(this.vx) > 0.3 ? 'run' : 'idle';
+    if (this.sliding) return 'slide';
+    if (this.gliding) return 'glide';
+    return this.vy > 0 ? 'jump' : 'fall';
+  }
+
+  refillDash(source) {
+    const max = tuning.dashCharges;
+    if (this.dashCharges < max) {
+      this.dashCharges = max;
+      this.emit('refill', { source });
+    }
+  }
+
+  kill() {
+    if (this.dead) return;
+    this.dead = true; this.deadTimer = tuning.respawnDelay;
+    this.dashing = false;
+    this.emit('poof', { x: this.x, y: this.y + this.h / 2 });
+  }
+
+  // input: { moveX, down, jumpHeld, jumpPressed, dash: {x, y} | null }
+  step(dt, input) {
+    this.px = this.x; this.py = this.y;
+    const d = derived();
+
+    if (this.dead) {
+      this.deadTimer -= dt;
+      if (this.deadTimer <= 0) {
+        this.reset(this.checkpoint.x, this.checkpoint.y);
+        this.px = this.x; this.py = this.y;
+        this.emit('respawn', { x: this.x, y: this.y + this.h / 2 });
+      }
+      return;
+    }
+
+    // ---- Timers ----
+    if (input.jumpPressed) {
+      this.buffer = toggles.buffer ? tuning.jumpBuffer : dt * 0.5;
+      this.bufferAge = 0;
+    } else if (this.buffer > 0) {
+      this.buffer -= dt; this.bufferAge += dt;
+    }
+    if (this.grounded) this.coyote = toggles.coyote ? tuning.coyoteTime : 0;
+    else this.coyote = Math.max(0, this.coyote - dt);
+    if (this.kickLock > 0) this.kickLock -= dt;
+    if (this.dropThrough > 0) this.dropThrough -= dt;
+
+    const moveX = this.kickLock > 0 ? 0 : input.moveX;
+    if (moveX !== 0 && !this.dashing) this.facing = moveX;
+
+    // ---- Dash (Rainbow Charge) ----
+    if (input.dash && !this.dashing && (this.dashCharges > 0 || toggles.infiniteDash)) {
+      let { x, y } = input.dash;
+      if (x === 0 && y === 0) x = this.facing;
+      const len = Math.hypot(x, y);
+      this.dashDir = { x: x / len, y: y / len };
+      if (this.dashDir.x !== 0) this.facing = Math.sign(this.dashDir.x);
+      this.dashing = true; this.dashTimer = tuning.dashTime;
+      if (!toggles.infiniteDash) this.dashCharges--;
+      this.rising = false; this.kickLock = 0;
+      this.emit('dash', { dir: this.dashDir });
+    }
+
+    // ---- Jumps ----
+    const canGroundJump = this.grounded || this.coyote > 0;
+    this.wallDir = wallBeside(this.world, this);
+    if (this.buffer > 0 && canGroundJump) {
+      // Drop through a one-way platform: hold down + jump.
+      if (input.down && this.grounded && this.onOneWay()) {
+        this.dropThrough = 0.2; this.buffer = 0; this.grounded = false;
+      } else {
+        this.lastJump = !this.grounded ? 'coyote' : this.bufferAge > 0 ? 'buffered' : 'normal';
+        this.doJump(d.jumpVelocity, 'jump');
+      }
+    } else if (this.buffer > 0 && toggles.wallKick && !this.grounded && this.wallDir !== 0) {
+      this.lastJump = 'wall-kick';
+      this.doJump(d.wallKickVelocity, 'wallkick');
+      this.vx = -this.wallDir * tuning.runSpeed;
+      this.facing = -this.wallDir;
+      this.kickLock = tuning.wallKickPush / tuning.runSpeed;
+    } else if (input.jumpPressed && toggles.doubleJump && !this.grounded &&
+               this.airJumps > 0 && !this.nearFloor()) {
+      // Close to the floor the buffered ground jump wins instead.
+      this.airJumps--;
+      this.lastJump = 'double';
+      this.doJump(d.doubleJumpVelocity, 'doublejump');
+    }
+
+    if (this.dashing) {
+      this.vx = this.dashDir.x * tuning.dashSpeed;
+      this.vy = this.dashDir.y * tuning.dashSpeed;
+      this.dashTimer -= dt;
+      if (this.dashTimer <= 0) this.endDash();
+    } else {
+      // ---- Horizontal ----
+      const air = this.grounded ? 1 : tuning.airControl;
+      const target = moveX * tuning.runSpeed;
+      const over = Math.abs(this.vx) > tuning.runSpeed + 0.01;
+      let rate;
+      if (over && (moveX === 0 || Math.sign(moveX) === Math.sign(this.vx))) {
+        // Dash momentum carries, then bleeds off gently.
+        rate = this.grounded ? d.runDecel * 0.5 : tuning.overspeedAirDrag;
+      } else if (moveX !== 0 && (Math.sign(moveX) === Math.sign(this.vx) || this.vx === 0)) {
+        rate = d.runAccel * air;
+      } else {
+        rate = (moveX !== 0 ? d.runAccel + d.runDecel : d.runDecel) * air;
+      }
+      this.vx = approach(this.vx, target, rate * dt);
+
+      // ---- Variable jump height ----
+      if (this.rising) {
+        this.jumpHeldTime += dt;
+        if (!input.jumpHeld) this.pendingCut = true;
+        if (this.pendingCut && this.jumpHeldTime >= tuning.minJumpHold) {
+          if (this.vy > 0) this.vy *= tuning.jumpCut;
+          this.rising = false; this.pendingCut = false;
+        }
+        if (this.vy <= 0) this.rising = false;
+      }
+
+      // ---- Gravity ----
+      let g = d.gravity;
+      if (this.vy <= 0) g *= tuning.fallGravity;
+      if (input.jumpHeld && Math.abs(this.vy) < tuning.apexThreshold) g = d.gravity * tuning.apexHang;
+      this.vy -= g * dt;
+
+      // ---- Fall caps: wall slide, glide ----
+      let maxFall = tuning.maxFallSpeed;
+      this.sliding = toggles.wallKick && !this.grounded && this.vy < 0 &&
+                     this.wallDir !== 0 && moveX === this.wallDir;
+      if (this.sliding) maxFall = tuning.maxFallSpeed * tuning.wallSlide;
+      this.gliding = toggles.glide && !this.grounded && this.vy < 0 && input.jumpHeld && !this.sliding;
+      if (this.gliding) maxFall = Math.min(maxFall, tuning.glideFallSpeed);
+      if (this.vy < -maxFall) this.vy = -maxFall;
+    }
+
+    // ---- Move ----
+    const wasGrounded = this.grounded;
+    const fallSpeed = -this.vy;
+    const res = moveBody(this.world, this, dt, {
+      corner: toggles.cornerCorrection ? tuning.cornerCorrection : 0,
+      ledge: toggles.ledgeAssist ? tuning.ledgeAssist : 0,
+      dropThrough: this.dropThrough > 0,
+    });
+    if (res.corrected) this.emit('corner', {});
+    if (res.ledge) this.emit('ledge', {});
+    if (res.headBump) { this.rising = false; if (this.dashing) this.endDash(); }
+
+    this.grounded = res.landed || (this.vy <= 0 && supported(this.world, this, this.dropThrough > 0));
+    if (this.grounded) {
+      this.airJumps = 1;
+      if (!this.dashing) this.refillDash('ground');
+      if (!wasGrounded) this.emit('land', { speed: fallSpeed, x: this.x, y: this.y });
+    }
+
+    // ---- Hazards & pits ----
+    const m = 0.15; // forgiving hazard box
+    if (this.world.boxHas(this.x - this.hw + m, this.y + m, this.x + this.hw - m, this.y + this.h - m, HAZARD) ||
+        this.y < -3) this.kill();
+  }
+
+  doJump(v, kind) {
+    if (this.dashing) {
+      // Dash-jump: keep the dash's sideways speed for a long leap.
+      this.vx = this.dashDir.x * tuning.dashSpeed * tuning.dashCarry;
+      this.dashing = false;
+    }
+    this.vy = v;
+    this.grounded = false; this.coyote = 0; this.buffer = 0;
+    this.rising = true; this.pendingCut = false; this.jumpHeldTime = 0;
+    this.emit(kind, { x: this.x, y: this.y, how: this.lastJump });
+  }
+
+  endDash() {
+    this.dashing = false;
+    this.vx = this.dashDir.x * tuning.dashSpeed * tuning.dashCarry;
+    this.vy = this.dashDir.y * tuning.dashSpeed * (this.dashDir.y > 0 ? tuning.dashCarry : 0.3);
+  }
+
+  launch(v, source) {          // springs, cannons
+    this.vy = v; this.dashing = false;
+    this.grounded = false; this.coyote = 0; this.rising = false;
+    this.airJumps = 1;
+    this.refillDash(source);
+  }
+
+  onOneWay() {
+    const ty = Math.round(this.y) - 1;
+    const x0 = Math.floor(this.x - this.hw), x1 = Math.floor(this.x + this.hw);
+    let one = false;
+    for (let tx = x0; tx <= x1; tx++) {
+      const k = this.world.get(tx, ty);
+      if (k === 1) return false;
+      if (k === 2) one = true;
+    }
+    return one;
+  }
+
+  nearFloor() {
+    if (this.vy > 0) return false;
+    const f = this.world.floorBelow(this.x, this.y);
+    return f !== null && this.y - f < 0.6;
+  }
+}

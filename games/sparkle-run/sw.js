@@ -1,0 +1,45 @@
+// Sparkle Run offline cache. Bump VERSION whenever you upload a changed file,
+// and add any new file to FILES.
+const VERSION = 'sparkle-run-v1';
+const FILES = [
+  './', './index.html', './manifest.webmanifest',
+  './lib/three.module.min.js',
+  './src/main.js', './src/tuning.js', './src/input.js', './src/player.js', './src/physics.js',
+  './src/camera.js', './src/unicorn.js', './src/particles.js', './src/audio.js', './src/save.js',
+  './src/world/levelLoader.js', './src/world/entities.js',
+  './src/ui/rotateOverlay.js', './src/ui/debugPanel.js', './src/ui/menus.js',
+  './levels/sandbox.json',
+  './icons/apple-touch-icon.png', './icons/icon-180.png', './icons/icon-192.png',
+  './icons/icon-512.png', './icons/icon-maskable-512.png',
+];
+
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(VERSION);
+    await cache.addAll(FILES);
+    self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('fetch', event => {
+  if (event.request.method !== 'GET') return;
+  event.respondWith((async () => {
+    const cache = await caches.open(VERSION);
+    const hit = await cache.match(event.request, { ignoreSearch: true });
+    if (hit) return hit;
+    try {
+      return await fetch(event.request);
+    } catch (e) {
+      if (event.request.mode === 'navigate') return (await cache.match('./index.html')) || Response.error();
+      return Response.error();
+    }
+  })());
+});

@@ -1,0 +1,195 @@
+// Pip the unicorn (placeholder name). A rig built from primitives with toon
+// shading. The group's origin is at the feet, facing +x.
+//
+// GLB swap slot (handover §3): drop a model at assets/models/unicorn.glb with
+// animation clips named run, jump, fall, dash, idle, cheer and it replaces the
+// primitive rig automatically. Scale it so the unicorn is about 1.5 units long,
+// feet at y = 0, facing +x. Then add the file to FILES in sw.js.
+
+import * as THREE from '../lib/three.module.min.js';
+
+export const RAINBOW = ['#ff5c8a', '#ff9f43', '#ffd93d', '#6bdc6b', '#4fc3f7', '#9b7bff', '#e07bff'];
+const GREY = new THREE.Color('#c9c3d1');
+
+export function toonGradient() {
+  const data = new Uint8Array([90, 160, 215, 255]);
+  const tex = new THREE.DataTexture(data, data.length, 1, THREE.RedFormat);
+  tex.minFilter = tex.magFilter = THREE.NearestFilter;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+export class Unicorn {
+  constructor(gradient) {
+    this.root = new THREE.Group();     // positioned by main.js
+    this.body = new THREE.Group();     // squash/stretch + turning
+    this.root.add(this.body);
+    const toon = (color, extra = {}) => new THREE.MeshToonMaterial({ color, gradientMap: gradient, ...extra });
+    const white = toon('#fff7fc'), hoof = toon('#f6a6c8'), gold = toon('#ffd36b', { emissive: '#5a3a00' });
+
+    // Torso
+    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.33, 0.62, 6, 12), white);
+    torso.rotation.z = Math.PI / 2; torso.position.set(0, 0.78, 0);
+    this.body.add(torso);
+
+    // Legs (pivot at the hip so they can swing)
+    this.legs = [];
+    for (const [lx, lz] of [[0.36, 0.17], [0.36, -0.17], [-0.36, 0.17], [-0.36, -0.17]]) {
+      const pivot = new THREE.Group(); pivot.position.set(lx, 0.62, lz);
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.075, 0.5, 8), white);
+      leg.position.y = -0.27; pivot.add(leg);
+      const h = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.1, 0.1, 8), hoof);
+      h.position.y = -0.55; pivot.add(h);
+      this.body.add(pivot); this.legs.push(pivot);
+    }
+
+    // Neck + head
+    this.neck = new THREE.Group(); this.neck.position.set(0.48, 0.95, 0);
+    const neck = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.32, 4, 10), white);
+    neck.rotation.z = -0.55; neck.position.set(0.07, 0.15, 0);
+    this.neck.add(neck);
+    this.head = new THREE.Group(); this.head.position.set(0.26, 0.34, 0);
+    const skull = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 12), white);
+    skull.scale.set(1.15, 1, 0.95); this.head.add(skull);
+    const snout = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 10), toon('#ffe9f4'));
+    snout.position.set(0.22, -0.08, 0); snout.scale.set(1.2, 0.9, 0.9); this.head.add(snout);
+    for (const z of [0.2, -0.2]) {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), new THREE.MeshBasicMaterial({ color: '#2b1d3a' }));
+      eye.position.set(0.1, 0.05, z); this.head.add(eye);
+      const ear = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.2, 6), white);
+      ear.position.set(-0.08, 0.25, z * 0.55); ear.rotation.z = 0.25; this.head.add(ear);
+    }
+    const blush = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), new THREE.MeshBasicMaterial({ color: '#ff9cc4' }));
+    blush.position.set(0.18, -0.06, 0.2); this.head.add(blush);
+    const horn = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.42, 10), gold);
+    horn.position.set(0.1, 0.36, 0); horn.rotation.z = -0.45; this.head.add(horn);
+    this.neck.add(this.head);
+    this.body.add(this.neck);
+
+    // Mane and tail: rainbow segments that wave procedurally.
+    // Full rainbow = dash ready, soft grey = dash spent.
+    this.maneMats = RAINBOW.map(c => toon(c));
+    this.mane = []; this.tail = [];
+    const seg = new THREE.SphereGeometry(1, 10, 8);
+    for (let i = 0; i < 6; i++) {
+      const m = new THREE.Mesh(seg, this.maneMats[i]);
+      const t = i / 5;
+      m.userData.base = new THREE.Vector3(0.42 + 0.25 * (1 - t) - 0.05, 0.95 + 0.55 * (1 - t), 0);
+      m.scale.setScalar(0.11 - t * 0.02);
+      this.body.add(m); this.mane.push(m);
+    }
+    for (let i = 0; i < 7; i++) {
+      const m = new THREE.Mesh(seg, this.maneMats[i]);
+      m.scale.setScalar(0.12 - i * 0.008);
+      this.body.add(m); this.tail.push(m);
+    }
+
+    this.time = 0; this.runPhase = 0;
+    this.turn = 0;            // 0 = facing right, 1 = facing left
+    this.squash = 1; this.squashV = 0;
+    this.charged = 1;         // 1 = rainbow, 0 = grey
+    this.flash = 0;
+    this.mixer = null; this.actions = null;
+  }
+
+  // Try to load the artist's model. Silently keeps the primitive rig if missing.
+  async tryLoadGLB(url = 'assets/models/unicorn.glb') {
+    try {
+      const { GLTFLoader } = await import('../lib/three.module.min.js');
+      const gltf = await new GLTFLoader().loadAsync(url);
+      this.body.visible = false;
+      const model = gltf.scene;
+      this.root.add(model); this.model = model;
+      this.mixer = new THREE.AnimationMixer(model);
+      this.actions = {};
+      for (const clip of gltf.animations) this.actions[clip.name] = this.mixer.clipAction(clip);
+      this.current = null;
+    } catch (e) { /* no model yet: primitive rig stays */ }
+  }
+
+  landed(speed) { this.squashV -= Math.min(6, speed * 0.45); }
+  jumped() { this.squash = 0.8; this.squashV = 4; }
+  refilled() { this.flash = 1; }
+
+  // p: player, alpha-interpolated pos is set by main.js. dt in seconds.
+  update(dt, p) {
+    this.time += dt;
+    const state = p.state;
+    const t = this.time;
+
+    // Turn smoothly; the head swings past the camera, which reads as a turn.
+    const want = p.facing > 0 ? 0 : 1;
+    this.turn += (want - this.turn) * Math.min(1, dt * 14);
+    this.root.rotation.y = -this.turn * Math.PI;
+
+    // Squash & stretch spring
+    this.squashV += (1 - this.squash) * 180 * dt;
+    this.squashV *= Math.exp(-14 * dt);
+    this.squash += this.squashV * dt;
+    let sx = 1 / Math.sqrt(Math.max(0.5, this.squash)), sy = this.squash;
+    if (state === 'dash') { sx *= 1.25; sy *= 0.82; }
+    if (state === 'jump') { sy *= 1.06; sx *= 0.96; }
+    this.body.scale.set(sx, sy, 1);
+
+    // Body tilt
+    let tilt = 0;
+    if (state === 'jump') tilt = 0.18;
+    else if (state === 'fall') tilt = -0.15;
+    else if (state === 'dash') tilt = Math.atan2(p.dashDir.y, Math.abs(p.dashDir.x) || 0.001) * 0.6;
+    else if (state === 'glide') tilt = -0.05;
+    this.body.rotation.z += (tilt - this.body.rotation.z) * Math.min(1, dt * 12);
+
+    // Legs
+    const speed = Math.abs(p.vx);
+    if (state === 'run') this.runPhase += dt * (6 + speed * 2.2);
+    const legSwing = state === 'run' ? 0.75 : 0;
+    this.legs.forEach((leg, i) => {
+      let a;
+      if (state === 'run') a = Math.sin(this.runPhase + (i === 0 || i === 3 ? 0 : Math.PI)) * legSwing;
+      else if (state === 'jump' || state === 'dash') a = i < 2 ? -0.9 : 0.9;      // tucked
+      else if (state === 'fall' || state === 'glide') a = i < 2 ? -0.35 : 0.5;
+      else if (state === 'slide') a = 0.5;
+      else a = 0;
+      leg.rotation.z += (a - leg.rotation.z) * Math.min(1, dt * 18);
+    });
+    const bob = state === 'run' ? Math.abs(Math.sin(this.runPhase)) * 0.06
+      : state === 'idle' ? Math.sin(t * 2.4) * 0.015 : 0;
+    this.body.position.y = bob;
+    this.neck.rotation.z = state === 'idle' ? Math.sin(t * 1.3) * 0.05 : state === 'run' ? -0.12 : 0;
+
+    // Mane colour: rainbow when the dash is ready, grey when spent, flash on refill.
+    const ready = p.dashCharges > 0 || p.dashing;
+    this.charged += ((ready ? 1 : 0) - this.charged) * Math.min(1, dt * (ready ? 12 : 8));
+    this.flash = Math.max(0, this.flash - dt * 3);
+    this.maneMats.forEach((m, i) => {
+      m.color.set(RAINBOW[i]).lerp(GREY, 1 - this.charged);
+      m.emissive.setScalar(this.flash * 0.6);
+    });
+
+    // Mane wave
+    const wind = Math.min(1, speed / 7) + (state === 'dash' ? 0.8 : 0) + (p.vy < -2 ? 0.4 : 0);
+    this.mane.forEach((m, i) => {
+      const b = m.userData.base;
+      m.position.set(b.x - wind * 0.06 * i, b.y + Math.sin(t * 9 - i * 0.8) * 0.03 * (1 + wind), Math.sin(t * 7 - i) * 0.03);
+    });
+    // Tail: a chain trailing back, lifted by speed and falls.
+    let x = -0.62, y = 0.92;
+    const lift = state === 'fall' ? 0.5 : state === 'jump' ? -0.3 : 0;
+    this.tail.forEach((m, i) => {
+      const ang = -2.4 + wind * 0.9 + lift * 0.5 + Math.sin(t * 7 - i * 0.7) * (0.18 + wind * 0.15);
+      x += Math.cos(ang) * 0.11; y += Math.sin(ang) * 0.11 + (i === 0 ? 0.04 : 0);
+      m.position.set(x, y, Math.sin(t * 5 - i) * 0.03);
+    });
+
+    // GLB model animation
+    if (this.mixer) {
+      const clip = { run: 'run', idle: 'idle', jump: 'jump', fall: 'fall', glide: 'fall', slide: 'fall', dash: 'dash' }[state] || 'idle';
+      const a = this.actions[clip];
+      if (a && this.current !== a) {
+        if (this.current) this.current.fadeOut(0.12);
+        a.reset().fadeIn(0.12).play(); this.current = a;
+      }
+      this.mixer.update(dt);
+    }
+  }
+}
