@@ -159,7 +159,7 @@ body.desk #joyHint,body.desk #lookHint{display:none}
   <button id="bakBtn" class="ghost">Back up or restore progress</button>
   <button id="startBtn" class="big">Roll out</button>
   <button id="freshBtn" class="ghost hidden">Start from wave 1</button>
-  <p class="help"><b>How to play.</b> Clear each wave of enemy tanks. Every fifth wave brings a boss. New tanks (Tiger, King Tiger, Wirbelwind, KV-222, Sturmtiger, Jagdpanther, Maus) unlock as you clear waves in Endless and stay in your garage for good.<br>
+  <p class="help"><b>How to play.</b> Clear each wave of enemy tanks. Every fifth wave brings a boss. Twelve more tanks unlock as you clear waves in Endless and stay in your garage for good.<br>
   <b>Phone:</b> drag on the left to drive, drag anywhere else to aim the turret. Tap FIRE to shoot, ZOOM for the gunner sight.<br>
   <b>Keyboard:</b> WASD to drive, mouse to aim (click once to capture the mouse), click or Space to fire, right-click or Z to zoom, arrow keys also aim, Esc to pause.<br>
   <b>Aim assist:</b> move your sight near an enemy and it locks on (yellow brackets) and follows that tank, allowing for its movement. Drag firmly away to break the lock. You can switch it off below.<br>
@@ -237,12 +237,22 @@ const TANKS=[
   {name:'Tiger',role:'Heavy tank',desc:'The original Tiger: a boxy heavy tank with thick armour and a powerful 88 mm gun. Tougher and harder-hitting than the Panther, but slower. Angle the hull a little so shots glance off the flat front plates.',cfg:'tiger',hp:1250,speed:11,turn:.9,traverse:.8,
    gun:{name:'8.8 cm KwK 36',dmg:200,reload:2.6,speed:320,disp:.010,aim:1.8},armor:{front:.48,side:.9,rear:1.15}},
   {name:'KV-222',role:'Meme tank',desc:'The legend, times three. Three giant box turrets stacked on a KV-1, each with a 152 mm howitzer. All three fire at once for a triple splash that deletes tanks, and the whole tower rocks back when it fires. The turret turns at the speed of a sleepy cow and the reload is long, so line up the hull first.',cfg:'kv2',hp:1500,speed:8,turn:.7,traverse:.33,
-   gun:{name:'3 × 152 mm M-10 howitzer',dmg:500,reload:7,speed:210,disp:.02,aim:2.6,splash:7,derp:true},armor:{front:.5,side:.85,rear:1.15}}
+   gun:{name:'3 × 152 mm M-10 howitzer',dmg:500,reload:7,speed:210,disp:.02,aim:2.6,splash:7,derp:true},armor:{front:.5,side:.85,rear:1.15}},
+  {name:'Panzer IV',role:'Medium tank',desc:'The workhorse. A nimble medium tank with side skirts and a long 75 mm gun that reloads quickly. Not much armour, so keep moving and hit sides.',cfg:'pz4',hp:800,speed:13.5,turn:1.25,traverse:1.15,
+   gun:{name:'7.5 cm KwK 40',dmg:120,reload:1.8,speed:290,disp:.011,aim:1.4},armor:{front:.72,side:1,rear:1.3}},
+  {name:'Hetzer',role:'Light tank destroyer',desc:'Tiny, low and sloped all over, so it is hard to spot and hard to hit. A punchy 75 mm gun in a fixed mount: aim with the hull. Quick and nippy.',cfg:'hetzer',hp:650,speed:14.5,turn:1.35,traverse:1.4,
+   gun:{name:'7.5 cm PaK 39',dmg:165,reload:2.2,speed:300,disp:.009,aim:1.3},armor:{front:.5,side:1.05,rear:1.3}},
+  {name:'Ostwind',role:'Flak panzer',desc:'A 37 mm flak cannon in an open six-sided turret on a Panzer IV hull. Fires 8-round clips of hard-hitting shells: hold fire for a burst. The turret spins fast.',cfg:'ostwind',hp:780,speed:11.5,turn:1.2,traverse:2.0,
+   gun:{name:'3.7 cm FlaK 43',dmg:65,reload:2.4,rate:.25,clip:8,speed:300,disp:.013,aim:1.1,bloom:.45},armor:{front:.8,side:1,rear:1.3}},
+  {name:'Elefant',role:'Heavy tank destroyer',desc:'A huge armoured box at the back of the hull, with a very long 88 mm gun. The front is almost impossible to get through, but it is slow and the gun only swings a little: aim with the hull.',cfg:'elefant',hp:1700,speed:7.5,turn:.6,traverse:.9,
+   gun:{name:'8.8 cm PaK 43/2',dmg:330,reload:3.6,speed:380,disp:.007,aim:1.9},armor:{front:.3,side:.85,rear:1.1}},
+  {name:'E-100',role:'Super-heavy tank',desc:'The end of the line: a super-heavy tank with a monstrous 150 mm gun. Hits harder than anything with a turret, with armour close to the Maus. Slow, but nothing stands in front of it for long.',cfg:'e100',hp:2800,speed:7.5,turn:.55,traverse:.45,
+   gun:{name:'15 cm KwK 44',dmg:520,reload:4.6,speed:320,disp:.011,aim:2.4},armor:{front:.28,side:.72,rear:1.0}}
 ];
 // Endless-mode unlocks, Skyfront style: wave cleared -> tank index. Winning a Boss Rush also unlocks the Sturmtiger.
-const UNLOCK_AT={2:6,4:1,7:4,9:7,10:2,12:5,15:3};
+const UNLOCK_AT={2:6,3:8,4:1,5:9,6:10,7:4,9:7,10:2,12:5,14:11,15:3,20:12};
 const BOSSRUSH_UNLOCK=2;
-const GARAGE=[0,6,1,4,7,2,5,3]; // garage order = unlock order
+const GARAGE=[0,6,8,1,9,10,4,7,2,5,11,3,12]; // garage order = unlock order
 const UNLOCK_WAVE={};for(const w in UNLOCK_AT)UNLOCK_WAVE[UNLOCK_AT[w]]=+w;
 
 const ENEMY={
@@ -405,6 +415,23 @@ const CFG={
     hull:[[-3.15,.5],[2.85,.5],[3.15,.95],[3.15,1.85],[-3.0,1.85],[-3.15,1.35]],
     casemate:{z0:-.75,z1:3.15,h:1.5,w:3.1,slope:.8},
     turret:{fixed:true,z:2.78,y:2.55,gunL:1.0,gunR:.26,ball:.55,limit:.18}},
+  pz4:{L:5.9,W:2.9,trackH:.9,top:1.7,wheels:8,wheelR:.3,paint:'sand',skirts:true,num:'432',
+    hull:[[-2.95,.5],[2.6,.5],[2.95,.85],[2.95,1.3],[2.5,1.7],[-2.8,1.7],[-2.95,1.3]],
+    turret:{z:.05,w:1.95,prof:[[-1.25,0],[.9,0],[.85,.82],[-1.1,.82],[-1.3,.4]],gunZ:.9,gunY:.42,mantlet:[.6,.45,.3],gunL:3.7,gunR:.07,brake:true,cup:-.75,rad:1.3,h:.82}},
+  hetzer:{L:4.9,W:2.6,trackH:.85,top:1.1,wheels:4,wheelR:.42,paint:'sand',num:'005',
+    hull:[[-2.45,.45],[2.1,.45],[2.45,.8],[2.45,1.1],[-2.3,1.1],[-2.45,.9]],
+    casemate:{z0:-1.9,z1:2.45,h:.85,w:2.5,slope:1.55},
+    turret:{fixed:true,z:1.55,y:1.5,gunL:3.4,gunR:.07,ball:.28,bell:true,limit:.2}},
+  ostwind:{L:5.9,W:2.9,trackH:.9,top:1.7,wheels:8,wheelR:.3,paint:'sand',num:'715',
+    hull:[[-2.95,.5],[2.6,.5],[2.95,.85],[2.95,1.3],[2.5,1.7],[-2.8,1.7],[-2.95,1.3]],
+    turret:{z:.05,open:[1.2,1.05,6],gunY:.65,gunZ:.15,mantlet:[.7,.55,.35],gunL:2.7,gunR:.06,brake:true,rad:1.25,h:1.05}},
+  elefant:{L:8.1,W:3.4,trackH:1.0,top:1.6,wheels:6,wheelR:.45,paint:'sand',num:'102',
+    hull:[[-4.05,.5],[3.6,.5],[4.05,.95],[3.3,1.6],[-3.9,1.6],[-4.05,1.15]],
+    casemate:{z0:-4.0,z1:.7,h:1.45,w:3.2,slope:.45},
+    turret:{fixed:true,z:.55,y:2.35,gunL:6.6,gunR:.1,ball:.45,brake:true,limit:.2}},
+  e100:{L:10.3,W:4.3,trackH:1.15,top:2.1,wheels:10,wheelR:.48,paint:'sand',skirts:true,num:'100',
+    hull:[[-5.15,.5],[4.3,.5],[5.15,1.15],[4.1,2.1],[-4.9,2.1],[-5.15,1.45]],
+    turret:{z:-1.0,w:3.2,prof:[[-2.5,0],[1.8,0],[2.1,.55],[1.9,1.3],[-2.3,1.3],[-2.6,.6]],gunZ:2.0,gunY:.62,mantlet:[1.1,1.0,.6],gunL:7.0,gunR:.15,brake:true,cup:-1.4,rad:2.6,h:1.3}},
   kv2:{L:6.8,W:3.3,trackH:1.0,top:1.6,wheels:6,wheelR:.4,paint:'green',num:'222',
     hull:[[-3.4,.5],[2.9,.5],[3.4,.95],[3.0,1.6],[-3.25,1.6],[-3.4,1.15]],
     turret:{z:-.2,w:2.35,prof:[[-1.55,0],[1.35,0],[1.35,1.55],[1.15,2.05],[-1.55,2.05]],gunZ:1.45,gunY:.95,mantlet:[1.15,1.05,.4],gunL:3.0,gunR:.2,rad:1.7,h:2.05,stack:2}},
@@ -474,8 +501,8 @@ function buildTank(name,o){
   if(c.casemate){const cm=c.casemate;
     add(g,extrudeSide([[cm.z0,0],[cm.z1-.05,0],[cm.z1-cm.slope,cm.h],[cm.z0,cm.h]],cm.w),P.base,0,c.top,0);
     if(c.num&&!o.locked)for(const s of[-1,1])addNum(g,c.num,false,s*(cm.w/2+.02),c.top+.85,.4,s);
-    add(g,cyl(.35,.35,.25,10),P.dark,.6,c.top+cm.h+.12,.3);
-    if(XMAS&&!o.enemy&&!o.locked){const hat=santaHat();hat.position.set(.6,c.top+cm.h+.32,.3);g.add(hat);}
+    const cz=Math.min(.3,cm.z1-cm.slope-.45);add(g,cyl(.35,.35,.25,10),P.dark,.6,c.top+cm.h+.12,cz);
+    if(XMAS&&!o.enemy&&!o.locked){const hat=santaHat();hat.position.set(.6,c.top+cm.h+.32,cz);g.add(hat);}
     add(g,box(.14,.9,.14),0x3a3631,-cm.w/2+.25,c.top+cm.h+.45,cm.z0+.25);
     add(g,box(.12,.12,1.1),0x3a3631,-cm.w/2+.25,c.top+cm.h+.85,cm.z0+.75);
   }
@@ -690,7 +717,7 @@ const SFX={
 function sv(x,z){if(!P)return .6;return 1/(1+Math.hypot(x-P.x,z-P.z)/45);}
 
 /* ---------- game state ---------- */
-const BUILD='steelfront-v15'; // keep in step with VERSION in sw.js
+const BUILD='steelfront-v16'; // keep in step with VERSION in sw.js
 const G={state:'boot',prev:null,mode:'endless',wave:1,score:0,tank:0,bonus:0,clearT:0,deadT:0,bannerT:0,shake:0,flash:0,newTank:-1,bossRef:null,holdT:0,zoom:false,lookIdle:9,menuA:0,touch:false};
 let P=null,enemies=[],shells=[],texts=[],hitMarks=[],preview=null,previewIdx=-1;
 const cam={yaw:0,pitch:.16,dist:12};
