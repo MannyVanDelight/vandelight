@@ -159,7 +159,7 @@ body.desk #joyHint,body.desk #lookHint{display:none}
   <button id="bakBtn" class="ghost">Back up or restore progress</button>
   <button id="startBtn" class="big">Roll out</button>
   <button id="freshBtn" class="ghost hidden">Start from wave 1</button>
-  <p class="help"><b>How to play.</b> Clear each wave of enemy tanks. Every fifth wave brings a boss. New tanks (King Tiger, Wirbelwind, Sturmtiger, Maus) unlock as you clear waves in Endless and stay in your garage for good.<br>
+  <p class="help"><b>How to play.</b> Clear each wave of enemy tanks. Every fifth wave brings a boss. New tanks (King Tiger, Wirbelwind, Sturmtiger, Jagdpanther, Maus) unlock as you clear waves in Endless and stay in your garage for good.<br>
   <b>Phone:</b> drag on the left to drive, drag anywhere else to aim the turret. Tap FIRE to shoot, ZOOM for the gunner sight.<br>
   <b>Keyboard:</b> WASD to drive, mouse to aim (click once to capture the mouse), click or Space to fire, right-click or Z to zoom, arrow keys also aim, Esc to pause.<br>
   <b>Aim assist:</b> move your sight near an enemy and it locks on (yellow brackets) and follows that tank, allowing for its movement. Drag firmly away to break the lock. You can switch it off below.<br>
@@ -231,12 +231,14 @@ const TANKS=[
   {name:'Maus',role:'Super-heavy tank',desc:'The heaviest tank ever built: 188 tonnes, a 128 mm gun and armour that shrugs off almost anything. Very slow, so pick your fights.',cfg:'maus',hp:2600,speed:6.5,turn:.5,traverse:.42,
    gun:{name:'12.8 cm KwK 44',dmg:400,reload:6.2,speed:330,disp:.010,aim:2.4},armor:{front:.28,side:.7,rear:1.0}},
   {name:'Wirbelwind',role:'Flak panzer',desc:'Four 20 mm flak cannons in an open turret on a Panzer IV hull. Hold fire to hose enemies with rapid bursts, and the turret swings round in a flash. Thin armour, so keep moving.',cfg:'wirbelwind',hp:750,speed:11.5,turn:1.25,traverse:2.4,
-   gun:{name:'2 cm Flakvierling 38',dmg:24,reload:3.2,rate:.09,clip:28,speed:310,disp:.016,aim:1.0,bloom:.22},armor:{front:.8,side:1,rear:1.3}}
+   gun:{name:'2 cm Flakvierling 38',dmg:24,reload:3.2,rate:.09,clip:28,speed:310,disp:.016,aim:1.0,bloom:.22},armor:{front:.8,side:1,rear:1.3}},
+  {name:'Jagdpanther',role:'Tank destroyer',desc:'A long 88 mm anti-tank gun in a low, sloped casemate on a Panther hull. Hits very hard and very accurately from long range. The gun only swings a little each way, so aim with the hull.',cfg:'jagdpanther',hp:1150,speed:13,turn:1.0,traverse:1.1,
+   gun:{name:'8.8 cm PaK 43',dmg:300,reload:4.6,speed:380,disp:.007,aim:1.7},armor:{front:.4,side:.95,rear:1.2}}
 ];
 // Endless-mode unlocks, Skyfront style: wave cleared -> tank index. Winning a Boss Rush also unlocks the Sturmtiger.
-const UNLOCK_AT={4:1,7:4,10:2,15:3};
+const UNLOCK_AT={4:1,7:4,10:2,12:5,15:3};
 const BOSSRUSH_UNLOCK=2;
-const GARAGE=[0,1,4,2,3]; // garage order = unlock order
+const GARAGE=[0,1,4,2,5,3]; // garage order = unlock order
 const UNLOCK_WAVE={};for(const w in UNLOCK_AT)UNLOCK_WAVE[UNLOCK_AT[w]]=+w;
 
 const ENEMY={
@@ -392,6 +394,10 @@ const CFG={
     hull:[[-3.15,.5],[2.85,.5],[3.15,.95],[3.15,1.85],[-3.0,1.85],[-3.15,1.35]],
     casemate:{z0:-.75,z1:3.15,h:1.5,w:3.1,slope:.8},
     turret:{fixed:true,z:2.78,y:2.55,gunL:1.0,gunR:.26,ball:.55,limit:.18}},
+  jagdpanther:{L:6.9,W:3.4,trackH:.95,top:1.45,wheels:8,wheelR:.43,paint:'sand',skirts:true,num:'101',
+    hull:[[-3.45,.5],[3.05,.5],[3.45,.9],[2.6,1.45],[-3.1,1.45],[-3.45,1.1]],
+    casemate:{z0:-1.7,z1:2.6,h:1.05,w:3.3,slope:1.75},
+    turret:{fixed:true,z:1.75,y:2.0,gunL:6.4,gunR:.1,ball:.36,bell:true,brake:true,limit:.21}},
   elight:{L:5,W:2.7,trackH:.8,top:1.45,wheels:5,wheelR:.38,paint:'egrey',
     hull:[[-2.5,.45],[2.1,.45],[2.5,.85],[1.7,1.45],[-2.35,1.45],[-2.5,1.05]],
     turret:{z:.2,round:[.85,1.0,.7],gunL:3.0,gunR:.065,gunY:.35,gunZ:.9,rad:1.0,h:.7}},
@@ -461,8 +467,10 @@ function buildTank(name,o){
     const tg=new THREE.Group(),gp=new THREE.Group(),muzzle=new THREE.Object3D();
     if(t.fixed){tg.position.set(0,t.y,t.z);g.add(tg);tg.add(gp);
       add(gp,new THREE.SphereGeometry(t.ball,12,8),P.dark,0,0,-.15);
-      add(gp,barrelGeo(t.gunL,t.gunR),0x4a4740,0,0,0);
-      add(gp,cyl(t.gunR*1.25,t.gunR*1.25,.18,12).clone().rotateX(Math.PI/2),0x3f3c36,0,0,t.gunL-.08);
+      if(t.bell)add(gp,cyl(.16,.42,.7,12).clone().rotateX(Math.PI/2),P.base,0,0,.2);
+      add(gp,barrelGeo(t.gunL,t.gunR),t.brake?P.dark:0x4a4740,0,0,0);
+      if(t.brake)add(gp,cyl(t.gunR*1.75,t.gunR*1.75,.45,10).clone().rotateX(Math.PI/2),P.dark,0,0,t.gunL-.2);
+      else add(gp,cyl(t.gunR*1.25,t.gunR*1.25,.18,12).clone().rotateX(Math.PI/2),0x3f3c36,0,0,t.gunL-.08);
       muzzle.position.set(0,0,t.gunL);gp.add(muzzle);
     }else{
       tg.position.set(0,c.top,t.z);g.add(tg);
@@ -1068,7 +1076,7 @@ function renderMenu(){
   d.textContent=locked?(uw%5===0?'Locked. Defeat the wave '+uw+' boss in Endless to unlock'+(i===BOSSRUSH_UNLOCK?', or win a Boss Rush.':'.'):'Locked. Clear wave '+uw+' in Endless to unlock.'):s.desc;
   const stat=(n,v)=>'<div class="stat"><span>'+n+'</span><i><b style="width:'+Math.round(clamp(v,.08,1)*100)+'%"></b></i></div>';
   $('pStats').innerHTML=stat('Damage',Math.log((s.gun.clip?s.gun.dmg*5:s.gun.dmg)/50)/Math.log(20))+stat(s.gun.clip?'Fire rate':'Reload',s.gun.clip?1:2.5/s.gun.reload)+stat('Armour',(s.hp/1600)*.5+(1.1-s.armor.front)*.6)+stat('Speed',s.speed/15);
-  $('pWeap').innerHTML=[s.gun.name,s.gun.dmg+' damage'+(s.gun.clip?' per shot':''),s.gun.clip?s.gun.clip+'-round magazine':null,s.gun.clip?'Hold fire for bursts':null,s.gun.reload+' s '+(s.gun.clip?'magazine ':'')+'reload',s.gun.mortar?'Splash damage':null,s.gun.mortar?'Fixed gun, aim with the hull':'Rotating turret'].filter(Boolean).map(t=>'<span>'+t+'</span>').join('');
+  $('pWeap').innerHTML=[s.gun.name,s.gun.dmg+' damage'+(s.gun.clip?' per shot':''),s.gun.clip?s.gun.clip+'-round magazine':null,s.gun.clip?'Hold fire for bursts':null,s.gun.reload+' s '+(s.gun.clip?'magazine ':'')+'reload',s.gun.mortar?'Splash damage':null,CFG[s.cfg].turret.fixed?'Limited traverse, aim with the hull':'Rotating turret'].filter(Boolean).map(t=>'<span>'+t+'</span>').join('');
   const box=$('modes');box.innerHTML='';let modeOk=true;
   for(const m of MODES){
     const lk=m.locked&&m.locked();

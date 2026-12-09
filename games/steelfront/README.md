@@ -11,6 +11,7 @@ It works offline once you've opened it, and you can add it to your home screen.
 | King Tiger | Heavy tank. Thick armour, hard-hitting 88 mm gun | Clear wave 4 in Endless |
 | Wirbelwind | Flak panzer. Four 20 mm autocannons: hold FIRE for rapid bursts from a 28-round magazine. Very fast turret, thin armour | Clear wave 7 in Endless |
 | Sturmtiger | Assault mortar. 380 mm rocket with splash damage, 9 s reload, gun barely traverses | Defeat the wave 10 boss in Endless, or win a Boss Rush |
+| Jagdpanther | Tank destroyer. Long 88 mm gun, 300 damage, very accurate, gun only swings a little each way | Clear wave 12 in Endless |
 | Maus | Super-heavy tank. 128 mm gun, the toughest armour, very slow | Defeat the wave 15 boss in Endless |
 
 Same rules as Skyfront:
@@ -41,6 +42,7 @@ Every December the game turns festive by itself: snow falling on a snowy map, wi
 - The first boss (wave 5) is the gentle one: less health, slower reloads and weaker shots than later bosses, with a single light tank for company.
 - Rocks and houses block shells, and houses can be destroyed. Hills hide tanks too.
 - Sturmtiger: the orange ring shows the reload, and the number under the sight is the range to where the round will land. Turn the hull to aim, because the gun only swings a little each way.
+- Jagdpanther: the same goes for its gun, so point the hull at your target. Its armour is thick at the front, so keep your nose toward the enemy and snipe from range.
 
 ## Files
 
@@ -55,4 +57,4 @@ steelfront/
 
 ## Tweaking
 
-In `index.html`, find `const UNLOCK_AT={4:1,7:4,10:2,15:3};`. That means "clearing wave 4 unlocks tank 1 (King Tiger), wave 7 unlocks tank 4 (Wirbelwind), wave 10 unlocks tank 2 (Sturmtiger) and wave 15 unlocks tank 3 (Maus)". The `GARAGE` line below it sets the order tanks appear in the garage. Change the wave numbers to make unlocks come sooner or later. Tank stats are in the `TANKS` list just above it.
+In `index.html`, find `const UNLOCK_AT={4:1,7:4,10:2,12:5,15:3};`. That means "clearing wave 4 unlocks tank 1 (King Tiger), wave 7 unlocks tank 4 (Wirbelwind), wave 10 unlocks tank 2 (Sturmtiger), wave 12 unlocks tank 5 (Jagdpanther) and wave 15 unlocks tank 3 (Maus)". The `GARAGE` line below it sets the order tanks appear in the garage. Change the wave numbers to make unlocks come sooner or later. Tank stats are in the `TANKS` list just above it.
