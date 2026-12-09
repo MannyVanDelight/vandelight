@@ -269,7 +269,7 @@ const MODES=[
 ];
 function waveSpec(mode,n){
   if(mode==='bossrush')return{boss:true,l:2,m:1,h:1,bossHp:1.6,lvl:9};
-  if(n%5===0){const k=n/5;return{boss:true,l:k===1?0:Math.min(k,4),m:Math.min(k-1,3),h:Math.min(Math.max(0,k-2),2),bossHp:k===1?.65:1+(k-1)*.45,ease:k===1?1:0,lvl:n};}
+  if(n%5===0){const k=n/5;return{boss:true,l:k===1?0:Math.min(k,4),m:Math.min(k-1,3),h:Math.min(Math.max(0,k-2),2),bossHp:k===1?.4:1+(k-1)*.45,ease:k===1?1:0,lvl:n};}
   const g=Math.log(1+(n-1)/4);
   return{l:Math.min(2+Math.floor(1.4*g),5),m:n>=2?Math.min(1+Math.floor(1.6*g),4):0,h:n>=4?Math.min(Math.floor(1.3*g),3):0,lvl:n};
 }
@@ -666,7 +666,7 @@ const SFX={
 function sv(x,z){if(!P)return .6;return 1/(1+Math.hypot(x-P.x,z-P.z)/45);}
 
 /* ---------- game state ---------- */
-const BUILD='steelfront-v7'; // keep in step with VERSION in sw.js
+const BUILD='steelfront-v8'; // keep in step with VERSION in sw.js
 const G={state:'boot',prev:null,mode:'endless',wave:1,score:0,tank:0,bonus:0,clearT:0,deadT:0,bannerT:0,shake:0,flash:0,newTank:-1,bossRef:null,holdT:0,zoom:false,lookIdle:9,menuA:0,touch:false};
 let P=null,enemies=[],shells=[],texts=[],hitMarks=[],preview=null,previewIdx=-1;
 const cam={yaw:0,pitch:.16,dist:12};
