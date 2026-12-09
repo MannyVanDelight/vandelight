@@ -159,7 +159,7 @@ body.desk #joyHint,body.desk #lookHint{display:none}
   <button id="bakBtn" class="ghost">Back up or restore progress</button>
   <button id="startBtn" class="big">Roll out</button>
   <button id="freshBtn" class="ghost hidden">Start from wave 1</button>
-  <p class="help"><b>How to play.</b> Clear each wave of enemy tanks. Every fifth wave brings a boss. New tanks (Tiger, King Tiger, Wirbelwind, Sturmtiger, Jagdpanther, Maus) unlock as you clear waves in Endless and stay in your garage for good.<br>
+  <p class="help"><b>How to play.</b> Clear each wave of enemy tanks. Every fifth wave brings a boss. New tanks (Tiger, King Tiger, Wirbelwind, KV-2, Sturmtiger, Jagdpanther, Maus) unlock as you clear waves in Endless and stay in your garage for good.<br>
   <b>Phone:</b> drag on the left to drive, drag anywhere else to aim the turret. Tap FIRE to shoot, ZOOM for the gunner sight.<br>
   <b>Keyboard:</b> WASD to drive, mouse to aim (click once to capture the mouse), click or Space to fire, right-click or Z to zoom, arrow keys also aim, Esc to pause.<br>
   <b>Aim assist:</b> move your sight near an enemy and it locks on (yellow brackets) and follows that tank, allowing for its movement. Drag firmly away to break the lock. You can switch it off below.<br>
@@ -235,12 +235,14 @@ const TANKS=[
   {name:'Jagdpanther',role:'Tank destroyer',desc:'A long 88 mm anti-tank gun in a low, sloped casemate on a Panther hull. Hits very hard and very accurately from long range. The gun only swings a little each way, so aim with the hull.',cfg:'jagdpanther',hp:1150,speed:13,turn:1.0,traverse:1.1,
    gun:{name:'8.8 cm PaK 43',dmg:300,reload:4.6,speed:380,disp:.007,aim:1.7},armor:{front:.4,side:.95,rear:1.2}},
   {name:'Tiger',role:'Heavy tank',desc:'The original Tiger: a boxy heavy tank with thick armour and a powerful 88 mm gun. Tougher and harder-hitting than the Panther, but slower. Angle the hull a little so shots glance off the flat front plates.',cfg:'tiger',hp:1250,speed:11,turn:.9,traverse:.8,
-   gun:{name:'8.8 cm KwK 36',dmg:200,reload:3.7,speed:320,disp:.010,aim:1.8},armor:{front:.48,side:.9,rear:1.15}}
+   gun:{name:'8.8 cm KwK 36',dmg:200,reload:3.7,speed:320,disp:.010,aim:1.8},armor:{front:.48,side:.9,rear:1.15}},
+  {name:'KV-2',role:'Meme tank',desc:'The legend. A giant box of a turret with a 152 mm howitzer bolted to a KV-1. Every shot is a huge splash that can delete a tank in one go, and the whole tank rocks back when it fires. The turret turns at the speed of a sleepy cow and the reload is long, so line up the hull first.',cfg:'kv2',hp:1500,speed:8,turn:.7,traverse:.33,
+   gun:{name:'152 mm M-10 howitzer',dmg:700,reload:10,speed:210,disp:.02,aim:2.6,splash:7,derp:true},armor:{front:.5,side:.85,rear:1.15}}
 ];
 // Endless-mode unlocks, Skyfront style: wave cleared -> tank index. Winning a Boss Rush also unlocks the Sturmtiger.
-const UNLOCK_AT={2:6,4:1,7:4,10:2,12:5,15:3};
+const UNLOCK_AT={2:6,4:1,7:4,9:7,10:2,12:5,15:3};
 const BOSSRUSH_UNLOCK=2;
-const GARAGE=[0,6,1,4,2,5,3]; // garage order = unlock order
+const GARAGE=[0,6,1,4,7,2,5,3]; // garage order = unlock order
 const UNLOCK_WAVE={};for(const w in UNLOCK_AT)UNLOCK_WAVE[UNLOCK_AT[w]]=+w;
 
 const ENEMY={
@@ -381,6 +383,7 @@ const OPENMAT={};function openMat(paint){return OPENMAT[paint]||(OPENMAT[paint]=
 const TMAT={};function tmat(col,map,rough){const k=col+'_'+(map?map.uuid:'-')+'_'+(rough||0);return TMAT[k]||(TMAT[k]=new THREE.MeshStandardMaterial({color:col,map:map||null,roughness:rough||.8,metalness:.1}));}
 const PAINT={
   sand:{base:0xb9a25e,dark:0x8a7843,wheel:0x8f8052,c1:0x56643a,c2:0x6f5032},
+  green:{base:0x56603a,dark:0x3a4128,wheel:0x48502f},
   egrey:{base:0x5d665c,dark:0x3f463e,wheel:0x4b524a},
   eboss:{base:0x3d4044,dark:0x2a2c2f,wheel:0x34363a,band:0x8a2b22}
 };
@@ -401,6 +404,9 @@ const CFG={
     hull:[[-3.15,.5],[2.85,.5],[3.15,.95],[3.15,1.85],[-3.0,1.85],[-3.15,1.35]],
     casemate:{z0:-.75,z1:3.15,h:1.5,w:3.1,slope:.8},
     turret:{fixed:true,z:2.78,y:2.55,gunL:1.0,gunR:.26,ball:.55,limit:.18}},
+  kv2:{L:6.8,W:3.3,trackH:1.0,top:1.6,wheels:6,wheelR:.4,paint:'green',num:'222',
+    hull:[[-3.4,.5],[2.9,.5],[3.4,.95],[3.0,1.6],[-3.25,1.6],[-3.4,1.15]],
+    turret:{z:-.2,w:2.35,prof:[[-1.55,0],[1.35,0],[1.35,1.55],[1.15,2.05],[-1.55,2.05]],gunZ:1.45,gunY:.95,mantlet:[1.15,1.05,.4],gunL:3.0,gunR:.2,rad:1.7,h:2.05}},
   tiger:{L:6.4,W:3.6,trackH:1.0,top:1.85,wheels:8,wheelR:.45,paint:'sand',num:'217',
     hull:[[-3.2,.5],[2.75,.5],[3.2,.95],[3.2,1.85],[-3.1,1.85],[-3.2,1.4]],
     turret:{z:-.05,w:2.55,prof:[[-1.6,0],[1.05,0],[1.05,.95],[-1.45,.95],[-1.65,.5]],gunZ:1.15,gunY:.5,mantlet:[1.45,.72,.3],gunL:4.9,gunR:.09,brake:true,cup:-.95,rad:1.6,h:.95}},
@@ -676,7 +682,7 @@ const SFX={
 function sv(x,z){if(!P)return .6;return 1/(1+Math.hypot(x-P.x,z-P.z)/45);}
 
 /* ---------- game state ---------- */
-const BUILD='steelfront-v10'; // keep in step with VERSION in sw.js
+const BUILD='steelfront-v11'; // keep in step with VERSION in sw.js
 const G={state:'boot',prev:null,mode:'endless',wave:1,score:0,tank:0,bonus:0,clearT:0,deadT:0,bannerT:0,shake:0,flash:0,newTank:-1,bossRef:null,holdT:0,zoom:false,lookIdle:9,menuA:0,touch:false};
 let P=null,enemies=[],shells=[],texts=[],hitMarks=[],preview=null,previewIdx=-1;
 const cam={yaw:0,pitch:.16,dist:12};
@@ -754,13 +760,15 @@ function fireGun(T,tt,gun,disp,isPlayer,dmgMul){
   const dir=v2.clone().addScaledVector(s1,Math.cos(a)*r).addScaledVector(s2,Math.sin(a)*r).normalize();
   const m=new THREE.Mesh(gun.mortar?rocketGeo:shellGeo,gun.mortar?mat(0x55534d):(isPlayer?shellP:shellE));m.position.copy(v1);scene.add(m);
   if(!gun.mortar){const gs=new THREE.Sprite(isPlayer?glowP:glowE);gs.scale.set(1.8,1.8,1);m.add(gs);}
-  flashLight.position.copy(v1);flashI=gun.mortar?6:3;
+  flashLight.position.copy(v1);flashI=gun.mortar||gun.derp?6:3;
   shells.push({m,pos:v1.clone(),vel:dir.multiplyScalar(gun.speed),dmg:gun.dmg*(dmgMul||1),owner:T,isPlayer,grav:gun.mortar?GRAV:0,splash:gun.splash||0,life:gun.mortar?14:1.7});
-  const f=v2;for(let i=0;i<(gun.mortar?10:5);i++)spawnPart(v1.x+f.x*.6,v1.y+f.y*.6,v1.z+f.z*.6,f.x*rand(6,14)+rand(-1,1),f.y*rand(6,14)+rand(-1,1),f.z*rand(6,14)+rand(-1,1),i%2?0xffd27a:0xff9a3c,rand(.4,.8)*(gun.mortar?1.8:1),2,.14,6,0,1);
-  for(let i=0;i<(gun.mortar?10:4);i++)spawnPart(v1.x,v1.y,v1.z,f.x*rand(2,6)+rand(-1.5,1.5),rand(.5,2),f.z*rand(2,6)+rand(-1.5,1.5),0xc9c3b6,rand(.5,.9)*(gun.mortar?1.6:1),1.6,rand(.9,1.5),1.4,-.3,0);
+  const big=gun.mortar||gun.derp;
+  if(gun.derp){const ty=tt.yaw||0;T.pitch-=.13*Math.cos(ty);T.roll+=.13*Math.sin(ty);}
+  const f=v2;for(let i=0;i<(big?10:5);i++)spawnPart(v1.x+f.x*.6,v1.y+f.y*.6,v1.z+f.z*.6,f.x*rand(6,14)+rand(-1,1),f.y*rand(6,14)+rand(-1,1),f.z*rand(6,14)+rand(-1,1),i%2?0xffd27a:0xff9a3c,rand(.4,.8)*(big?1.8:1),2,.14,6,0,1);
+  for(let i=0;i<(big?10:4);i++)spawnPart(v1.x,v1.y,v1.z,f.x*rand(2,6)+rand(-1.5,1.5),rand(.5,2),f.z*rand(2,6)+rand(-1.5,1.5),0xc9c3b6,rand(.5,.9)*(big?1.6:1),1.6,rand(.9,1.5),1.4,-.3,0);
   const vol=isPlayer?1:sv(v1.x,v1.z);
-  if(gun.mortar)SFX.mortar(vol);else SFX.cannon(vol*(gun.dmg<50?.35:1));
-  if(isPlayer)G.shake=Math.max(G.shake,gun.mortar?.7:.35);
+  if(big)SFX.mortar(vol);else SFX.cannon(vol*(gun.dmg<50?.35:1));
+  if(isPlayer)G.shake=Math.max(G.shake,big?.75:.35);
 }
 function facing(T,vx,vz){
   const sy=Math.sin(T.yaw),cy=Math.cos(T.yaw),vf=vx*sy+vz*cy,vs=vx*cy-vz*sy;
@@ -1088,7 +1096,7 @@ function renderMenu(){
   d.textContent=locked?(uw%5===0?'Locked. Defeat the wave '+uw+' boss in Endless to unlock'+(i===BOSSRUSH_UNLOCK?', or win a Boss Rush.':'.'):'Locked. Clear wave '+uw+' in Endless to unlock.'):s.desc;
   const stat=(n,v)=>'<div class="stat"><span>'+n+'</span><i><b style="width:'+Math.round(clamp(v,.08,1)*100)+'%"></b></i></div>';
   $('pStats').innerHTML=stat('Damage',Math.log((s.gun.clip?s.gun.dmg*5:s.gun.dmg)/50)/Math.log(20))+stat(s.gun.clip?'Fire rate':'Reload',s.gun.clip?1:2.5/s.gun.reload)+stat('Armour',(s.hp/1600)*.5+(1.1-s.armor.front)*.6)+stat('Speed',s.speed/15);
-  $('pWeap').innerHTML=[s.gun.name,s.gun.dmg+' damage'+(s.gun.clip?' per shot':''),s.gun.clip?s.gun.clip+'-round magazine':null,s.gun.clip?'Hold fire for bursts':null,s.gun.reload+' s '+(s.gun.clip?'magazine ':'')+'reload',s.gun.mortar?'Splash damage':null,CFG[s.cfg].turret.fixed?'Limited traverse, aim with the hull':'Rotating turret'].filter(Boolean).map(t=>'<span>'+t+'</span>').join('');
+  $('pWeap').innerHTML=[s.gun.name,s.gun.dmg+' damage'+(s.gun.clip?' per shot':''),s.gun.clip?s.gun.clip+'-round magazine':null,s.gun.clip?'Hold fire for bursts':null,s.gun.reload+' s '+(s.gun.clip?'magazine ':'')+'reload',s.gun.splash?'Splash damage':null,CFG[s.cfg].turret.fixed?'Limited traverse, aim with the hull':'Rotating turret'].filter(Boolean).map(t=>'<span>'+t+'</span>').join('');
   const box=$('modes');box.innerHTML='';let modeOk=true;
   for(const m of MODES){
     const lk=m.locked&&m.locked();
