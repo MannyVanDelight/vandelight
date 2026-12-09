@@ -1,0 +1,16 @@
+{
+  "name": "Steelfront",
+  "short_name": "Steelfront",
+  "description": "Wave-based 3D tank battles. Start in a Panther and unlock the King Tiger and Sturmtiger.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#2f3326",
+  "theme_color": "#2f3326",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

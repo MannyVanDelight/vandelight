@@ -1,0 +1,47 @@
+# Steelfront
+
+A wave-based 3D tank game, built the same way as Skyfront and using its unlock system.
+It works offline once you've opened it, and you can add it to your home screen.
+
+## Tanks and unlocks
+
+| Tank | Role | How to unlock |
+|---|---|---|
+| Panther | Medium tank. Fast, quick-firing 75 mm gun | Starter tank |
+| King Tiger | Heavy tank. Thick armour, hard-hitting 88 mm gun | Clear wave 4 in Endless |
+| Sturmtiger | Assault mortar. 380 mm rocket with splash damage, 9 s reload, gun barely traverses | Defeat the wave 10 boss in Endless, or win a Boss Rush |
+
+Same rules as Skyfront:
+- Unlocked tanks stay in your garage for good.
+- There's a boss every fifth wave. Beating your first boss unlocks **Boss Rush** mode.
+- Between waves you pick which unlocked tank to take into the next wave, and it starts fully repaired.
+- If you're knocked out, you can continue from the highest wave you reached, or start again from wave 1.
+- **Back up or restore progress** gives you a code to save in Notes. Restoring merges with what you already have.
+
+## Controls
+
+**Phone or tablet (landscape):** drag on the left side to drive and drag anywhere else to aim the turret. Tap **FIRE** to shoot and **ZOOM** for the gunner sight.
+
+**Keyboard and mouse:** WASD to drive. Click once to capture the mouse, then move it to aim. Click or Space to fire. Right-click, Z or Shift to zoom, and the mouse wheel zooms too. Arrow keys also aim. Esc pauses.
+
+## Tips
+
+- Hits on an enemy's **side or rear** do more damage, and hits on the front can bounce off. The sight turns green when you're aiming at a weak side.
+- The ring on your gun sight shrinks while you sit still, so stop before a long shot.
+- Rocks and houses block shells, and houses can be destroyed. Hills hide tanks too.
+- Sturmtiger: the orange ring shows the reload, and the number under the sight is the range to where the round will land. Turn the hull to aim, because the gun only swings a little each way.
+
+## Files
+
+```
+steelfront/
+  index.html            the game
+  three.min.js          3D engine (same copy as Skyfront)
+  manifest.webmanifest  home-screen install info
+  sw.js                 offline cache. Bump VERSION when you change any file
+  icons/                app icons
+```
+
+## Tweaking
+
+In `index.html`, find `const UNLOCK_AT={4:1,10:2};`. That means "clearing wave 4 unlocks tank 1 (King Tiger) and clearing wave 10 unlocks tank 2 (Sturmtiger)". Change the wave numbers to make unlocks come sooner or later. Tank stats are in the `TANKS` list just above it.
