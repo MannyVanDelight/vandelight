@@ -11,8 +11,8 @@ It works offline once you've opened it, and you can add it to your home screen.
 | Tiger | Heavy tank. 88 mm gun, thick but flat armour, tougher than the Panther but slower | Clear wave 2 in Endless |
 | King Tiger | Heavy tank. Thick armour, hard-hitting 88 mm gun | Clear wave 4 in Endless |
 | Wirbelwind | Flak panzer. Four 20 mm autocannons: hold FIRE for rapid bursts from a 28-round magazine. Very fast turret, thin armour | Clear wave 7 in Endless |
-| KV-222 | Meme tank. Three giant box turrets stacked up, each with a 152 mm howitzer; all three fire at once (500 splash damage per shell), 10 s reload, very slow turret, rocks back when it fires | Clear wave 9 in Endless |
-| Sturmtiger | Assault mortar. 380 mm rocket with splash damage, 9 s reload, gun barely traverses | Defeat the wave 10 boss in Endless, or win a Boss Rush |
+| KV-222 | Meme tank. Three giant box turrets stacked up, each with a 152 mm howitzer; all three fire at once (500 splash damage per shell), 7 s reload, very slow turret, rocks back when it fires | Clear wave 9 in Endless |
+| Sturmtiger | Assault mortar. 380 mm rocket with splash damage, 6.3 s reload, gun barely traverses | Defeat the wave 10 boss in Endless, or win a Boss Rush |
 | Jagdpanther | Tank destroyer. Long 88 mm gun, 300 damage, very accurate, gun only swings a little each way | Clear wave 12 in Endless |
 | Maus | Super-heavy tank. 128 mm gun, the toughest armour, very slow | Defeat the wave 15 boss in Endless |
 
