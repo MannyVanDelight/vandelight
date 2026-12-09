@@ -9,6 +9,7 @@ It works offline once you've opened it, and you can add it to your home screen.
 |---|---|---|
 | Panther | Medium tank. Fast, quick-firing 75 mm gun | Starter tank |
 | King Tiger | Heavy tank. Thick armour, hard-hitting 88 mm gun | Clear wave 4 in Endless |
+| Wirbelwind | Flak panzer. Four 20 mm autocannons: hold FIRE for rapid bursts from a 28-round magazine. Very fast turret, thin armour | Clear wave 7 in Endless |
 | Sturmtiger | Assault mortar. 380 mm rocket with splash damage, 9 s reload, gun barely traverses | Defeat the wave 10 boss in Endless, or win a Boss Rush |
 | Maus | Super-heavy tank. 128 mm gun, the toughest armour, very slow | Defeat the wave 15 boss in Endless |
 
@@ -49,4 +50,4 @@ steelfront/
 
 ## Tweaking
 
-In `index.html`, find `const UNLOCK_AT={4:1,10:2,15:3};`. That means "clearing wave 4 unlocks tank 1 (King Tiger), wave 10 unlocks tank 2 (Sturmtiger) and wave 15 unlocks tank 3 (Maus)". Change the wave numbers to make unlocks come sooner or later. Tank stats are in the `TANKS` list just above it.
+In `index.html`, find `const UNLOCK_AT={4:1,7:4,10:2,15:3};`. That means "clearing wave 4 unlocks tank 1 (King Tiger), wave 7 unlocks tank 4 (Wirbelwind), wave 10 unlocks tank 2 (Sturmtiger) and wave 15 unlocks tank 3 (Maus)". The `GARAGE` line below it sets the order tanks appear in the garage. Change the wave numbers to make unlocks come sooner or later. Tank stats are in the `TANKS` list just above it.

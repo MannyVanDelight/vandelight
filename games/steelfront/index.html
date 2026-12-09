@@ -150,7 +150,7 @@ body.desk #joyHint,body.desk #lookHint{display:none}
   <button id="bakBtn" class="ghost">Back up or restore progress</button>
   <button id="startBtn" class="big">Roll out</button>
   <button id="freshBtn" class="ghost hidden">Start from wave 1</button>
-  <p class="help"><b>How to play.</b> Clear each wave of enemy tanks. Every fifth wave brings a boss. New tanks (King Tiger, Sturmtiger, Maus) unlock as you clear waves in Endless and stay in your garage for good.<br>
+  <p class="help"><b>How to play.</b> Clear each wave of enemy tanks. Every fifth wave brings a boss. New tanks (King Tiger, Wirbelwind, Sturmtiger, Maus) unlock as you clear waves in Endless and stay in your garage for good.<br>
   <b>Phone:</b> drag on the left to drive, drag anywhere else to aim the turret. Tap FIRE to shoot, ZOOM for the gunner sight.<br>
   <b>Keyboard:</b> WASD to drive, mouse to aim (click once to capture the mouse), click or Space to fire, right-click or Z to zoom, arrow keys also aim, Esc to pause.<br>
   <b>Aim assist:</b> move your sight near an enemy and it locks on (yellow brackets) and follows that tank, allowing for its movement. Drag firmly away to break the lock. You can switch it off below.<br>
@@ -217,11 +217,14 @@ const TANKS=[
   {name:'Sturmtiger',role:'Assault mortar',desc:'A 380 mm rocket mortar on a Tiger hull. Lobs one devastating round over cover, then a long reload. The gun barely traverses, so aim with the hull.',cfg:'sturmtiger',hp:1400,speed:8.5,turn:.75,traverse:.5,
    gun:{name:'38 cm RW 61',dmg:900,reload:9,speed:85,disp:.022,aim:2.4,mortar:true,splash:16},armor:{front:.42,side:.9,rear:1.15}},
   {name:'Maus',role:'Super-heavy tank',desc:'The heaviest tank ever built: 188 tonnes, a 128 mm gun and armour that shrugs off almost anything. Very slow, so pick your fights.',cfg:'maus',hp:2600,speed:6.5,turn:.5,traverse:.42,
-   gun:{name:'12.8 cm KwK 44',dmg:400,reload:6.2,speed:330,disp:.010,aim:2.4},armor:{front:.28,side:.7,rear:1.0}}
+   gun:{name:'12.8 cm KwK 44',dmg:400,reload:6.2,speed:330,disp:.010,aim:2.4},armor:{front:.28,side:.7,rear:1.0}},
+  {name:'Wirbelwind',role:'Flak panzer',desc:'Four 20 mm flak cannons in an open turret on a Panzer IV hull. Hold fire to hose enemies with rapid bursts, and the turret swings round in a flash. Thin armour, so keep moving.',cfg:'wirbelwind',hp:750,speed:11.5,turn:1.25,traverse:2.4,
+   gun:{name:'2 cm Flakvierling 38',dmg:24,reload:3.2,rate:.09,clip:28,speed:310,disp:.016,aim:1.0,bloom:.22},armor:{front:.8,side:1,rear:1.3}}
 ];
 // Endless-mode unlocks, Skyfront style: wave cleared -> tank index. Winning a Boss Rush also unlocks the Sturmtiger.
-const UNLOCK_AT={4:1,10:2,15:3};
+const UNLOCK_AT={4:1,7:4,10:2,15:3};
 const BOSSRUSH_UNLOCK=2;
+const GARAGE=[0,1,4,2,3]; // garage order = unlock order
 const UNLOCK_WAVE={};for(const w in UNLOCK_AT)UNLOCK_WAVE[UNLOCK_AT[w]]=+w;
 
 const ENEMY={
@@ -348,6 +351,7 @@ function H(x,z){
 /* ---------- materials & tank models ---------- */
 const MAT={};function mat(c){return MAT[c]||(MAT[c]=new THREE.MeshLambertMaterial({color:c}));}
 const SIL=new THREE.MeshLambertMaterial({color:0x16191b}),CHAR=new THREE.MeshStandardMaterial({color:0x2b2722,roughness:1,metalness:0});
+const OPENMAT={};function openMat(paint){return OPENMAT[paint]||(OPENMAT[paint]=new THREE.MeshStandardMaterial({map:paint==='sand'?CAMO:GRIME,color:paint==='sand'?0xffffff:PAINT[paint].base,roughness:.82,metalness:.1,side:THREE.DoubleSide}));}
 const TMAT={};function tmat(col,map,rough){const k=col+'_'+(map?map.uuid:'-')+'_'+(rough||0);return TMAT[k]||(TMAT[k]=new THREE.MeshStandardMaterial({color:col,map:map||null,roughness:rough||.8,metalness:.1}));}
 const PAINT={
   sand:{base:0xb9a25e,dark:0x8a7843,wheel:0x8f8052,c1:0x56643a,c2:0x6f5032},
@@ -361,6 +365,9 @@ const CFG={
   kingtiger:{L:7.4,W:3.75,trackH:1.0,top:1.95,wheels:9,wheelR:.42,paint:'sand',skirts:true,num:'112',
     hull:[[-3.7,.5],[3.0,.5],[3.7,1.0],[2.35,1.95],[-3.45,1.95],[-3.7,1.3]],
     turret:{z:-.15,w:2.6,prof:[[-2.15,0],[1.35,0],[1.6,.4],[1.35,1.05],[-1.95,1.05],[-2.2,.5]],gunZ:1.5,gunY:.5,mantlet:[.85,.75,.5],gunL:6.3,gunR:.1,brake:true,cup:-1.1,rad:2.0,h:1.05}},
+  wirbelwind:{L:5.9,W:2.9,trackH:.9,top:1.7,wheels:8,wheelR:.3,paint:'sand',num:'714',
+    hull:[[-2.95,.5],[2.6,.5],[2.95,.85],[2.95,1.3],[2.5,1.7],[-2.8,1.7],[-2.95,1.3]],
+    turret:{z:.05,open:[1.15,.95,9],gunY:.55,gunZ:-.1,quad:[.2,.17,2.3,.045],rad:1.2,h:.95}},
   maus:{L:10.1,W:3.7,trackH:1.1,top:2.05,wheels:12,wheelR:.36,paint:'sand',skirts:true,num:'001',
     hull:[[-5.05,.5],[4.25,.5],[5.05,1.15],[4.05,2.05],[-4.8,2.05],[-5.05,1.45]],
     turret:{z:-1.1,w:3.35,prof:[[-2.6,0],[1.75,0],[2.2,.6],[1.95,1.4],[-2.4,1.4],[-2.7,.6]],gunZ:2.05,gunY:.66,mantlet:[1.35,1.15,.6],gunL:6.4,gunR:.13,coax:[.5,2.2,.07],cup:-1.5,rad:2.7,h:1.4}},
@@ -440,18 +447,25 @@ function buildTank(name,o){
     }else{
       tg.position.set(0,c.top,t.z);g.add(tg);
       if(t.prof)add(tg,extrudeSide(t.prof,t.w),P.base,0,0,0);
+      else if(t.open){const [r,h,n]=t.open,wm=o.locked?SIL:openMat(c.paint);
+        const wall=new THREE.Mesh(new THREE.CylinderGeometry(r,r*1.08,h,n,1,true),wm);wall.position.y=h/2;wall.castShadow=true;tg.add(wall);meshes.push(wall);
+        add(tg,cyl(r*1.02,r*1.02,.08,n),P.dark,0,.04,0);
+        if(!o.locked)for(const s of[-1,1])addNum(tg,c.num,false,s*(r+.03),h*.55,0,s);}
       else add(tg,cyl(t.round[0],t.round[1],t.round[2],12),P.base,0,t.round[2]/2,0);
       if(!o.locked&&t.prof)for(const s of[-1,1])addNum(tg,c.num||String(100+Math.floor(Math.random()*300)),!!o.enemy,s*(t.w/2+.02),t.h*.55,-.45,s);
       else if(!o.locked&&t.round&&t.rad>1.1)for(const s of[-1,1])addNum(tg,String(10+Math.floor(Math.random()*80)),true,s*(t.round[1]*.92),t.round[2]*.5,0,s);
       if(t.cup!=null)add(tg,cyl(.34,.36,.32,10),P.dark,-.5,t.h+.15,t.cup);
       gp.position.set(0,t.gunY,t.gunZ);tg.add(gp);
       if(t.mantlet)add(gp,box(t.mantlet[0],t.mantlet[1],t.mantlet[2]),P.dark,0,0,0);
-      add(gp,barrelGeo(t.gunL,t.gunR),P.dark,0,0,0);
+      if(t.quad){const [dx,dy,L,r]=t.quad;add(gp,box(.75,.6,.5),0x4a463e,0,0,-.35);add(gp,box(1.1,.7,.06),P.dark,0,.05,.05);
+        t.muzzles=[];for(const sy of[1,-1])for(const sx of[-1,1]){add(gp,barrelGeo(L,r),0x2f2d29,sx*dx,sy*dy,0);add(gp,cyl(r*1.7,r*1.7,.3,8).clone().rotateX(Math.PI/2),0x2f2d29,sx*dx,sy*dy,L-.12);
+          const mz=new THREE.Object3D();mz.position.set(sx*dx,sy*dy,L+.05);gp.add(mz);t.muzzles.push(mz);}}
+      else add(gp,barrelGeo(t.gunL,t.gunR),P.dark,0,0,0);
       if(t.coax)add(gp,barrelGeo(t.coax[1],t.coax[2]),P.dark,t.coax[0],-.05,0);
       if(t.brake)add(gp,cyl(t.gunR*1.75,t.gunR*1.75,.45,10).clone().rotateX(Math.PI/2),P.dark,0,0,t.gunL-.2);
       muzzle.position.set(0,0,t.gunL+.05);gp.add(muzzle);
     }
-    turrets.push({turret:tg,gun:gp,muzzle,limit:t.limit||0,yaw:0,elev:0,reload:0,z:t.z,rad:t.rad||0,h:t.h||0,fixed:!!t.fixed});
+    turrets.push({turret:tg,gun:gp,muzzle,muzzles:t.muzzles||null,mi:0,limit:t.limit||0,yaw:0,elev:0,reload:0,z:t.z,rad:t.rad||0,h:t.h||0,fixed:!!t.fixed});
   }
   function addNum(parent,n,enemy,x,y,z,side){const m=new THREE.Mesh(NUMGEO,new THREE.MeshLambertMaterial({map:numTex(n,enemy),transparent:true,depthWrite:false}));m.material.userData.own=1;
     m.position.set(x,y,z);m.rotation.y=side*Math.PI/2;parent.add(m);}
@@ -727,14 +741,16 @@ function damageTank(T,amt,face,p,fromPlayer,canBounce){
   if(canBounce&&face==='front'&&Math.random()<Math.max(0,(1-ar)*.38)){
     for(let i=0;i<6;i++)spawnPart(p.x,p.y,p.z,rand(-8,8),rand(2,8),rand(-8,8),0xffe6a0,.25,0,.3,2,10,1);
     SFX.ricochet(T===P?1:sv(p.x,p.z));
-    if(fromPlayer)addText(p,'Ricochet','#d8d2c0',15);
+    if(fromPlayer&&!(T.ricoTxt&&T.ricoTxt.age<.6&&texts.includes(T.ricoTxt)))T.ricoTxt=addText(p,'Ricochet','#d8d2c0',15);
     if(T===P)addText(v1.set(P.x,P.y+5,P.z),'Bounced!','#e7f0c8',17);
     return;
   }
   const d=Math.round(amt*ar*rand(.88,1.12));T.hp-=d;
   explode(p.x,p.y,p.z,false);
   SFX.hit(T===P?1:sv(p.x,p.z));
-  if(fromPlayer)addText(p,'-'+d+(face==='rear'?' rear hit':face==='side'?' side hit':''),face==='front'?'#ffe9a8':'#ffb070',face==='front'?16:19);
+  if(fromPlayer){const lt=T.dmgTxt,suf=face==='rear'?' rear hit':face==='side'?' side hit':'';
+    if(lt&&lt.age<.45&&texts.includes(lt)){lt.sum+=d;lt.t='-'+lt.sum+suf;lt.age=.05;lt.x=p.x;lt.y=p.y;lt.z=p.z;}
+    else{T.dmgTxt=addText(p,'-'+d+suf,face==='front'?'#ffe9a8':'#ffb070',face==='front'?16:19);T.dmgTxt.sum=d;}}
   if(T===P){G.flash=.55;G.shake=Math.max(G.shake,.6);hitMarks.push({a:Math.atan2(p.x-P.x,p.z-P.z),t:1.6});}
   if(T.hp<=0)killTank(T,fromPlayer);
 }
@@ -749,7 +765,7 @@ function killTank(T,fromPlayer){
   addText(v1.set(T.x,T.y+5,T.z),T.spec.name+' destroyed  +'+T.spec.score,'#ffffff',18);
   if(T.boss){G.bossRef=null;$('bossBar').classList.add('hidden');}
 }
-function addText(p,t,c,s){texts.push({x:p.x,y:p.y,z:p.z,t,c,s:s||16,life:1.4,age:0});}
+function addText(p,t,c,s){const o={x:p.x,y:p.y,z:p.z,t,c,s:s||16,life:1.4,age:0};texts.push(o);return o;}
 
 /* ---------- player ---------- */
 function setPlayerTank(i,keep){
@@ -892,7 +908,7 @@ function beginWave(){
   const ws=waveSpec(G.mode,G.wave);
   if(G.mode!=='bossrush'){save.reach[G.mode]=Math.max(reachOf(G.mode),G.wave);persist();}
   clearEnemies();clearShells();
-  P.hp=P.maxHp;P.alive=true;P.turrets[0].reload=0;P.speed=0;P.bloom=1;G.zoom=false;$('zoomBtn').classList.remove('on');
+  P.hp=P.maxHp;P.alive=true;P.turrets[0].reload=0;P.turrets[0].ammo=null;P.speed=0;P.bloom=1;G.zoom=false;$('zoomBtn').classList.remove('on');
   if(ws.boss)spawnEnemy('boss',ws,G.mode==='bossrush'?Math.floor(Math.random()*4):G.wave/5-1);
   for(let i=0;i<ws.h;i++)spawnEnemy('heavy',ws);
   for(let i=0;i<ws.m;i++)spawnEnemy('medium',ws);
@@ -934,7 +950,7 @@ function unlockHtml(i,rush){
 }
 function renderChips(){
   const box=$('iTanks');box.innerHTML='';
-  for(const i of save.unlocked.slice().sort((a,b)=>a-b)){
+  for(const i of GARAGE.filter(i=>save.unlocked.includes(i))){
     const c=document.createElement('button');c.className='chip'+(i===G.tank?' sel':'');
     c.innerHTML=TANKS[i].name+(i===G.newTank?'<sup>new</sup>':'');
     c.onclick=()=>{G.tank=i;save.tank=i;persist();renderChips();};box.appendChild(c);
@@ -978,14 +994,14 @@ function menuView(){
 /* ---------- menu ---------- */
 function renderMenu(){
   const i=save.tank,s=TANKS[i],locked=!save.unlocked.includes(i);
-  $('pIdx').textContent=(i+1)+' of '+TANKS.length;
+  $('pIdx').textContent=(GARAGE.indexOf(i)+1)+' of '+TANKS.length;
   $('pName').textContent=s.name;$('pRole').textContent=s.role;
   const d=$('pDesc');d.className='pdesc'+(locked?' locked':'');
   const uw=UNLOCK_WAVE[i];
   d.textContent=locked?(uw%5===0?'Locked. Defeat the wave '+uw+' boss in Endless to unlock'+(i===BOSSRUSH_UNLOCK?', or win a Boss Rush.':'.'):'Locked. Clear wave '+uw+' in Endless to unlock.'):s.desc;
   const stat=(n,v)=>'<div class="stat"><span>'+n+'</span><i><b style="width:'+Math.round(clamp(v,.08,1)*100)+'%"></b></i></div>';
-  $('pStats').innerHTML=stat('Damage',Math.log(s.gun.dmg/50)/Math.log(20))+stat('Reload',2.5/s.gun.reload)+stat('Armour',(s.hp/1600)*.5+(1.1-s.armor.front)*.6)+stat('Speed',s.speed/15);
-  $('pWeap').innerHTML=[s.gun.name,s.gun.dmg+' damage',s.gun.reload+' s reload',s.gun.mortar?'Splash damage':null,s.gun.mortar?'Fixed gun, aim with the hull':'Rotating turret'].filter(Boolean).map(t=>'<span>'+t+'</span>').join('');
+  $('pStats').innerHTML=stat('Damage',Math.log((s.gun.clip?s.gun.dmg*5:s.gun.dmg)/50)/Math.log(20))+stat(s.gun.clip?'Fire rate':'Reload',s.gun.clip?1:2.5/s.gun.reload)+stat('Armour',(s.hp/1600)*.5+(1.1-s.armor.front)*.6)+stat('Speed',s.speed/15);
+  $('pWeap').innerHTML=[s.gun.name,s.gun.dmg+' damage'+(s.gun.clip?' per shot':''),s.gun.clip?s.gun.clip+'-round magazine':null,s.gun.clip?'Hold fire for bursts':null,s.gun.reload+' s '+(s.gun.clip?'magazine ':'')+'reload',s.gun.mortar?'Splash damage':null,s.gun.mortar?'Fixed gun, aim with the hull':'Rotating turret'].filter(Boolean).map(t=>'<span>'+t+'</span>').join('');
   const box=$('modes');box.innerHTML='';let modeOk=true;
   for(const m of MODES){
     const lk=m.locked&&m.locked();
@@ -1006,8 +1022,8 @@ function renderMenu(){
     preview=makeTank(TANKS[i],{locked});preview.x=SPAWN.x;preview.z=SPAWN.z;preview.yaw=.6;placeTank(preview,0);previewIdx=i;
   }
 }
-$('prevP').onclick=()=>{save.tank=(save.tank+TANKS.length-1)%TANKS.length;persist();renderMenu();};
-$('nextP').onclick=()=>{save.tank=(save.tank+1)%TANKS.length;persist();renderMenu();};
+$('prevP').onclick=()=>{const j=GARAGE.indexOf(save.tank);save.tank=GARAGE[(j+GARAGE.length-1)%GARAGE.length];persist();renderMenu();};
+$('nextP').onclick=()=>{const j=GARAGE.indexOf(save.tank);save.tank=GARAGE[(j+1)%GARAGE.length];persist();renderMenu();};
 $('sfxChk').onchange=e=>{save.sfx=e.target.checked;persist();};
 $('sfxChk2').onchange=e=>{save.sfx=e.target.checked;persist();};
 $('invChk').onchange=e=>{save.invert=e.target.checked;persist();};
@@ -1041,7 +1057,7 @@ function updateHud(dt){
   if(G.score!==hud.score){hud.score=G.score;$('scoreLbl').textContent=G.score.toLocaleString()+' pts';}
   const left=enemies.filter(e=>e.alive).length;if(left!==hud.left){hud.left=left;$('leftLbl').textContent=left?left+' enemy '+(left===1?'tank':'tanks')+' left':'';}
   if(G.bossRef){const b=G.bossRef.hp/G.bossRef.maxHp;if(b!==hud.boss){hud.boss=b;$('bossFill').style.width=(Math.max(0,b)*100)+'%';}}
-  const r=P.turrets[0].reload,fs=r>0?r.toFixed(1)+' s':'Ready';if(fs!==hud.fire){hud.fire=fs;$('fireSub').textContent=fs;}
+  const t0=P.turrets[0],g0=TANKS[P.tankIdx].gun,r=t0.reload,fs=g0.clip?(r>0&&t0.clipLoad?r.toFixed(1)+' s':(t0.ammo==null?g0.clip:t0.ammo)+' / '+g0.clip):(r>0?r.toFixed(1)+' s':'Ready');if(fs!==hud.fire){hud.fire=fs;$('fireSub').textContent=fs;}
   if(G.bannerT>0){G.bannerT-=dt;if(G.bannerT<=0)$('banner').style.opacity=0;}
   G.flash=Math.max(0,G.flash-dt*1.6);$('flash').style.opacity=G.flash;
 }
@@ -1082,7 +1098,10 @@ function updateAim(dt){
 function playerFire(){
   const tt=P.turrets[0],gun=TANKS[P.tankIdx].gun;
   if(tt.reload>0)return;
-  fireGun(P,tt,gun,gun.disp*(1+P.bloom),true,1);tt.reload=gun.reload;P.bloom=Math.min(4,P.bloom+1.4);
+  if(tt.muzzles){tt.muzzle=tt.muzzles[tt.mi++%tt.muzzles.length];}
+  fireGun(P,tt,gun,gun.disp*(1+P.bloom),true,1);P.bloom=Math.min(4,P.bloom+(gun.bloom||1.4));
+  if(gun.clip){if(tt.ammo==null)tt.ammo=gun.clip;tt.ammo--;if(tt.ammo<=0){tt.ammo=gun.clip;tt.reload=gun.reload;tt.clipLoad=true;}else{tt.reload=gun.rate;tt.clipLoad=false;}}
+  else{tt.reload=gun.reload;tt.clipLoad=true;}
 }
 
 /* ---------- aim assist: lock onto the tank you aim at ---------- */
@@ -1179,7 +1198,7 @@ function drawOverlay(dt){
       ctx.strokeStyle='rgba(0,0,0,.45)';ctx.lineWidth=4;ctx.beginPath();ctx.arc(scr.x,scr.y,r,0,TAU);ctx.stroke();
       ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();ctx.arc(scr.x,scr.y,r,0,TAU);ctx.stroke();
       for(let k=0;k<4;k++){const a=k*Math.PI/2;ctx.beginPath();ctx.moveTo(scr.x+Math.cos(a)*(r+2),scr.y+Math.sin(a)*(r+2));ctx.lineTo(scr.x+Math.cos(a)*(r+7),scr.y+Math.sin(a)*(r+7));ctx.stroke();}
-      if(tt.reload>0){ctx.strokeStyle='rgba(255,170,60,.95)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(scr.x,scr.y,r+11,-Math.PI/2,-Math.PI/2+TAU*(1-tt.reload/gun.reload));ctx.stroke();}
+      if(tt.reload>0&&tt.clipLoad!==false){ctx.strokeStyle='rgba(255,170,60,.95)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(scr.x,scr.y,r+11,-Math.PI/2,-Math.PI/2+TAU*(1-tt.reload/gun.reload));ctx.stroke();}
       if(gun.mortar){ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillText(Math.round(Math.hypot(aim.gun.x-P.x,aim.gun.z-P.z))+' m',scr.x,scr.y+r+24);}
     }
     if(tt.limit&&Math.abs(tt.yaw)>=tt.limit-.01){ctx.fillStyle='rgba(255,220,120,.95)';ctx.font='700 15px "Barlow Condensed","Arial Narrow",sans-serif';ctx.fillText('Gun at its traverse limit: turn the hull',w/2,h/2+60);}
@@ -1222,7 +1241,7 @@ function update(dt){
   if(play&&P.alive){
     updateAim(dt);
     const tt=P.turrets[0];
-    if(tt.reload>0){tt.reload-=dt;if(tt.reload<=0){tt.reload=0;SFX.ready();}}
+    if(tt.reload>0){tt.reload-=dt;if(tt.reload<=0){tt.reload=0;if(tt.clipLoad)SFX.ready();}}
     if(input.fireBtn||input.fireKey||input.mouseFire)playerFire();
   }
   updateShells(dt);updateParts(dt);
