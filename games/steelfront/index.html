@@ -689,7 +689,7 @@ const SFX={
 function sv(x,z){if(!P)return .6;return 1/(1+Math.hypot(x-P.x,z-P.z)/45);}
 
 /* ---------- game state ---------- */
-const BUILD='steelfront-v13'; // keep in step with VERSION in sw.js
+const BUILD='steelfront-v14'; // keep in step with VERSION in sw.js
 const G={state:'boot',prev:null,mode:'endless',wave:1,score:0,tank:0,bonus:0,clearT:0,deadT:0,bannerT:0,shake:0,flash:0,newTank:-1,bossRef:null,holdT:0,zoom:false,lookIdle:9,menuA:0,touch:false};
 let P=null,enemies=[],shells=[],texts=[],hitMarks=[],preview=null,previewIdx=-1;
 const cam={yaw:0,pitch:.16,dist:12};
@@ -838,6 +838,7 @@ function damageTank(T,amt,face,p,fromPlayer,canBounce){
   if(!T.alive)return;
   if(T===P&&G.state!=='play')return;
   const ar=T.spec.armor[face];
+  if(fromPlayer&&amt>=300)canBounce=false; // big guns (Jagdpanther, Maus, KV-222...) never bounce
   if(canBounce&&face==='front'&&Math.random()<Math.max(0,(1-ar)*.38)){
     for(let i=0;i<6;i++)spawnPart(p.x,p.y,p.z,rand(-8,8),rand(2,8),rand(-8,8),0xffe6a0,.25,0,.3,2,10,1);
     SFX.ricochet(T===P?1:sv(p.x,p.z));
@@ -880,7 +881,9 @@ function spawnEnemy(kind,ws,bossK){
   const spec=base.boss?Object.assign({},base,{name:BOSS_NAMES[(bossK||0)%BOSS_NAMES.length]}):base;
   const T=makeTank(spec,{enemy:true});T.kind=kind;T.boss=!!base.boss;
   const hpMul=(1+.06*(lvl-1))*(base.boss?ws.bossHp||1:1);
-  T.hp=T.maxHp=Math.round(spec.hp*hpMul);T.dmgMul=1+.035*(lvl-1);T.accMul=1/(1+.05*(lvl-1));T.reloadMul=1;
+  T.hp=T.maxHp=Math.round(spec.hp*hpMul);
+  // normal enemies never outgrow one Maus shell, even on the front plate (so the Maus one-shots them)
+  if(!base.boss)T.hp=T.maxHp=Math.min(T.maxHp,Math.floor(TANKS[3].gun.dmg*base.armor.front*.98));T.dmgMul=1+.035*(lvl-1);T.accMul=1/(1+.05*(lvl-1));T.reloadMul=1;
   if(base.boss&&ws.ease){T.dmgMul*=.52;T.accMul*=1.5;T.reloadMul=1.35;} // first boss (wave 5) is a gentler introduction
   else if(ws.soft){T.dmgMul*=.8;T.accMul*=1.2;T.reloadMul=1.15;} // waves 5+: softer hits, worse aim, slower reloads
   T.sdir=Math.random()<.5?1:-1;T.strafeT=rand(3,7);T.think=rand(0,.3);T.los=false;T.noLos=0;T.rev=0;T.chk=2;T.cx=0;T.cz=0;
