@@ -30,10 +30,15 @@ Same rules as Skyfront:
 
 Move your sight near an enemy and it locks on: yellow brackets and **LOCKED** appear, and the sight follows that tank, aiming ahead of it if it's moving. Drag firmly away to break the lock. Only tanks you can actually see get locked. You can switch it off under Settings in the garage, or in the pause menu.
 
+## Christmas theme
+
+Every December the game turns festive by itself: snow falling on a snowy map, winter camouflage and a Santa hat on your tank, lit-up houses and decorated trees, and the bosses become Krampus, Frostbite, Blizzard and the Yule Goliath. Destroyed enemies sometimes drop a present (bosses always drop two): drive over it to repair a quarter of your tank. From 1 January it switches back to the normal look. Add `?xmas=1` or `?xmas=0` to the address to force it on or off.
+
 ## Tips
 
 - Hits on an enemy's **side or rear** do more damage, and hits on the front can bounce off. The sight turns green when you're aiming at a weak side.
 - The ring on your gun sight shrinks while you sit still, so stop before a long shot.
+- The first boss (wave 5) is the gentle one: less health, slower reloads and weaker shots than later bosses, with a single light tank for company.
 - Rocks and houses block shells, and houses can be destroyed. Hills hide tanks too.
 - Sturmtiger: the orange ring shows the reload, and the number under the sight is the range to where the round will land. Turn the hull to aim, because the gun only swings a little each way.
 
