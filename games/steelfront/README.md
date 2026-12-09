@@ -8,18 +8,28 @@ It works offline once you've opened it, and you can add it to your home screen.
 | Tank | Role | How to unlock |
 |---|---|---|
 | Panther | Medium tank. Fast, quick-firing 75 mm gun | Starter tank |
+| Panzer III | Light medium tank. Very fast reload (1.4 s), small 50 mm gun, quick | Clear wave 1 in Endless |
 | Tiger | Heavy tank. 88 mm gun, thick but flat armour, tougher than the Panther but slower | Clear wave 2 in Endless |
 | Panzer IV | Medium tank. Nimble, quick-firing 75 mm gun (1.8 s reload), light armour | Clear wave 3 in Endless |
 | King Tiger | Heavy tank. Thick armour, hard-hitting 88 mm gun | Clear wave 4 in Endless |
 | Hetzer | Light tank destroyer. Tiny and low, punchy 75 mm gun, fast; gun only swings a little each way | Defeat the wave 5 boss in Endless |
 | Ostwind | Flak panzer. 37 mm flak cannon, 8-round clips of 65-damage shells, fast turret | Clear wave 6 in Endless |
 | Wirbelwind | Flak panzer. Four 20 mm autocannons: hold FIRE for rapid bursts from a 28-round magazine. Very fast turret, thin armour | Clear wave 7 in Endless |
+| Luchs | Scout tank. Very fast, 20 mm autocannon in 10-round clips (hold FIRE) | Clear wave 8 in Endless |
 | KV-222 | Meme tank. Three giant box turrets stacked up, each with a 152 mm howitzer; all three fire at once (500 splash damage per shell), 7 s reload, very slow turret, rocks back when it fires | Clear wave 9 in Endless |
 | Sturmtiger | Assault mortar. 380 mm rocket with splash damage, 6.3 s reload, gun barely traverses | Defeat the wave 10 boss in Endless, or win a Boss Rush |
+| StuG III | Assault gun. Low, 75 mm gun, quick reload; gun only swings a little each way | Clear wave 11 in Endless |
 | Jagdpanther | Tank destroyer. Long 88 mm gun, 300 damage, very accurate, gun only swings a little each way | Clear wave 12 in Endless |
+| T-34-85 | Soviet medium tank. Fast, sloped armour, 85 mm gun | Clear wave 13 in Endless |
 | Elefant | Heavy tank destroyer. Very long 88 mm gun (330 damage), near-impenetrable front, slow; gun only swings a little each way | Clear wave 14 in Endless |
 | Maus | Super-heavy tank. 128 mm gun, the toughest armour, very slow | Defeat the wave 15 boss in Endless |
+| Panther II | Medium tank. Thicker armour and the long 88 mm gun (250 damage) | Clear wave 16 in Endless |
+| Brummbär | Assault howitzer. 150 mm howitzer with splash (450 damage), rocks back when it fires; aim with the hull | Clear wave 17 in Endless |
+| Tiger (P) | Heavy tank. Turret set far back, very thick armour, slow, 88 mm gun | Clear wave 18 in Endless |
+| Grille | Self-propelled gun. Lobs 150 mm shells over cover with a big splash (520 damage), 5 s reload, paper-thin armour | Clear wave 19 in Endless |
 | E-100 | Super-heavy tank. Monstrous 150 mm gun (520 damage), armour close to the Maus, slow | Defeat the wave 20 boss in Endless |
+| IS-2 | Soviet heavy tank. Huge 122 mm gun (380 damage), slow reload | Clear wave 22 in Endless |
+| Jagdtiger | Super-heavy tank destroyer. 128 mm gun (470 damage), the thickest front armour; aim with the hull | Defeat the wave 25 boss in Endless |
 
 Same rules as Skyfront:
 - Unlocked tanks stay in your garage for good.
@@ -66,4 +76,4 @@ steelfront/
 
 ## Tweaking
 
-In `index.html`, find `const UNLOCK_AT={2:6,3:8,4:1,5:9,6:10,7:4,9:7,10:2,12:5,14:11,15:3,20:12};`. Each pair is "wave cleared: tank number" (tank numbers are positions in the `TANKS` list, starting from 0 for the Panther). The `GARAGE` line below it sets the order tanks appear in the garage. Change the wave numbers to make unlocks come sooner or later. If you add a tank at a wave players have already passed, it is given to them automatically the next time they open the game. Tank stats are in the `TANKS` list just above it.
+In `index.html`, find `const UNLOCK_AT={1:13,2:6,3:8,4:1,5:9,6:10,7:4,8:14,9:7,10:2,11:15,12:5,13:16,14:11,15:3,16:17,17:18,18:19,19:20,20:12,22:21,25:22};`. Each pair is "wave cleared: tank number" (tank numbers are positions in the `TANKS` list, starting from 0 for the Panther). The garage lists tanks in unlock order automatically. Change the wave numbers to make unlocks come sooner or later. If you add a tank at a wave players have already passed, it is given to them automatically the next time they open the game. Tank stats are in the `TANKS` list just above it.

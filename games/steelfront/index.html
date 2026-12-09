@@ -159,7 +159,7 @@ body.desk #joyHint,body.desk #lookHint{display:none}
   <button id="bakBtn" class="ghost">Back up or restore progress</button>
   <button id="startBtn" class="big">Roll out</button>
   <button id="freshBtn" class="ghost hidden">Start from wave 1</button>
-  <p class="help"><b>How to play.</b> Clear each wave of enemy tanks. Every fifth wave brings a boss. Twelve more tanks unlock as you clear waves in Endless and stay in your garage for good.<br>
+  <p class="help"><b>How to play.</b> Clear each wave of enemy tanks. Every fifth wave brings a boss. Twenty-two more tanks unlock as you clear waves in Endless and stay in your garage for good.<br>
   <b>Phone:</b> drag on the left to drive, drag anywhere else to aim the turret. Tap FIRE to shoot, ZOOM for the gunner sight.<br>
   <b>Keyboard:</b> WASD to drive, mouse to aim (click once to capture the mouse), click or Space to fire, right-click or Z to zoom, arrow keys also aim, Esc to pause.<br>
   <b>Aim assist:</b> move your sight near an enemy and it locks on (yellow brackets) and follows that tank, allowing for its movement. Drag firmly away to break the lock. You can switch it off below.<br>
@@ -247,12 +247,32 @@ const TANKS=[
   {name:'Elefant',role:'Heavy tank destroyer',desc:'A huge armoured box at the back of the hull, with a very long 88 mm gun. The front is almost impossible to get through, but it is slow and the gun only swings a little: aim with the hull.',cfg:'elefant',hp:1700,speed:7.5,turn:.6,traverse:.9,
    gun:{name:'8.8 cm PaK 43/2',dmg:330,reload:3.6,speed:380,disp:.007,aim:1.9},armor:{front:.3,side:.85,rear:1.1}},
   {name:'E-100',role:'Super-heavy tank',desc:'The end of the line: a super-heavy tank with a monstrous 150 mm gun. Hits harder than anything with a turret, with armour close to the Maus. Slow, but nothing stands in front of it for long.',cfg:'e100',hp:2800,speed:7.5,turn:.55,traverse:.45,
-   gun:{name:'15 cm KwK 44',dmg:520,reload:4.6,speed:320,disp:.011,aim:2.4},armor:{front:.28,side:.72,rear:1.0}}
+   gun:{name:'15 cm KwK 44',dmg:520,reload:4.6,speed:320,disp:.011,aim:2.4},armor:{front:.28,side:.72,rear:1.0}},
+  {name:'Panzer III',role:'Light medium tank',desc:'An early-war all-rounder: quick, with a small 50 mm gun that reloads in a flash. Weak against heavies from the front, deadly on their sides.',cfg:'pz3',hp:700,speed:15,turn:1.35,traverse:1.3,
+   gun:{name:'5 cm KwK 39',dmg:95,reload:1.4,speed:280,disp:.011,aim:1.2},armor:{front:.8,side:1,rear:1.3}},
+  {name:'Luchs',role:'Scout tank',desc:'A small, very fast scout with a 20 mm autocannon. Fires 10-round clips: hold fire for a burst. Hit and run, and never stop moving.',cfg:'luchs',hp:520,speed:17,turn:1.6,traverse:2,
+   gun:{name:'2 cm KwK 38',dmg:30,reload:1.8,rate:.2,clip:10,speed:290,disp:.014,aim:1.0,bloom:.3},armor:{front:.95,side:1.1,rear:1.3}},
+  {name:'StuG III',role:'Assault gun',desc:'A low assault gun with no turret and a 75 mm gun. Hard to spot and quick to reload. The gun only swings a little each way, so aim with the hull.',cfg:'stug',hp:850,speed:12.5,turn:1.1,traverse:1.2,
+   gun:{name:'7.5 cm StuK 40',dmg:145,reload:1.9,speed:290,disp:.009,aim:1.4},armor:{front:.55,side:1,rear:1.25}},
+  {name:'T-34-85',role:'Soviet medium tank',desc:'Fast, tough sloped armour and an 85 mm gun. A great all-rounder that can outrun almost anything.',cfg:'t3485',hp:850,speed:15.5,turn:1.3,traverse:1.2,
+   gun:{name:'85 mm ZiS-S-53',dmg:150,reload:2.0,speed:290,disp:.012,aim:1.5},armor:{front:.6,side:1,rear:1.3}},
+  {name:'Panther II',role:'Medium tank',desc:'An upgraded Panther with thicker armour, a narrow turret and the long 88 mm gun from the King Tiger.',cfg:'panther2',hp:1150,speed:13,turn:1.05,traverse:0.95,
+   gun:{name:'8.8 cm KwK 43',dmg:250,reload:2.9,speed:350,disp:.009,aim:1.8},armor:{front:.45,side:.95,rear:1.2}},
+  {name:'Brummbär',role:'Assault howitzer',desc:'A Panzer IV with a big armoured box and a stubby 150 mm howitzer. Every shot is a huge blast with splash damage, and the tank rocks back when it fires. Aim with the hull.',cfg:'brummbar',hp:1100,speed:10,turn:0.95,traverse:0.8,
+   gun:{name:'15 cm StuH 43',dmg:450,reload:4.8,speed:200,disp:.018,aim:2.2,splash:7,derp:true},armor:{front:.45,side:.95,rear:1.25}},
+  {name:'Tiger (P)',role:'Heavy tank',desc:'The Porsche Tiger: turret set far back, electric drive and very thick armour. Slow, but very hard to knock out.',cfg:'tigerp',hp:1450,speed:8.5,turn:0.75,traverse:0.75,
+   gun:{name:'8.8 cm KwK 36',dmg:210,reload:2.7,speed:320,disp:.010,aim:1.9},armor:{front:.4,side:.85,rear:1.1}},
+  {name:'Grille',role:'Self-propelled gun',desc:'A light chassis carrying a 150 mm infantry gun. Lobs high-arcing shells over hills and houses with a big splash, like the Sturmtiger but faster to reload. Paper-thin armour: stay back.',cfg:'grille',hp:600,speed:11,turn:1.1,traverse:0.9,
+   gun:{name:'15 cm sIG 33',dmg:520,reload:5,speed:80,disp:.024,aim:2.2,mortar:true,splash:13},armor:{front:.9,side:1.1,rear:1.3}},
+  {name:'IS-2',role:'Soviet heavy tank',desc:'A Soviet heavy with a huge 122 mm gun. Massive hits, but a slow reload, so make every shot count.',cfg:'is2',hp:1350,speed:11,turn:0.95,traverse:0.8,
+   gun:{name:'122 mm D-25T',dmg:380,reload:4.8,speed:310,disp:.012,aim:2.1},armor:{front:.45,side:.9,rear:1.2}},
+  {name:'Jagdtiger',role:'Super-heavy tank destroyer',desc:'The heaviest tank destroyer of the war: a fortress of armour on a King Tiger hull with a 128 mm gun. Front hits barely scratch it. Aim with the hull.',cfg:'jagdtiger',hp:2200,speed:7.5,turn:0.6,traverse:0.8,
+   gun:{name:'12.8 cm PaK 44',dmg:470,reload:4.2,speed:360,disp:.008,aim:2.2},armor:{front:.26,side:.8,rear:1.05}}
 ];
 // Endless-mode unlocks, Skyfront style: wave cleared -> tank index. Winning a Boss Rush also unlocks the Sturmtiger.
-const UNLOCK_AT={2:6,3:8,4:1,5:9,6:10,7:4,9:7,10:2,12:5,14:11,15:3,20:12};
+const UNLOCK_AT={1:13,2:6,3:8,4:1,5:9,6:10,7:4,8:14,9:7,10:2,11:15,12:5,13:16,14:11,15:3,16:17,17:18,18:19,19:20,20:12,22:21,25:22};
 const BOSSRUSH_UNLOCK=2;
-const GARAGE=[0,6,8,1,9,10,4,7,2,5,11,3,12]; // garage order = unlock order
+const GARAGE=[0,...Object.keys(UNLOCK_AT).map(Number).sort((a,b)=>a-b).map(w=>UNLOCK_AT[w])]; // garage order = unlock order
 const UNLOCK_WAVE={};for(const w in UNLOCK_AT)UNLOCK_WAVE[UNLOCK_AT[w]]=+w;
 
 const ENEMY={
@@ -432,6 +452,40 @@ const CFG={
   e100:{L:10.3,W:4.3,trackH:1.15,top:2.1,wheels:10,wheelR:.48,paint:'sand',skirts:true,num:'100',
     hull:[[-5.15,.5],[4.3,.5],[5.15,1.15],[4.1,2.1],[-4.9,2.1],[-5.15,1.45]],
     turret:{z:-1.0,w:3.2,prof:[[-2.5,0],[1.8,0],[2.1,.55],[1.9,1.3],[-2.3,1.3],[-2.6,.6]],gunZ:2.0,gunY:.62,mantlet:[1.1,1.0,.6],gunL:7.0,gunR:.15,brake:true,cup:-1.4,rad:2.6,h:1.3}},
+  pz3:{L:5.4,W:2.9,trackH:.85,top:1.65,wheels:6,wheelR:.38,paint:'sand',num:'321',
+    hull:[[-2.7,.48],[2.3,.48],[2.7,.85],[2.7,1.25],[2.35,1.65],[-2.55,1.65],[-2.7,1.25]],
+    turret:{z:.1,w:1.85,prof:[[-1.1,0],[.85,0],[.8,.78],[-1.0,.78],[-1.15,.4]],gunZ:.85,gunY:.4,mantlet:[.55,.42,.25],gunL:2.6,gunR:.06,cup:-.7,rad:1.2,h:.78}},
+  luchs:{L:4.6,W:2.5,trackH:.8,top:1.5,wheels:5,wheelR:.4,paint:'sand',num:'211',
+    hull:[[-2.3,.45],[1.95,.45],[2.3,.8],[2.3,1.1],[2.0,1.5],[-2.15,1.5],[-2.3,1.15]],
+    turret:{z:.05,w:1.6,prof:[[-.9,0],[.75,0],[.7,.65],[-.85,.65],[-.95,.3]],gunZ:.75,gunY:.35,mantlet:[.4,.35,.2],gunL:1.9,gunR:.04,brake:true,cup:-.55,rad:1.0,h:.65}},
+  stug:{L:5.5,W:2.95,trackH:.85,top:1.3,wheels:6,wheelR:.36,paint:'sand',skirts:true,num:'303',
+    hull:[[-2.75,.48],[2.35,.48],[2.75,.85],[2.75,1.3],[-2.6,1.3],[-2.75,1.0]],
+    casemate:{z0:-1.2,z1:2.4,h:.85,w:2.6,slope:.55},
+    turret:{fixed:true,z:2.1,y:1.75,gunL:3.6,gunR:.075,ball:.3,bell:true,brake:true,limit:.2}},
+  t3485:{L:6.1,W:3.0,trackH:.9,top:1.55,wheels:5,wheelR:.55,paint:'green',num:'85',
+    hull:[[-3.05,.48],[2.5,.48],[3.05,.9],[2.15,1.55],[-2.85,1.55],[-3.05,1.15]],
+    turret:{z:.5,w:2.0,prof:[[-1.3,0],[1.0,0],[.85,.8],[-1.15,.8],[-1.35,.35]],gunZ:.95,gunY:.4,mantlet:[.6,.5,.35],gunL:4.1,gunR:.075,cup:-.6,rad:1.4,h:.8}},
+  panther2:{L:7.0,W:3.5,trackH:.95,top:1.85,wheels:8,wheelR:.43,paint:'sand',skirts:true,num:'201',
+    hull:[[-3.5,.5],[3.1,.5],[3.5,.9],[2.1,1.85],[-3.15,1.85],[-3.5,1.2]],
+    turret:{z:.2,w:2.1,prof:[[-1.6,0],[1.1,0],[.95,1.0],[-1.45,1.0],[-1.65,.35]],gunZ:1.1,gunY:.5,mantlet:[.75,.65,.45],gunL:6.0,gunR:.095,brake:true,cup:-.9,rad:1.55,h:1.0}},
+  brummbar:{L:5.9,W:2.9,trackH:.9,top:1.7,wheels:8,wheelR:.3,paint:'sand',skirts:true,num:'160',
+    hull:[[-2.95,.5],[2.6,.5],[2.95,.85],[2.95,1.3],[2.5,1.7],[-2.8,1.7],[-2.95,1.3]],
+    casemate:{z0:-1.0,z1:2.9,h:1.15,w:2.8,slope:.6},
+    turret:{fixed:true,z:2.55,y:2.25,gunL:1.6,gunR:.16,ball:.45,limit:.2}},
+  tigerp:{L:6.8,W:3.5,trackH:1.0,top:1.85,wheels:6,wheelR:.48,paint:'sand',num:'003',
+    hull:[[-3.4,.5],[2.9,.5],[3.4,1.0],[3.4,1.85],[-3.3,1.85],[-3.4,1.35]],
+    turret:{z:-.9,w:2.55,prof:[[-1.6,0],[1.05,0],[1.05,.95],[-1.45,.95],[-1.65,.5]],gunZ:1.15,gunY:.5,mantlet:[1.45,.72,.3],gunL:4.9,gunR:.09,brake:true,cup:-.95,rad:1.6,h:.95}},
+  grille:{L:4.8,W:2.4,trackH:.8,top:1.2,wheels:4,wheelR:.4,paint:'sand',num:'150',
+    hull:[[-2.4,.45],[2.0,.45],[2.4,.8],[2.4,1.2],[-2.3,1.2],[-2.4,.9]],
+    casemate:{z0:-2.3,z1:.45,h:1.0,w:2.3,slope:.2},
+    turret:{fixed:true,z:.4,y:1.75,gunL:2.0,gunR:.14,ball:.35,limit:.3}},
+  is2:{L:6.8,W:3.2,trackH:.95,top:1.6,wheels:6,wheelR:.45,paint:'green',num:'122',
+    hull:[[-3.4,.5],[2.85,.5],[3.4,.95],[2.35,1.6],[-3.2,1.6],[-3.4,1.2]],
+    turret:{z:.1,w:2.3,prof:[[-1.5,0],[1.15,0],[1.0,.9],[-1.3,.9],[-1.55,.4]],gunZ:1.15,gunY:.45,mantlet:[.8,.6,.4],gunL:5.2,gunR:.1,brake:true,cup:-.8,rad:1.55,h:.9}},
+  jagdtiger:{L:7.8,W:3.75,trackH:1.0,top:1.95,wheels:9,wheelR:.42,paint:'sand',skirts:true,num:'305',
+    hull:[[-3.9,.5],[3.2,.5],[3.9,1.0],[2.55,1.95],[-3.65,1.95],[-3.9,1.3]],
+    casemate:{z0:-2.4,z1:2.5,h:1.35,w:3.5,slope:.5},
+    turret:{fixed:true,z:2.3,y:2.65,gunL:6.5,gunR:.13,ball:.5,bell:true,brake:true,limit:.18}},
   kv2:{L:6.8,W:3.3,trackH:1.0,top:1.6,wheels:6,wheelR:.4,paint:'green',num:'222',
     hull:[[-3.4,.5],[2.9,.5],[3.4,.95],[3.0,1.6],[-3.25,1.6],[-3.4,1.15]],
     turret:{z:-.2,w:2.35,prof:[[-1.55,0],[1.35,0],[1.35,1.55],[1.15,2.05],[-1.55,2.05]],gunZ:1.45,gunY:.95,mantlet:[1.15,1.05,.4],gunL:3.0,gunR:.2,rad:1.7,h:2.05,stack:2}},
@@ -717,7 +771,7 @@ const SFX={
 function sv(x,z){if(!P)return .6;return 1/(1+Math.hypot(x-P.x,z-P.z)/45);}
 
 /* ---------- game state ---------- */
-const BUILD='steelfront-v16'; // keep in step with VERSION in sw.js
+const BUILD='steelfront-v17'; // keep in step with VERSION in sw.js
 const G={state:'boot',prev:null,mode:'endless',wave:1,score:0,tank:0,bonus:0,clearT:0,deadT:0,bannerT:0,shake:0,flash:0,newTank:-1,bossRef:null,holdT:0,zoom:false,lookIdle:9,menuA:0,touch:false};
 let P=null,enemies=[],shells=[],texts=[],hitMarks=[],preview=null,previewIdx=-1;
 const cam={yaw:0,pitch:.16,dist:12};
