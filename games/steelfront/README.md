@@ -39,7 +39,7 @@ Every December the game turns festive by itself: snow falling on a snowy map, wi
 
 - Hits on an enemy's **side or rear** do more damage, and hits on the front can bounce off. The sight turns green when you're aiming at a weak side.
 - The ring on your gun sight shrinks while you sit still, so stop before a long shot.
-- The first boss (wave 5) is the gentle one: less health, slower reloads and weaker shots than later bosses, with a single light tank for company.
+- The first boss (wave 5) is the gentle one: less health, slower reloads and weaker shots than later bosses, and it comes alone with no escorts.
 - Rocks and houses block shells, and houses can be destroyed. Hills hide tanks too.
 - Sturmtiger: the orange ring shows the reload, and the number under the sight is the range to where the round will land. Turn the hull to aim, because the gun only swings a little each way.
 - Jagdpanther: the same goes for its gun, so point the hull at your target. Its armour is thick at the front, so keep your nose toward the enemy and snipe from range.

@@ -269,7 +269,7 @@ const MODES=[
 ];
 function waveSpec(mode,n){
   if(mode==='bossrush')return{boss:true,l:2,m:1,h:1,bossHp:1.6,lvl:9};
-  if(n%5===0){const k=n/5;return{boss:true,l:Math.min(k,4),m:Math.min(k-1,3),h:Math.min(Math.max(0,k-2),2),bossHp:k===1?.65:1+(k-1)*.45,ease:k===1?1:0,lvl:n};}
+  if(n%5===0){const k=n/5;return{boss:true,l:k===1?0:Math.min(k,4),m:Math.min(k-1,3),h:Math.min(Math.max(0,k-2),2),bossHp:k===1?.65:1+(k-1)*.45,ease:k===1?1:0,lvl:n};}
   const g=Math.log(1+(n-1)/4);
   return{l:Math.min(2+Math.floor(1.4*g),5),m:n>=2?Math.min(1+Math.floor(1.6*g),4):0,h:n>=4?Math.min(Math.floor(1.3*g),3):0,lvl:n};
 }
@@ -854,7 +854,7 @@ function spawnEnemy(kind,ws,bossK){
   const T=makeTank(spec,{enemy:true});T.kind=kind;T.boss=!!base.boss;
   const hpMul=(1+.06*(lvl-1))*(base.boss?ws.bossHp||1:1);
   T.hp=T.maxHp=Math.round(spec.hp*hpMul);T.dmgMul=1+.035*(lvl-1);T.accMul=1/(1+.05*(lvl-1));T.reloadMul=1;
-  if(base.boss&&ws.ease){T.dmgMul*=.65;T.accMul*=1.5;T.reloadMul=1.35;} // first boss (wave 5) is a gentler introduction
+  if(base.boss&&ws.ease){T.dmgMul*=.52;T.accMul*=1.5;T.reloadMul=1.35;} // first boss (wave 5) is a gentler introduction
   T.sdir=Math.random()<.5?1:-1;T.strafeT=rand(3,7);T.think=rand(0,.3);T.los=false;T.noLos=0;T.rev=0;T.chk=2;T.cx=0;T.cz=0;
   for(let tries=0;tries<60;tries++){
     const a=rand(0,TAU),d=rand(150,215);let x=clamp(P.x+Math.sin(a)*d,-BOUND+18,BOUND-18),z=clamp(P.z+Math.cos(a)*d,-BOUND+18,BOUND-18);
@@ -991,7 +991,7 @@ function beginWave(){
   G.state='play';G.holdT=3;resetInput();LOCK.t=null;hud.hp=-1;hud.wave='';hud.fire='';hud.left=-1;hud.boss=-1;
   $('hud').classList.remove('hidden');$('joyHint').classList.remove('hidden');$('lookHint').classList.remove('hidden');
   const n=enemies.length;
-  banner(G.mode==='bossrush'?'Boss Rush':'Wave '+G.wave,ws.boss?'Boss: '+G.bossRef.spec.name+' and '+(n-1)+' escorts':n+' enemy tanks inbound');
+  banner(G.mode==='bossrush'?'Boss Rush':'Wave '+G.wave,ws.boss?'Boss: '+G.bossRef.spec.name+(n>1?' and '+(n-1)+(n===2?' escort':' escorts'):', alone'):n+' enemy tanks inbound');
 }
 function waveCleared(){
   G.state='cleared';G.clearT=0;G.zoom=false;$('zoomBtn').classList.remove('on');
