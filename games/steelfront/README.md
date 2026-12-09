@@ -51,7 +51,7 @@ steelfront/
   index.html            the game
   three.min.js          3D engine (same copy as Skyfront)
   manifest.webmanifest  home-screen install info
-  sw.js                 offline cache. Bump VERSION when you change any file
+  sw.js                 offline cache. Bump VERSION (and BUILD near the top of the game script in index.html) when you change any file. The game checks for a new BUILD whenever it's opened and reloads itself in the garage
   icons/                app icons
 ```
 

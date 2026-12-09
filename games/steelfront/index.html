@@ -666,6 +666,7 @@ const SFX={
 function sv(x,z){if(!P)return .6;return 1/(1+Math.hypot(x-P.x,z-P.z)/45);}
 
 /* ---------- game state ---------- */
+const BUILD='steelfront-v7'; // keep in step with VERSION in sw.js
 const G={state:'boot',prev:null,mode:'endless',wave:1,score:0,tank:0,bonus:0,clearT:0,deadT:0,bannerT:0,shake:0,flash:0,newTank:-1,bossRef:null,holdT:0,zoom:false,lookIdle:9,menuA:0,touch:false};
 let P=null,enemies=[],shells=[],texts=[],hitMarks=[],preview=null,previewIdx=-1;
 const cam={yaw:0,pitch:.16,dist:12};
@@ -1350,7 +1351,16 @@ buildMap(12345);
 resize();
 toMenu();
 requestAnimationFrame(frame);
-if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update();});}).catch(()=>{});
+// Auto-update: a home-screen app often resumes instead of reloading, so check for a newer build
+// whenever the game comes to the front, and reload once you're back in the garage (never mid-battle).
+let newBuild=false;
+function checkUpdate(){if(!location.protocol.startsWith('http')||!navigator.onLine)return;
+  fetch('index.html?u='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD)newBuild=true;applyUpdate();}).catch(()=>{});}
+function applyUpdate(){if(newBuild&&(G.state==='menu'||G.state==='over'))location.reload();}
+setInterval(applyUpdate,1500);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate();});
+setTimeout(checkUpdate,3000);
 })();
 </script>
 </body>
