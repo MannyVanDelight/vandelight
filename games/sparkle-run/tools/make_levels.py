@@ -14,8 +14,9 @@ import json, math, os
 LEGEND = {"#": "ground", "=": "oneway", "x": "bramble", "~": "bouncyCloud", "c": "crumbleCloud", "*": "crystalWall"}
 
 class Level:
-    def __init__(self, lid, name, gimmick, W, H=30):
+    def __init__(self, lid, name, gimmick, W, H=30, world=1, theme="meadow"):
         self.id, self.name, self.gimmick, self.W, self.H = lid, name, gimmick, W, H
+        self.world, self.theme = world, theme
         self.g = [['.'] * W for _ in range(H)]
         self.ents = []
         self.extra = {}
@@ -36,9 +37,10 @@ class Level:
                 if y < top: self.g[y][x] = '#'
                 elif self.g[y][x] == '#': self.g[y][x] = '.'
 
-    def gap(self, x0, x1):
+    def gap(self, x0, x1, below=None):
+        """A pit. With `below`, only rows under that height are cleared (keeps a cave ceiling)."""
         for x in range(x0, x1 + 1):
-            for y in range(0, self.H): self.g[y][x] = '.'
+            for y in range(0, below or self.H): self.g[y][x] = '.'
 
     def e(self, t, x, y, **k):
         self.ents.append({"type": t, "x": x, "y": y, **k})
@@ -74,11 +76,11 @@ class Level:
                         break
                     d -= l
 
-    def save(self, theme="meadow"):
+    def save(self):
         assert len(self.gems) == 100, f"{self.id}: {len(self.gems)} gems (want 100)"
         rows = [''.join(self.g[y]) for y in range(self.H - 1, -1, -1)]
         ents = self.ents + [{"type": "gem", "x": x, "y": y} for x, y in self.gems]
-        data = {"id": self.id, "name": self.name, "world": 1, "theme": theme, "music": "meadow_a",
+        data = {"id": self.id, "name": self.name, "world": self.world, "theme": self.theme, "music": self.theme,
                 "gimmick": self.gimmick, "size": [self.W, self.H], "tiles": rows,
                 "legend": {k: v for k, v in LEGEND.items()}, "entities": ents, **self.extra}
         out = os.path.join(os.path.dirname(__file__), '..', 'levels', f'{self.id}.json')
@@ -435,4 +437,296 @@ L.e("goldenApple", bx(42) + 4, 8.6, index=2)               # a big hop in sectio
 L.gem_row(bx(107), bx(109), 4.2, 3)                        # 3
 L.e("goal", bx(110), 3)
 L.gem_row(bx(18), bx(18) + 2, 4.2, 1)                      # 3
+L.save()
+
+
+# ================================================================ WORLD 2
+# Glimmer Caves. New move: double jump (about 6 tiles high in all, 9 far).
+# Main-path limits: step up <= 5, gap <= 7. Dash crystals refill the dash in the air.
+
+def W2(lid, name, gimmick, W, **k):
+    return Level(lid, name, gimmick, W, world=2, theme="cave", **k)
+
+# ---------------------------------------------------------------- 2-1
+L = W2("w2-l1", "Glow Grotto", "doubleJump", 300)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: walls too tall for one jump, on safe ground
+L.ground(18, 30, 7)
+L.gem_col(16.5, 4.5, 8.5)                                  # 5 show the double jump
+L.gem_row(19, 29, 7.8, 2.5)                                # 5
+L.ground(45, 56, 8)
+L.gem_arc(40, 46, 5, 4.5, 4)                               # 4
+L.e("goldenApple", 50, 13.4, index=0)                      # double jump from the high ledge
+L.e("checkpoint", 59, 3); L.e("puffball", 64, 3)
+L.e("rainbowGate", 79, 3)                                  # bubbles at 71-75
+# Develop: wide gaps
+L.gap(83, 88); L.gem_arc(81, 90, 4.5, 4.5, 5)              # 5
+L.gap(97, 103); L.gem_arc(95, 105, 4.5, 5, 5)              # 5
+L.e("checkpoint", 107, 3)
+L.e("bee", 113, 6.5, range=2.5, axis="x")
+L.fill(117, 120, 8, 8, '='); L.e("goldenApple", 118.5, 11.2, index=1)   # a high shelf: jump + double jump
+L.gem_row(108, 116, 4.2, 2)                                # 5
+L.e("rainbowGate", 138, 3)                                 # bubbles at 130-134
+# Twist: a big chasm crossed with dash crystals
+L.gap(142, 154); L.ground(155, 157, 3); L.gap(158, 170)
+L.e("dashCrystal", 148, 9.2); L.e("dashCrystal", 164, 9.2)
+L.gem_arc(141, 147, 4.5, 4.5, 4); L.gem_row(149, 154, 9.3, 1.5)   # 4 + 4
+L.gem_arc(157, 163, 4.5, 4.5, 4); L.gem_row(165, 170, 9.3, 1.5)   # 4 + 4
+L.e("checkpoint", 173, 3)
+L.e("rainCloud", 182, 10.5, range=2)
+# A block with a crystal door at its foot: the moon shard waits inside
+L.ground(192, 205, 8); L.fill(193, 197, 3, 5, '.'); L.fill(192, 192, 3, 5, '*')
+L.e("moonShard", 195, 3.8)
+L.gem_row(193, 204, 8.8, 2.5)                              # 5
+L.e("checkpoint", 210, 3); L.e("bee", 222, 6.2, range=3, axis="x")
+L.gem_row(211, 225, 4.2, 3.5)                              # 5
+L.e("rainbowGate", 238, 3)                                 # bubbles at 230-234
+# Victory lap: double-jump hops with gem rainbows
+for x in (244, 256, 268):
+    L.gap(x, x + 4); L.gem_arc(x - 2, x + 6, 4.5, 4.5, 5)  # 15
+L.e("goldenApple", 260, 11, index=2)
+L.gem_row(276, 284, 4.2, 2)                                # 5
+L.e("goal", 290, 3)
+L.gem_row(31, 41, 4.2, 2.5)                                # 5
+L.gem_row(60, 66, 4.2, 1); L.gem_row(121, 128, 4.2, 1)       # 15
+L.save()
+
+# ---------------------------------------------------------------- 2-2
+L = W2("w2-l2", "Drifting Crystals", "mover", 300)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 11, 4.2, 2)                                   # 4
+# Introduce: a gliding platform over safe ground, up to a ledge
+L.e("mover", 13, 5, w=3, axis="x", range=9, period=4)
+L.ground(26, 34, 7)
+L.gem_row(14, 24, 6, 2.5)                                  # 5
+L.e("goldenApple", 30, 12.6, index=0)
+L.gap(38, 51); L.e("mover", 37, 3, w=3, axis="x", range=11, period=4.5)
+L.gem_row(39, 50, 4.2, 2.5)                                # 5
+L.e("checkpoint", 54, 3)
+L.e("rainbowGate", 73, 3)                                  # bubbles at 65-69
+# Develop: an elevator up a cliff, then gliders high over a pit
+L.e("mover", 85, 3.2, w=3, axis="y", range=10, period=5)
+L.ground(91, 105, 14)
+L.fill(91, 91, 3, 5, '*'); L.fill(92, 96, 3, 5, '.'); L.e("moonShard", 94, 3.8)
+L.gem_col(86.5, 5, 13)                                     # 9
+L.e("goldenApple", 87, 18.6, index=1)                      # jump off the top of the elevator
+L.e("checkpoint", 97, 14)
+L.gap(106, 124)
+L.e("mover", 106, 13, w=3, axis="x", range=5, period=4)
+L.e("mover", 115, 11, w=3, axis="x", range=5, period=4, phase=0.5)
+L.gem_row(107, 123, 14, 2.5)                               # 7
+L.ground(125, 138, 9); L.ground(139, 162, 3)
+L.e("puffball", 132, 9)
+L.e("checkpoint", 142, 3)
+L.e("rainbowGate", 160, 3)                                 # bubbles at 152-156
+# Twist: a chain of platforms, up and down and sideways, with a bee
+L.gap(164, 191)
+L.e("mover", 164, 3.5, w=3, axis="y", range=4, period=3.5)
+L.e("mover", 169, 7.5, w=4, axis="x", range=9, period=5)
+L.e("bee", 176, 12, range=1.2, axis="y", speed=1.3)
+L.e("mover", 184, 4, w=3, axis="y", range=4, period=3.5, phase=0.5)
+L.gem_row(165, 195, 9.5, 3)                                # 11
+L.e("checkpoint", 200, 3)
+L.e("rainCloud", 212, 10.5, range=2)
+L.gem_row(202, 222, 4.2, 4)                                # 6
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+# Victory lap: one long glide across a glittering chasm
+L.gap(241, 279); L.e("mover", 240, 3.5, w=4, axis="x", range=36, period=14)
+L.gem_row(242, 278, 4.4, 1.5)                              # 25: ride and collect
+L.e("goldenApple", 260, 10.4, index=2)
+L.e("goal", 292, 3)
+L.gem_row(282, 288, 4.2, 2)                                # 4
+L.gem_row(26, 34, 7.8, 2.5)                                # 4
+L.gem_row(56, 62, 4.2, 1.5)                                # 5
+L.gem_row(140, 141, 4.2, 1)                                # 2
+L.gem_row(143, 150, 4.2, 1); L.gem_row(125, 138, 9.8, 3)      # 13
+L.save()
+
+# ---------------------------------------------------------------- 2-3
+L = W2("w2-l3", "Icicle Hall", "icicle", 300)
+C = 11                                                     # cave ceiling underside in the halls
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: a hall with icicles. They wobble, then drop behind you if you keep running.
+L.fill(16, 48, C, L.H - 1, '#')
+for x in (22, 30, 38):
+    L.e("icicle", x, C)
+L.gem_row(17, 46, 4.2, 2)                                  # 15
+L.e("checkpoint", 51, 3)
+L.e("rainbowGate", 70, 3)                                  # bubbles at 62-66
+# Develop: a hall with gaps; icicles hang over the landings
+L.fill(74, 124, C, L.H - 1, '#')
+L.gap(81, 84, C); L.gap(95, 98, C); L.gap(109, 112, C)
+for x in (86, 100, 114, 120):
+    L.e("icicle", x, C)
+for g in (80, 94, 108):
+    L.gem_arc(g - 2, g + 6, 4.5, 3, 4)                     # 12
+L.e("puffball", 133, 3)
+L.e("checkpoint", 127, 3)
+L.e("goldenApple", 102, 9.4, index=0)                      # tucked under the ceiling
+L.e("rainbowGate", 146, 3)                                 # bubbles at 138-142
+# Twist: crumble clouds over a pit, under icicles. Don't stop!
+L.fill(150, 186, C + 2, L.H - 1, '#')
+L.gap(151, 185, C + 2)
+for x in (152, 159, 166, 173, 180):
+    L.fill(x, x + 2, 3, 3, 'c'); L.gem_row(x, x + 2, 5, 1)  # 15
+for x in (160, 174):
+    L.e("icicle", x, C + 2)
+L.e("goldenApple", 169, 10.6, index=1)
+L.e("checkpoint", 189, 3)
+# A secret behind a crystal door in the hall wall
+L.ground(196, 210, 8); L.fill(197, 201, 3, 5, '.'); L.fill(196, 196, 3, 5, '*'); L.e("moonShard", 199, 3.8)
+L.gem_row(197, 209, 8.8, 3)                                # 5
+L.e("bee", 218, 6.2, range=3, axis="x")
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+L.gem_row(212, 224, 4.2, 3)                                # 5
+# Victory lap: out of the halls into a glittering cavern, hop hop hop
+for x in (244, 254, 264):
+    L.gap(x, x + 3); L.gem_arc(x - 2, x + 5, 4.5, 3.5, 5)  # 15
+L.e("goldenApple", 259, 10.2, index=2)
+L.gem_row(272, 284, 4.2, 2.5)                              # 5
+L.e("goal", 290, 3)
+L.gem_row(53, 58, 4.2, 1.5)                                # 4
+L.gem_row(189, 195, 4.2, 1); L.gem_row(127, 135, 4.2, 1); L.gem_row(226, 227, 4.2, 1); L.gem_row(286, 286, 4.2, 1)   # 19
+L.save()
+
+# ---------------------------------------------------------------- 2-4
+L = W2("w2-l4", "Mushroom Dark", "dark", 300)
+L.extra = {"dark": True}
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+def shroom(x, y=3, **k): L.e("glowShroom", x, y, **k)
+for x in (8, 20, 34, 47):
+    shroom(x)
+L.gem_row(5, 15, 4.2, 2.5)                                 # 5
+L.ground(24, 30, 6); L.gem_row(24, 30, 6.8, 2)             # 4
+L.gap(36, 40); L.gem_arc(34, 42, 4.5, 3.5, 4)              # 4
+L.e("checkpoint", 50, 3)
+L.e("rainbowGate", 68, 3)                                  # bubbles at 60-66
+shroom(56); shroom(71)
+# Develop: steps and gaps lit by mushrooms; a puffball in the gloom
+L.ground(76, 82, 7); L.ground(86, 92, 11); L.gap(93, 99); L.ground(100, 112, 8)
+shroom(79, 7); shroom(89, 11); shroom(104, 8); shroom(110, 8, color='#ffd27f')
+L.gem_row(76, 82, 7.8, 2); L.gem_row(86, 92, 11.8, 2); L.gem_arc(92, 100, 12, 2, 4); L.gem_row(101, 111, 8.8, 2.5)   # 4+4+4+5
+L.e("puffball", 106, 8)
+L.e("goldenApple", 89, 16.6, index=0)
+L.e("checkpoint", 116, 3); shroom(122); shroom(134)
+L.e("rainbowGate", 140, 3)                                 # bubbles at 132-136
+# Twist: moving platforms in the dark, with mushrooms on them... no, under them
+L.gap(144, 176)
+L.e("mover", 144, 4, w=3, axis="x", range=9, period=4.5)
+L.e("mover", 158, 6, w=3, axis="y", range=4, period=4.5, phase=0.5)   # all three in step:
+L.e("mover", 164, 9, w=3, axis="x", range=9, period=4.5)              # each waits for you at the meeting point
+shroom(150, 0.2); shroom(161, 0.2); shroom(170, 0.2)
+L.gem_row(145, 175, 11, 2.5)                               # 13
+L.e("goldenApple", 166, 14.6, index=1)
+L.e("checkpoint", 180, 3); shroom(186); shroom(200)
+L.ground(192, 205, 8); L.fill(193, 197, 3, 5, '.'); L.fill(192, 192, 3, 5, '*'); L.e("moonShard", 195, 3.8)
+shroom(194, 3, color='#ff9fd6', h=0.6)
+L.gem_row(193, 204, 8.8, 2.5)                              # 5
+L.e("bee", 214, 6.2, range=2.5, axis="x"); shroom(216); shroom(228)
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+L.gem_row(206, 222, 4.2, 4)                                # 5
+# Victory lap: a mushroom avenue lighting up the finish
+for x in range(242, 290, 6):
+    shroom(x, h=1.1 + (x % 12) / 10)
+L.gem_row(242, 288, 4.2, 1.5)                              # 32
+L.e("goldenApple", 262, 9.4, index=2)
+L.e("goal", 292, 3)
+L.gem_row(52, 58, 4.2, 3)                                  # 3
+L.gem_row(117, 128, 4.2, 4)                                # 3
+L.gem_row(180, 190, 4.2, 1.25); L.gem_row(47, 47, 4.2, 1)     # 10
+L.save()
+
+# ---------------------------------------------------------------- 2-5
+# Crystal Mine: the World 2 set piece. Ride a mine cart; Jump to hop gaps.
+L = W2("w2-l5", "Crystal Mine", "cart", 360)
+L.extra = {"noGates": True}
+def track(pts, gems=0): L.rail(pts, gems); L.ents[-1]["cart"] = True
+L.ground(0, 7, 3); L.gap(8, 340); L.ground(341, 359, 3)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(4, 7, 4.2, 1.5)                                  # 3
+# Introduce: a long, gentle track
+track([(7.6, 2.95), (30, 3.5), (52, 6)], gems=10)          # 10
+# Develop: gaps to hop
+track([(56, 5), (80, 4.5), (96, 7)], gems=8)               # 8
+L.gem_arc(52, 57, 6.5, 2.5, 3)                             # 3
+L.e("checkpoint", 66, 5.1)
+track([(101, 6), (122, 3.5), (138, 3.5)], gems=8)          # 8
+L.gem_arc(96, 102, 7.5, 2.5, 3)                            # 3
+track([(118, 9), (134, 9)], gems=4)                        # 4 an upper track: jump up to it for gems
+L.e("goldenApple", 128, 11.4, index=0)
+track([(143, 4), (170, 7), (184, 5)], gems=8)              # 8
+L.gem_arc(138, 144, 4.5, 2.5, 3)                           # 3
+L.e("checkpoint", 150, 5.2)
+# Twist: bigger gaps (double jump!) and a bee or two
+track([(192, 6), (214, 4)], gems=5)                        # 5
+L.gem_arc(184, 193, 6, 4.5, 4)                             # 4
+L.e("bee", 204, 8.2, range=1, axis="y", speed=1.2)
+track([(218, 6.5), (246, 9), (262, 6)], gems=8)              # 8
+L.gem_arc(213, 219, 5, 4, 4)                             # 4
+L.e("checkpoint", 230, 7.9)
+L.e("moonShard", 240, 14.4)                                # high above the hill: double jump
+track([(267, 5.5), (292, 8)], gems=5)                        # 5
+L.gem_arc(261, 267, 7, 3, 4)                               # 4
+L.e("goldenApple", 281, 11.6, index=1)
+# Victory lap: a swooping track to the station
+track([(299, 7), (315, 4), (341.5, 3.05)], gems=8)         # 8
+L.gem_arc(292, 300, 9, 2.5, 3)                             # 3
+L.e("goldenApple", 322, 7.2, index=2)
+L.e("goal", 350, 3)
+L.gem_row(343, 347, 4.2, 2)                                # 3
+L.gem_row(352, 357, 4.2, 1)                                  # 6
+L.save()
+
+# ---------------------------------------------------------------- 2-6
+# Cave Beat: the World 2 rhythm run. Same beat grid as Meadow Beat (3 tiles a beat),
+# now with double jumps: tall walls and long gaps take two beats of jumping.
+L = W2("w2-l6", "Cave Beat", "rhythm", 345)
+L.extra = {"rhythm": {"bpm": 140, "x0": X0, "tilesPerBeat": B, "tune": "cave"}, "noGates": True}
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(bx(0), bx(3), 4.2, 3)                            # 4
+def hop2(k, top=3, n=4, h=3.2):
+    L.gem_arc(bx(k), bx(k + 2), top + 0.9, h, n)
+# A: warm-up hops over brambles
+for k in (4, 8):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop2(k)       # 8
+# B: double-jump walls: jump on beat k, again on k+1, land on top by k+2
+for k in (12, 20):
+    L.ground(bx(k) + 4, bx(k) + 10, 8)
+    for j in range(5):                                     # 5 each = 10
+        t = (j + 0.5) / 5
+        L.gems.append((round(bx(k) + 5 * t + 0.5, 2), round(3.9 + 4.6 * t + 2.5 * t * (1 - t), 2)))
+    L.gem_row(bx(k) + 5, bx(k) + 9, 8.8, 2)                # 3 each = 6
+L.e("checkpoint", bx(27), 3)
+# C: long gaps: two beats in the air, double jump in the middle
+for k in (30, 36, 42):
+    L.gap(bx(k) + 2, bx(k) + 7)
+    L.gem_arc(bx(k), bx(k + 3), 3.9, 4.5, 5)               # 15
+# D: bouncy clouds before pits (from World 1, but bigger)
+L.e("checkpoint", bx(49), 3)
+for k in (52, 56):
+    L.fill(bx(k), bx(k) + 1, 2, 2, '~'); L.gap(bx(k) + 2, bx(k) + 6); hop2(k, h=4.8)   # 8
+L.e("goldenApple", bx(54), 11.6, index=0)
+# E: bees at head height, and icicles to run under on the beat
+for k in (62, 66):
+    L.e("bee", bx(k) + 3, 4.0, range=0.01, axis="y", speed=0.1); hop2(k, n=3)   # 6
+L.fill(bx(70), bx(80), 11, L.H - 1, '#')
+for k in (72, 75, 78):
+    L.e("icicle", bx(k), 11)
+L.gem_row(bx(70), bx(80), 4.2, 3)                          # 11
+L.e("moonShard", bx(76) + 1, 9.6)                          # under the ceiling: jump + double jump
+L.e("checkpoint", bx(83), 3)
+# F: finale: walls and gaps back to back
+L.ground(bx(86) + 4, bx(86) + 9, 8)
+for j in range(4):
+    t = (j + 0.5) / 4; L.gems.append((round(bx(86) + 5 * t + 0.5, 2), round(3.9 + 4.6 * t + 2 * t * (1 - t), 2)))   # 4
+L.gap(bx(90) + 2, bx(90) + 7); L.gem_arc(bx(89) + 2, bx(93), 8.9, 2, 5)   # 5
+L.fill(bx(96) + 3, bx(96) + 3, 3, 3, 'x'); hop2(96, n=3)   # 3
+L.fill(bx(98) + 3, bx(98) + 3, 3, 3, 'x'); hop2(98, n=3)   # 3
+L.e("goldenApple", bx(88) + 2, 12.6, index=1)
+L.e("goldenApple", bx(100) + 3, 9.4, index=2)
+L.gem_row(bx(102), bx(108), 4.2, 3)                        # 7
+L.e("goal", bx(110), 3)
+L.gem_row(80, 89, 4.2, 1)                                    # 10
 L.save()
