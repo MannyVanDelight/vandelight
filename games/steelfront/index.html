@@ -159,7 +159,7 @@ body.desk #joyHint,body.desk #lookHint{display:none}
   <button id="bakBtn" class="ghost">Back up or restore progress</button>
   <button id="startBtn" class="big">Roll out</button>
   <button id="freshBtn" class="ghost hidden">Start from wave 1</button>
-  <p class="help"><b>How to play.</b> Clear each wave of enemy tanks. Every fifth wave brings a boss. Twenty-eight more tanks unlock as you clear waves in Endless and stay in your garage for good.<br>
+  <p class="help"><b>How to play.</b> Clear each wave of enemy tanks. Every fifth wave brings a boss. Twenty-nine more tanks unlock as you clear waves in Endless and stay in your garage for good.<br>
   <b>Phone:</b> drag on the left to drive, drag anywhere else to aim the turret. Tap FIRE to shoot, ZOOM for the gunner sight.<br>
   <b>Keyboard:</b> WASD to drive, mouse to aim (click once to capture the mouse), click or Space to fire, right-click or Z to zoom, arrow keys also aim, Esc to pause.<br>
   <b>Aim assist:</b> move your sight near an enemy and it locks on (yellow brackets) and follows that tank, allowing for its movement. Drag firmly away to break the lock. You can switch it off below.<br>
@@ -279,10 +279,12 @@ const TANKS=[
   {name:'Ratte',role:'Land cruiser (meme)',desc:'A 1,000-tonne land battleship that was never built. Two 280 mm naval guns fire together for a gigantic double blast, and the whole thing shakes. Unbelievably slow and impossible to hide.',cfg:'ratte',hp:5000,speed:5,turn:0.35,traverse:0.3,
    gun:{name:'2 × 28 cm SK C/34 naval guns',dmg:700,reload:6,speed:320,disp:.012,aim:2.5,splash:9,derp:true},armor:{front:.2,side:.5,rear:.8}},
   {name:'Hydra',role:'Five-turret monster',desc:'A made-up super-wide tank with five turrets in a row, side by side. Each turret turns on its own to track your target, and all five fire together for a 5-shell volley. Very wide, so it turns slowly, but its thick armour shrugs off most hits.',cfg:'hydra',hp:2200,speed:9,turn:.7,traverse:1.0,
-   gun:{name:'5 × 7.5 cm KwK 40',dmg:200,reload:2.8,speed:300,disp:.012,aim:1.6},armor:{front:.3,side:.5,rear:.85}}
+   gun:{name:'5 × 7.5 cm KwK 40',dmg:200,reload:2.8,speed:300,disp:.012,aim:1.6},armor:{front:.3,side:.5,rear:.85}},
+  {name:'Panhard EBR',role:'French armoured car',desc:'France, 1951. An eight-wheeled scout car with a driver at each end, so it goes backwards just as fast as forwards. The fastest thing in the game, with a 75 mm autoloader that fires 6-round clips: hold fire for a burst. Very thin armour, so never stop moving.',cfg:'ebr',hp:650,speed:21,turn:1.5,traverse:1.6,rev:1,
+   gun:{name:'75 mm SA 49 (autoloader)',dmg:150,reload:4.5,rate:.7,clip:6,speed:300,disp:.011,aim:1.1,bloom:.5},armor:{front:.9,side:1.05,rear:1.1}}
 ];
 // Endless-mode unlocks, Skyfront style: wave cleared -> tank index. Winning a Boss Rush also unlocks the Sturmtiger.
-const UNLOCK_AT={1:13,2:6,3:8,4:1,5:9,6:10,7:4,8:14,9:7,10:2,11:15,12:5,13:16,14:11,15:3,16:17,17:18,18:19,19:20,20:12,21:23,22:21,23:24,24:25,25:22,26:26,27:28,30:27};
+const UNLOCK_AT={1:13,2:6,3:8,4:1,5:9,6:10,7:4,8:14,9:7,10:2,11:15,12:5,13:16,14:11,15:3,16:17,17:18,18:19,19:20,20:12,21:23,22:21,23:24,24:25,25:22,26:26,27:28,28:29,30:27};
 const BOSSRUSH_UNLOCK=2;
 const GARAGE=[0,...Object.keys(UNLOCK_AT).map(Number).sort((a,b)=>a-b).map(w=>UNLOCK_AT[w])]; // garage order = unlock order
 const UNLOCK_WAVE={};for(const w in UNLOCK_AT)UNLOCK_WAVE[UNLOCK_AT[w]]=+w;
@@ -519,6 +521,9 @@ const CFG={
   hydra:{L:7.2,W:9.4,trackH:.95,top:1.6,wheels:8,wheelR:.42,paint:'sand',num:'555',
     hull:[[-3.6,.5],[3.0,.5],[3.6,.95],[2.6,1.6],[-3.4,1.6],[-3.6,1.2]],
     turret:{z:-.2,round:[.72,.82,.78],gunL:3.3,gunR:.07,gunY:.4,gunZ:.75,brake:true,cup:-.35,rad:.9,h:.78,row:[-3.6,-1.8,1.8,3.6]}},
+  ebr:{L:6.2,W:2.45,trackH:.6,top:1.45,wheelR:.56,wheeled:[-2.05,-.7,.7,2.05],paint:'olive',num:'75',
+    hull:[[-3.1,.55],[3.1,.55],[3.1,.9],[2.5,1.45],[-2.5,1.45],[-3.1,.9]],
+    turret:{z:.1,w:1.85,prof:[[-1.25,0],[1.0,0],[.85,.75],[-1.05,.75],[-1.3,.3]],gunZ:.9,gunY:.45,mantlet:[.5,.4,.3],gunL:3.6,gunR:.065,brake:true,cup:-.6,rad:1.2,h:.75}},
   kv2:{L:6.8,W:3.3,trackH:1.0,top:1.6,wheels:6,wheelR:.4,paint:'green',num:'222',
     hull:[[-3.4,.5],[2.9,.5],[3.4,.95],[3.0,1.6],[-3.25,1.6],[-3.4,1.15]],
     turret:{z:-.2,w:2.35,prof:[[-1.55,0],[1.35,0],[1.35,1.55],[1.15,2.05],[-1.55,2.05]],gunZ:1.45,gunY:.95,mantlet:[1.15,1.05,.4],gunL:3.0,gunR:.2,rad:1.7,h:2.05,stack:2}},
@@ -559,11 +564,15 @@ function buildTank(name,o){
   const baseMat=c.paint==='sand'?tmat(0xffffff,PCAMO,.82):tmat(P.base,GRIME,.75);
   const M=col=>o.locked?SIL:col===P.base?baseMat:tmat(col,GRIME);
   let trackMat=null;
-  if(!o.locked){const tt=TRACKTEX.clone();tt.needsUpdate=true;tt.repeat.set(c.L*2.4,1);trackMat=new THREE.MeshStandardMaterial({map:tt,roughness:.95,metalness:.2});trackMat.userData.own=true;}
+  if(!o.locked&&!c.wheeled){const tt=TRACKTEX.clone();tt.needsUpdate=true;tt.repeat.set(c.L*2.4,1);trackMat=new THREE.MeshStandardMaterial({map:tt,roughness:.95,metalness:.2});trackMat.userData.own=true;}
   function add(parent,geo,col,x,y,z,mo){const m=new THREE.Mesh(geo,mo&&!o.locked?mo:M(col));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);meshes.push(m);return m;}
   add(g,extrudeSide(c.hull,c.W),P.base,0,0,0);
   const tw=Math.min(.72,c.W*.21),tx=c.W/2-tw/2;
-  for(const s of[-1,1]){
+  if(c.wheeled)for(const s of[-1,1])c.wheeled.forEach((z,i,a)=>{const outer=i===0||i===a.length-1,r=outer?c.wheelR:c.wheelR*.88; // armoured car: big tyres, raised steel middle wheels
+    const w=add(g,wheelGeo(r,.42),outer?0x1f1f1f:P.dark,s*(c.W/2-.05),r+(outer?.04:.12),z);w.userData.r=r;wheels.push(w);
+    const hub=add(w,wheelGeo(r*.5,.46),P.dark,0,0,0);hub.castShadow=false;
+    add(g,box(.5,.08,r*2.3),P.base,s*(c.W/2-.05),r*2+.15,z);});
+  if(!c.wheeled)for(const s of[-1,1]){
     add(g,box(tw,c.trackH*.62,c.L-.5),0x2d2b27,s*tx,c.trackH*.31+.02,0,trackMat);
     const n=c.wheels,span=c.L-1.5;
     for(let i=0;i<n;i++){const w=add(g,wheelGeo(c.wheelR,.22),P.wheel,s*(c.W/2-.13),c.wheelR+.04,-span/2+i*span/(n-1));w.userData.r=c.wheelR;wheels.push(w);
@@ -809,7 +818,7 @@ const SFX={
 function sv(x,z){if(!P)return .6;return 1/(1+Math.hypot(x-P.x,z-P.z)/45);}
 
 /* ---------- game state ---------- */
-const BUILD='steelfront-v20'; // keep in step with VERSION in sw.js
+const BUILD='steelfront-v21'; // keep in step with VERSION in sw.js
 const G={state:'boot',prev:null,mode:'endless',wave:1,score:0,tank:0,bonus:0,clearT:0,deadT:0,bannerT:0,shake:0,flash:0,newTank:-1,bossRef:null,holdT:0,zoom:false,lookIdle:9,menuA:0,touch:false};
 let P=null,enemies=[],shells=[],texts=[],hitMarks=[],preview=null,previewIdx=-1;
 const cam={yaw:0,pitch:.16,dist:12};
@@ -833,7 +842,7 @@ function placeTank(T,dt){
 }
 function allTanks(){return P?[P,...enemies]:enemies;}
 function moveTank(T,thr,steer,dt){
-  const max=T.spec.speed,target=thr>=0?thr*max:thr*max*.45;
+  const max=T.spec.speed,target=thr>=0?thr*max:thr*max*(T.spec.rev||.45);
   const accel=(Math.sign(target)===Math.sign(T.speed)&&Math.abs(target)>Math.abs(T.speed))?max*.55:max*1.8;
   T.speed+=clamp(target-T.speed,-accel*dt,accel*dt);
   T.yaw-=steer*T.spec.turn*dt;T.turnRate=steer*T.spec.turn;
