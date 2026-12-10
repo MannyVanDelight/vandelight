@@ -159,7 +159,7 @@ body.desk #joyHint,body.desk #lookHint{display:none}
   <button id="bakBtn" class="ghost">Back up or restore progress</button>
   <button id="startBtn" class="big">Roll out</button>
   <button id="freshBtn" class="ghost hidden">Start from wave 1</button>
-  <p class="help"><b>How to play.</b> Clear each wave of enemy tanks. Every fifth wave brings a boss. Thirty more tanks unlock as you clear waves in Endless and stay in your garage for good.<br>
+  <p class="help"><b>How to play.</b> Clear each wave of enemy tanks. Every fifth wave brings a boss. Thirty-one more tanks unlock as you clear waves in Endless and stay in your garage for good.<br>
   <b>Phone:</b> drag on the left to drive, drag anywhere else to aim the turret. Tap FIRE to shoot, ZOOM for the gunner sight.<br>
   <b>Keyboard:</b> WASD to drive, mouse to aim (click once to capture the mouse), click or Space to fire, right-click or Z to zoom, arrow keys also aim, Esc to pause.<br>
   <b>Aim assist:</b> move your sight near an enemy and it locks on (yellow brackets) and follows that tank, allowing for its movement. Drag firmly away to break the lock. You can switch it off below.<br>
@@ -283,10 +283,12 @@ const TANKS=[
   {name:'Panhard EBR',role:'French armoured car',desc:'France, 1951. An eight-wheeled scout car with a driver at each end, so it goes backwards just as fast as forwards. The fastest thing in the game, with a 75 mm autoloader that fires 6-round clips: hold fire for a burst. Very thin armour, so never stop moving.',cfg:'ebr',hp:650,speed:21,turn:1.5,traverse:1.6,rev:1,
    gun:{name:'75 mm SA 49 (autoloader)',dmg:150,reload:4.5,rate:.7,clip:6,speed:300,disp:.011,aim:1.1,bloom:.5},armor:{front:.9,side:1.05,rear:1.1}},
   {name:'Mark I Male',role:'WWI heavy tank',desc:'Britain, 1916: the very first tank to go into battle. Tracks run right round its rhomboid hull, and a 6-pounder gun sits in a sponson on each side. Both guns swing round to track your target and fire together. Painfully slow and thinly armoured, but it started it all.',cfg:'mark1',hp:900,speed:5,turn:.45,traverse:1.0,
-   gun:{name:'2 × QF 6-pounder',dmg:110,reload:1.8,speed:240,disp:.016,aim:1.5},armor:{front:1,side:1.1,rear:1.2}}
+   gun:{name:'2 × QF 6-pounder',dmg:110,reload:1.8,speed:240,disp:.016,aim:1.5},armor:{front:1,side:1.1,rear:1.2}},
+  {name:'SA-6 Gainful',role:'Missile launcher',desc:'Soviet Union, 1970. An air-defence vehicle with three guided missiles on a turning launcher. Each missile steers itself into the tank you are locked on to (or the one nearest your aim) and bursts with a small splash. Fire all three, then a long reload. Thin armour.',cfg:'sa6',hp:750,speed:14,turn:1.2,traverse:1.4,
+   gun:{name:'3 × 3M9 guided missiles',dmg:280,reload:6,rate:.6,clip:3,speed:140,disp:.01,aim:1.2,missile:true,splash:5},armor:{front:.95,side:1.05,rear:1.2}}
 ];
 // Endless-mode unlocks, Skyfront style: wave cleared -> tank index. Winning a Boss Rush also unlocks the Sturmtiger.
-const UNLOCK_AT={1:13,2:6,3:8,4:1,5:9,6:10,7:4,8:14,9:7,10:2,11:15,12:5,13:16,14:11,15:3,16:17,17:18,18:19,19:20,20:12,21:23,22:21,23:24,24:25,25:22,26:26,27:28,28:29,29:30,30:27};
+const UNLOCK_AT={1:13,2:6,3:8,4:1,5:9,6:10,7:4,8:14,9:7,10:2,11:15,12:5,13:16,14:11,15:3,16:17,17:18,18:19,19:20,20:12,21:23,22:21,23:24,24:25,25:22,26:26,27:28,28:29,29:30,30:27,31:31};
 const BOSSRUSH_UNLOCK=2;
 const GARAGE=[0,...Object.keys(UNLOCK_AT).map(Number).sort((a,b)=>a-b).map(w=>UNLOCK_AT[w])]; // garage order = unlock order
 const UNLOCK_WAVE={};for(const w in UNLOCK_AT)UNLOCK_WAVE[UNLOCK_AT[w]]=+w;
@@ -531,6 +533,9 @@ const CFG={
     hull:[[-3.6,.55],[3.0,.55],[3.0,2.05],[-3.6,2.05]],
     rhomb:{fw:.8,prof:[[-4.0,0],[2.6,0],[4.95,1.55],[4.45,2.45],[-3.4,2.45],[-4.9,1.2]],sp:[.85,1.1,2.4,1.25,.2],cab:2.35,tail:-6.2},
     turret:{fixed:true,x:-2.95,z:.9,y:1.25,gunL:2.1,gunR:.075,ball:.32,limit:1.25,row:[2.95]}},
+  sa6:{L:6.8,W:3.2,trackH:.85,top:1.45,wheels:6,wheelR:.42,paint:'green',num:'211',
+    hull:[[-3.4,.5],[2.9,.5],[3.4,.95],[3.0,1.45],[-3.3,1.45],[-3.4,1.1]],
+    turret:{z:-.6,round:[1.05,1.15,.4],gunY:.75,gunZ:-.3,rails:[-.85,0,.85],gunL:3.6,gunR:.1,rad:1.2,h:.4}},
   kv2:{L:6.8,W:3.3,trackH:1.0,top:1.6,wheels:6,wheelR:.4,paint:'green',num:'222',
     hull:[[-3.4,.5],[2.9,.5],[3.4,.95],[3.0,1.6],[-3.25,1.6],[-3.4,1.15]],
     turret:{z:-.2,w:2.35,prof:[[-1.55,0],[1.35,0],[1.35,1.55],[1.15,2.05],[-1.55,2.05]],gunZ:1.45,gunY:.95,mantlet:[1.15,1.05,.4],gunL:3.0,gunR:.2,rad:1.7,h:2.05,stack:2}},
@@ -649,6 +654,12 @@ function buildTank(name,o){
       if(t.quad){const [dx,dy,L,r]=t.quad;add(gp,box(.75,.6,.5),0x4a463e,0,0,-.35);add(gp,box(1.1,.7,.06),P.dark,0,.05,.05);
         t.muzzles=[];for(const sy of[1,-1])for(const sx of[-1,1]){add(gp,barrelGeo(L,r),0x2f2d29,sx*dx,sy*dy,0);add(gp,cyl(r*1.7,r*1.7,.3,8).clone().rotateX(Math.PI/2),0x2f2d29,sx*dx,sy*dy,L-.12);
           const mz=new THREE.Object3D();mz.position.set(sx*dx,sy*dy,L+.05);gp.add(mz);t.muzzles.push(mz);}}
+      else if(t.rails){t.muzzles=[];t.ammoMeshes=[];add(gp,box(2.5,.14,.7),P.dark,0,-.28,.2);add(gp,box(.5,.5,.5),P.dark,0,-.5,0);
+        for(const x of t.rails){const mg=new THREE.Group();mg.position.set(x,0,0);gp.add(mg);
+          add(gp,box(.08,.08,3.6),P.dark,x,-.2,1.0);
+          add(mg,barrelGeo(3.6,.17),0xd8dad0,0,0,-.6);add(mg,cyl(0,.17,.55,10).clone().rotateX(Math.PI/2),0xb9bbb2,0,0,3.27);
+          for(let f=0;f<4;f++){const fin=add(mg,box(.04,.42,.5),0xc9cbc2,0,0,-.35);fin.rotation.z=f*Math.PI/2+Math.PI/4;fin.position.set(Math.cos(f*Math.PI/2+Math.PI/4)*.2,Math.sin(f*Math.PI/2+Math.PI/4)*.2,-.35);}
+          const mz=new THREE.Object3D();mz.position.set(0,0,3.6);mg.add(mz);t.muzzles.push(mz);t.ammoMeshes.push(mg);}}
       else if(t.twin){t.muzzles=[];for(const sx of[-1,1]){add(gp,barrelGeo(t.gunL,t.gunR),P.dark,sx*t.twin,0,0);
           add(gp,cyl(t.gunR*1.3,t.gunR*1.3,.5,12).clone().rotateX(Math.PI/2),P.dark,sx*t.twin,0,t.gunL-.25);
           const mz=new THREE.Object3D();mz.position.set(sx*t.twin,0,t.gunL+.1);gp.add(mz);t.muzzles.push(mz);}}
@@ -664,7 +675,7 @@ function buildTank(name,o){
           add(g2,barrelGeo(t.gunL,t.gunR),P.dark,0,0,0);
           const m2=new THREE.Object3D();m2.position.set(0,0,t.gunL+.05);g2.add(m2);t.muzzles.push(m2);t.stackGuns.push(g2);}}
     }
-    turrets.push({turret:tg,gun:gp,muzzle,muzzles:t.muzzles||null,stackGuns:t.stackGuns||null,volley:!!(t.stack||t.twin),mi:0,limit:t.limit||0,yaw:0,elev:0,reload:0,x:t.x||0,z:t.z,rad:t.rad||0,h:(t.h||0)*(1+(t.stack||0)),fixed:!!t.fixed});
+    turrets.push({turret:tg,gun:gp,muzzle,muzzles:t.muzzles||null,ammoMeshes:t.ammoMeshes||null,stackGuns:t.stackGuns||null,volley:!!(t.stack||t.twin),mi:0,limit:t.limit||0,yaw:0,elev:0,reload:0,x:t.x||0,z:t.z,rad:t.rad||0,h:(t.h||0)*(1+(t.stack||0)),fixed:!!t.fixed});
   }
   function addNum(parent,n,enemy,x,y,z,side){const m=new THREE.Mesh(NUMGEO,new THREE.MeshLambertMaterial({map:numTex(n,enemy),transparent:true,depthWrite:false}));m.material.userData.own=1;
     m.position.set(x,y,z);m.rotation.y=side*Math.PI/2;parent.add(m);}
@@ -838,7 +849,7 @@ const SFX={
 function sv(x,z){if(!P)return .6;return 1/(1+Math.hypot(x-P.x,z-P.z)/45);}
 
 /* ---------- game state ---------- */
-const BUILD='steelfront-v22'; // keep in step with VERSION in sw.js
+const BUILD='steelfront-v23'; // keep in step with VERSION in sw.js
 const G={state:'boot',prev:null,mode:'endless',wave:1,score:0,tank:0,bonus:0,clearT:0,deadT:0,bannerT:0,shake:0,flash:0,newTank:-1,bossRef:null,holdT:0,zoom:false,lookIdle:9,menuA:0,touch:false};
 let P=null,enemies=[],shells=[],texts=[],hitMarks=[],preview=null,previewIdx=-1;
 const cam={yaw:0,pitch:.16,dist:12};
@@ -909,16 +920,19 @@ function aimTurret(T,tt,A,dt,gun){
 const shellGeo=new THREE.BoxGeometry(.2,.2,3.2),shellP=new THREE.MeshBasicMaterial({color:0xffd890,blending:THREE.AdditiveBlending,transparent:true}),shellE=new THREE.MeshBasicMaterial({color:0xff7040,blending:THREE.AdditiveBlending,transparent:true});
 const glowP=new THREE.SpriteMaterial({map:SOFT,color:0xffc060,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}),glowE=new THREE.SpriteMaterial({map:SOFT,color:0xff5a30,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false});
 const rocketGeo=new THREE.CylinderGeometry(.38,.38,1.7,10);rocketGeo.rotateX(Math.PI/2);
+const missileGeo=new THREE.CylinderGeometry(.17,.17,3.2,8);missileGeo.rotateX(Math.PI/2);
+// guided missiles home in on the locked tank, or the enemy nearest where you aimed
+function missileTarget(){if(LOCK.t&&LOCK.t.alive)return LOCK.t;let best=null,bd=45;for(const e of enemies){if(!e.alive)continue;const d=Math.hypot(e.x-aim.point.x,e.z-aim.point.z);if(d<bd){bd=d;best=e;}}return best;}
 function fireGun(T,tt,gun,disp,isPlayer,dmgMul){
   tt.muzzle.getWorldPosition(v1);(tt.muzzle.parent||tt.gun).getWorldQuaternion(q1);v2.set(0,0,1).applyQuaternion(q1);
   const a=rand(0,TAU),r=disp*Math.sqrt(Math.random())*.85;
   const up=Math.abs(v2.y)>.95?v3.set(1,0,0):v3.set(0,1,0);
   const s1=new THREE.Vector3().crossVectors(v2,up).normalize(),s2=new THREE.Vector3().crossVectors(v2,s1);
   const dir=v2.clone().addScaledVector(s1,Math.cos(a)*r).addScaledVector(s2,Math.sin(a)*r).normalize();
-  const m=new THREE.Mesh(gun.mortar?rocketGeo:shellGeo,gun.mortar?mat(0x55534d):(isPlayer?shellP:shellE));m.position.copy(v1);scene.add(m);
+  const m=new THREE.Mesh(gun.missile?missileGeo:gun.mortar?rocketGeo:shellGeo,gun.missile?mat(0xd8dad0):gun.mortar?mat(0x55534d):(isPlayer?shellP:shellE));m.position.copy(v1);scene.add(m);
   if(!gun.mortar){const gs=new THREE.Sprite(isPlayer?glowP:glowE);gs.scale.set(1.8,1.8,1);m.add(gs);}
   flashLight.position.copy(v1);flashI=gun.mortar||gun.derp?6:3;
-  shells.push({m,pos:v1.clone(),vel:dir.multiplyScalar(gun.speed),dmg:gun.dmg*(dmgMul||1),owner:T,isPlayer,grav:gun.mortar?GRAV:0,splash:gun.splash||0,life:gun.mortar?14:1.7});
+  shells.push({m,pos:v1.clone(),vel:dir.multiplyScalar(gun.speed),dmg:gun.dmg*(dmgMul||1),owner:T,isPlayer,grav:gun.mortar?GRAV:0,splash:gun.splash||0,life:gun.missile?4:gun.mortar?14:1.7,homing:gun.missile&&isPlayer?missileTarget():null,turn:gun.missile?2.6:0});
   const big=gun.mortar||gun.derp;
   if(gun.derp){const ty=tt.yaw||0,k=tt.volley?.09:.13;T.pitch-=k*Math.cos(ty);T.roll+=k*Math.sin(ty);}
   const f=v2;for(let i=0;i<(big?10:5);i++)spawnPart(v1.x+f.x*.6,v1.y+f.y*.6,v1.z+f.z*.6,f.x*rand(6,14)+rand(-1,1),f.y*rand(6,14)+rand(-1,1),f.z*rand(6,14)+rand(-1,1),i%2?0xffd27a:0xff9a3c,rand(.4,.8)*(big?1.8:1),2,.14,6,0,1);
@@ -945,6 +959,8 @@ function updateShells(dt){
     const s=shells[i];s.life-=dt;let done=s.life<=0;
     const n=Math.max(1,Math.ceil(s.vel.length()*dt/1.4)),h=dt/n;
     for(let k=0;k<n&&!done;k++){
+      if(s.homing&&s.homing.alive){const sp=s.vel.length();v2.set(s.homing.x-s.pos.x,s.homing.y+1.1-s.pos.y,s.homing.z-s.pos.z).normalize();
+        v3.copy(s.vel).normalize();const k=Math.min(1,s.turn*h*1.6);v3.lerp(v2,k).normalize();s.vel.copy(v3).multiplyScalar(sp);}
       s.pos.addScaledVector(s.vel,h);s.vel.y-=s.grav*h;
       if(s.pos.y<H(s.pos.x,s.pos.z)){impact(s,null,null);done=true;break;}
       for(const T of TL){if(T===s.owner)continue;if(!s.isPlayer&&T!==P&&T.alive)continue;
@@ -1256,7 +1272,7 @@ function renderMenu(){
   d.textContent=locked?(uw%5===0?'Locked. Defeat the wave '+uw+' boss in Endless to unlock'+(i===BOSSRUSH_UNLOCK?', or win a Boss Rush.':'.'):'Locked. Clear wave '+uw+' in Endless to unlock.'):s.desc;
   const stat=(n,v)=>'<div class="stat"><span>'+n+'</span><i><b style="width:'+Math.round(clamp(v,.08,1)*100)+'%"></b></i></div>';
   $('pStats').innerHTML=stat('Damage',Math.log((s.gun.clip?s.gun.dmg*5:s.gun.dmg)/50)/Math.log(20))+stat(s.gun.clip?'Fire rate':'Reload',s.gun.clip?1:2.5/s.gun.reload)+stat('Armour',(s.hp/1600)*.5+(1.1-s.armor.front)*.6)+stat('Speed',s.speed/15);
-  $('pWeap').innerHTML=[s.gun.name,s.gun.dmg+' damage'+(s.gun.clip?' per shot':CFG[s.cfg].turret.stack||CFG[s.cfg].turret.twin||CFG[s.cfg].turret.row?' per shell, '+(CFG[s.cfg].turret.row?CFG[s.cfg].turret.row.length+1:CFG[s.cfg].turret.twin?2:CFG[s.cfg].turret.stack+1)+' shells at once':''),s.gun.clip?s.gun.clip+'-round magazine':null,s.gun.clip?'Hold fire for bursts':null,s.gun.reload+' s '+(s.gun.clip?'magazine ':'')+'reload',s.gun.splash?'Splash damage':null,CFG[s.cfg].turret.fixed?'Limited traverse, aim with the hull':'Rotating turret'].filter(Boolean).map(t=>'<span>'+t+'</span>').join('');
+  $('pWeap').innerHTML=[s.gun.name,s.gun.dmg+' damage'+(s.gun.clip?' per shot':CFG[s.cfg].turret.stack||CFG[s.cfg].turret.twin||CFG[s.cfg].turret.row?' per shell, '+(CFG[s.cfg].turret.row?CFG[s.cfg].turret.row.length+1:CFG[s.cfg].turret.twin?2:CFG[s.cfg].turret.stack+1)+' shells at once':''),s.gun.clip?s.gun.clip+'-round magazine':null,s.gun.clip?'Hold fire for bursts':null,s.gun.reload+' s '+(s.gun.clip?'magazine ':'')+'reload',s.gun.missile?'Guided: homes in on your target':null,s.gun.splash?'Splash damage':null,CFG[s.cfg].turret.fixed?'Limited traverse, aim with the hull':'Rotating turret'].filter(Boolean).map(t=>'<span>'+t+'</span>').join('');
   const box=$('modes');box.innerHTML='';let modeOk=true;
   for(const m of MODES){
     const lk=m.locked&&m.locked();
@@ -1337,6 +1353,7 @@ function raycast(o,d,maxD,skip,out){
 const camDirV=new THREE.Vector3(),mzl=new THREE.Vector3(),gdir=new THREE.Vector3();
 function camDir(out){const cp=Math.cos(cam.pitch);return out.set(Math.sin(cam.yaw)*cp,-Math.sin(cam.pitch),Math.cos(cam.yaw)*cp);}
 function updateAim(dt){
+  {const t0=P.turrets[0],g0=TANKS[P.tankIdx].gun;if(t0.ammoMeshes){const left=t0.reload>0&&t0.clipLoad?0:(t0.ammo==null?g0.clip:t0.ammo);t0.ammoMeshes.forEach((m,i)=>m.visible=i>=g0.clip-left);}}
   const tt=P.turrets[0],gun=TANKS[P.tankIdx].gun;
   aim.hit=raycast(camera.position,camDir(camDirV),600,P,aim.point);
   const before=tt.yaw;aimTurret(P,tt,aim.point,dt,gun);if(tt.sides)for(const st of tt.sides)aimTurret(P,st,aim.point,dt,gun);
