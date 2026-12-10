@@ -159,7 +159,7 @@ body.desk #joyHint,body.desk #lookHint{display:none}
   <button id="bakBtn" class="ghost">Back up or restore progress</button>
   <button id="startBtn" class="big">Roll out</button>
   <button id="freshBtn" class="ghost hidden">Start from wave 1</button>
-  <p class="help"><b>How to play.</b> Clear each wave of enemy tanks. Every fifth wave brings a boss. Thirty-two more tanks unlock as you clear waves in Endless and stay in your garage for good.<br>
+  <p class="help"><b>How to play.</b> Clear each wave of enemy tanks. Every fifth wave brings a boss. Thirty-three more tanks unlock as you clear waves in Endless and stay in your garage for good.<br>
   <b>Phone:</b> drag on the left to drive, drag anywhere else to aim the turret. Tap FIRE to shoot, ZOOM for the gunner sight.<br>
   <b>Keyboard:</b> WASD to drive, mouse to aim (click once to capture the mouse), click or Space to fire, right-click or Z to zoom, arrow keys also aim, Esc to pause.<br>
   <b>Aim assist:</b> move your sight near an enemy and it locks on (yellow brackets) and follows that tank, allowing for its movement. Drag firmly away to break the lock. You can switch it off below.<br>
@@ -287,10 +287,12 @@ const TANKS=[
   {name:'SA-6 Gainful',role:'Missile launcher',desc:'Soviet Union, 1970. An air-defence vehicle with three guided missiles on a turning launcher. Each missile steers itself into the tank you are locked on to (or the one nearest your aim) and bursts with a small splash. Fire all three, then a long reload. Thin armour.',cfg:'sa6',hp:750,speed:14,turn:1.2,traverse:1.4,
    gun:{name:'3 × 3M9 guided missiles',dmg:280,reload:6,rate:.6,clip:3,speed:140,disp:.01,aim:1.2,missile:true,splash:5},armor:{front:.95,side:1.05,rear:1.2}},
   {name:'Mammoth Walker',role:'Four-legged walker',desc:'A made-up armoured walker about 20 metres tall. From up there you can see and shoot over hills, rocks and houses, and twin laser cannons under its chin fire together. But there is no hiding: every enemy can see it and its huge body is easy to hit. Slow, stomping and very tough.',cfg:'walker',hp:3200,speed:6,turn:.4,traverse:.8,
-   gun:{name:'2 × heavy laser cannon',dmg:170,reload:1.6,speed:420,disp:.008,aim:1.3,laser:true,depress:.75},armor:{front:.35,side:.6,rear:.9}}
+   gun:{name:'2 × heavy laser cannon',dmg:170,reload:1.6,speed:420,disp:.008,aim:1.3,laser:true,depress:.75},armor:{front:.35,side:.6,rear:.9}},
+  {name:'Turretosaurus Rex',role:'Dinosaur (with a turret)',desc:'Exactly what it sounds like: a giant armoured T-rex with a tank turret bolted to its back. Stomps along faster than most tanks, sees over low cover, and roars every time it gets a kill. The 105 mm gun turns all the way round and can aim down at tanks near its feet.',cfg:'dino',hp:2200,speed:13,turn:1.2,traverse:1.2,
+   gun:{name:'105 mm cannon',dmg:280,reload:2.2,speed:330,disp:.009,aim:1.4,depress:.5},armor:{front:.5,side:.8,rear:1.0}}
 ];
 // Endless-mode unlocks, Skyfront style: wave cleared -> tank index. Winning a Boss Rush also unlocks the Sturmtiger.
-const UNLOCK_AT={1:13,2:6,3:8,4:1,5:9,6:10,7:4,8:14,9:7,10:2,11:15,12:5,13:16,14:11,15:3,16:17,17:18,18:19,19:20,20:12,21:23,22:21,23:24,24:25,25:22,26:26,27:28,28:29,29:30,30:27,31:31,32:32};
+const UNLOCK_AT={1:13,2:6,3:8,4:1,5:9,6:10,7:4,8:14,9:7,10:2,11:15,12:5,13:16,14:11,15:3,16:17,17:18,18:19,19:20,20:12,21:23,22:21,23:24,24:25,25:22,26:26,27:28,28:29,29:30,30:27,31:31,32:32,40:33};
 const BOSSRUSH_UNLOCK=2;
 const GARAGE=[0,...Object.keys(UNLOCK_AT).map(Number).sort((a,b)=>a-b).map(w=>UNLOCK_AT[w])]; // garage order = unlock order
 const UNLOCK_WAVE={};for(const w in UNLOCK_AT)UNLOCK_WAVE[UNLOCK_AT[w]]=+w;
@@ -434,6 +436,7 @@ const OPENMAT={};function openMat(paint){return OPENMAT[paint]||(OPENMAT[paint]=
 const TMAT={};function tmat(col,map,rough){const k=col+'_'+(map?map.uuid:'-')+'_'+(rough||0);return TMAT[k]||(TMAT[k]=new THREE.MeshStandardMaterial({color:col,map:map||null,roughness:rough||.8,metalness:.1}));}
 const PAINT={
   sand:{base:0xb9a25e,dark:0x8a7843,wheel:0x8f8052,c1:0x56643a,c2:0x6f5032},
+  dino:{base:0x5f7b3b,dark:0x3e5326,wheel:0x4c6430},
   steel:{base:0x8d9193,dark:0x5d6163,wheel:0x6b6f71},
   khaki:{base:0x6e6750,dark:0x4a4537,wheel:0x58523f},
   olive:{base:0x5b5f3a,dark:0x3d402a,wheel:0x4a4d31},
@@ -543,6 +546,11 @@ const CFG={
     walker:{legH:11,legs:[[-2.2,-4.8],[2.2,-4.8],[-2.2,4.8],[2.2,4.8]]},
     hull:[[-7,11],[6.2,11],[7,12.5],[6.4,16],[-6.4,16],[-7,13.8]],
     turret:{fixed:true,z:7.2,y:12.8,head:[3.0,2.6,4.4],gunL:2.6,gunR:.16,twin:.75,limit:.9}},
+  dino:{L:9,W:2.6,top:7.1,trackH:.5,paint:'dino',num:'40',
+    walker:{legH:4.4,legs:[[-1.05,-.4],[1.05,-.4]]},
+    dino:{tail:[-3.6,5.6,1.9],head:[6.0,8.6]},
+    hull:[[-3.8,4.2],[3.2,4.3],[3.9,5.3],[3.4,7.0],[-2.8,7.2],[-3.9,5.7]],
+    turret:{z:-.7,w:2.2,prof:[[-1.4,0],[1.1,0],[1.0,.85],[-1.25,.85],[-1.45,.35]],gunZ:1.0,gunY:.45,mantlet:[.7,.5,.35],gunL:4.6,gunR:.09,brake:true,cup:-.7,rad:1.5,h:.85}},
   kv2:{L:6.8,W:3.3,trackH:1.0,top:1.6,wheels:6,wheelR:.4,paint:'green',num:'222',
     hull:[[-3.4,.5],[2.9,.5],[3.4,.95],[3.0,1.6],[-3.25,1.6],[-3.4,1.15]],
     turret:{z:-.2,w:2.35,prof:[[-1.55,0],[1.35,0],[1.35,1.55],[1.15,2.05],[-1.55,2.05]],gunZ:1.45,gunY:.95,mantlet:[1.15,1.05,.4],gunL:3.0,gunR:.2,rad:1.7,h:2.05,stack:2}},
@@ -622,6 +630,7 @@ function buildTank(name,o){
     if(c.band)add(g,box(.04,.35,c.L*.8),P.band,s*(c.W/2+.01),c.top-.55,0);
     add(g,cyl(.1,.1,.5,6),0x3a3631,s*.55,c.top+.05,-c.L/2+.12);
   }
+  if(!c.dino){
   add(g,box(.7,.12,.6),P.dark,-c.W*.22,c.top+.05,c.L/2-1.35);
   add(g,box(.7,.12,.6),P.dark,c.W*.22,c.top+.05,c.L/2-1.35);
   add(g,box(c.W*.6,.18,.9),P.dark,0,c.top+.08,-c.L/2+.9);
@@ -630,6 +639,15 @@ function buildTank(name,o){
   add(g,cyl(.016,.016,2.4,4),0x2a2826,c.W*.34,c.top+1.2,-c.L/2+.7).castShadow=false;
   add(g,cyl(.1,.12,.18,8),0x2e2c28,-c.W*.3,c.top-.25,c.L/2-.25);
   if(o.enemy){add(g,box(.9,.35,.6),0x4a4a3f,c.W*.2,c.top+.18,-c.L/2+.55);}
+  }
+  if(c.dino){const D=c.dino,tail=[]; // dinosaur: tail, neck, big head with teeth, tiny arms
+    let tz=D.tail[0],ty=D.tail[1],tw=D.tail[2];for(let k=0;k<6;k++){const seg=add(g,box(tw,tw*.9,1.4),P.base,0,ty,tz-.6);tail.push(seg);tz-=1.2;ty-=.28;tw*=.8;}
+    add(g,box(1.5,1.6,1.8),P.base,0,D.head[1]-1.0,D.head[0]-2.4);
+    add(g,box(1.9,1.3,3.0),P.base,0,D.head[1],D.head[0]);add(g,box(1.7,.5,2.7),P.dark,0,D.head[1]-.85,D.head[0]+.05);
+    for(let k=0;k<5;k++)for(const sx of[-1,1])add(g,box(.14,.3,.14),0xf2efe2,sx*.75,D.head[1]-.55,D.head[0]+1.3-k*.55);
+    for(const sx of[-1,1]){add(g,box(.12,.28,.28),0xffd23a,sx*.96,D.head[1]+.35,D.head[0]+.6);
+      const arm=add(g,box(.3,.9,.3),P.dark,sx*1.0,D.head[1]-2.6,D.head[0]-3.1);arm.rotation.x=-.6;}
+    for(let k=0;k<5;k++)add(g,box(.18,.45,.5),P.dark,0,c.top+.15-(k>2?k*.15:0),D.tail[0]-1.2-k*1.3);}
   if(c.casemate){const cm=c.casemate;
     add(g,extrudeSide([[cm.z0,0],[cm.z1-.05,0],[cm.z1-cm.slope,cm.h],[cm.z0,cm.h]],cm.w),P.base,0,c.top,0);
     if(c.num&&!o.locked)for(const s of[-1,1])addNum(g,c.num,false,s*(cm.w/2+.02),c.top+.85,.4,s);
@@ -856,6 +874,7 @@ function tone(type,f0,f1,dur,vol,delay){
   o.connect(g);g.connect(AU.master);o.start(t);o.stop(t+dur+.05);
 }
 const SFX={
+  roar(v){v=v||1;nz(1.6,500,90,.9*v,'lowpass');tone('sawtooth',170,55,1.4,.35*v);tone('sawtooth',230,80,1.1,.2*v);},
   laser(v){tone('square',1400,180,.22,.16*v);tone('sawtooth',700,90,.3,.12*v);nz(.12,2500,800,.2*v,'bandpass');},
   cannon(v){nz(.35,3000,300,.8*v);nz(1.3,700,60,.75*v);tone('sine',95,30,.6,.9*v);},
   mortar(v){nz(1.6,1400,150,.6*v,'bandpass',.8);tone('sawtooth',140,45,1.1,.22*v);nz(.4,600,80,.7*v);},
@@ -869,7 +888,7 @@ const SFX={
 function sv(x,z){if(!P)return .6;return 1/(1+Math.hypot(x-P.x,z-P.z)/45);}
 
 /* ---------- game state ---------- */
-const BUILD='steelfront-v24'; // keep in step with VERSION in sw.js
+const BUILD='steelfront-v25'; // keep in step with VERSION in sw.js
 const G={state:'boot',prev:null,mode:'endless',wave:1,score:0,tank:0,bonus:0,clearT:0,deadT:0,bannerT:0,shake:0,flash:0,newTank:-1,bossRef:null,holdT:0,zoom:false,lookIdle:9,menuA:0,touch:false};
 let P=null,enemies=[],shells=[],texts=[],hitMarks=[],preview=null,previewIdx=-1;
 const cam={yaw:0,pitch:.16,dist:12};
@@ -1043,6 +1062,7 @@ function damageTank(T,amt,face,p,fromPlayer,canBounce){
   if(T.hp<=0)killTank(T,fromPlayer);
 }
 function killTank(T,fromPlayer){
+  if(fromPlayer&&P&&T!==P&&P.c.dino)SFX.roar();
   T.hp=0;T.alive=false;T.speed=0;
   if(T.trackMat){T.trackMat.map.dispose();T.trackMat.dispose();T.trackMat=null;}for(const m of T.meshes)m.material=CHAR;
   T.obj.traverse(m=>{if(m.material&&m.material.userData&&m.material.userData.own===1)m.visible=false;});
@@ -1092,7 +1112,7 @@ function clearShells(){for(const s of shells)scene.remove(s.m);shells=[];}
 
 /* ---------- enemy AI ---------- */
 function losTo(e){
-  const ax=e.x,ay=e.y+2.4,az=e.z,bx=P.x,by=P.y+(P.c.walker?P.c.top-3:1.6),bz=P.z,dx=bx-ax,dz=bz-az,L2=dx*dx+dz*dz;
+  const ax=e.x,ay=e.y+2.4,az=e.z,bx=P.x,by=P.y+(P.c.walker?P.c.top-(P.c.dino?2:3):1.6),bz=P.z,dx=bx-ax,dz=bz-az,L2=dx*dx+dz*dz;
   for(let i=1;i<8;i++){const t=i/8;if(H(ax+dx*t,az+dz*t)>ay+(by-ay)*t-.2)return false;}
   for(const o of OBS){if(!o.block)continue;const t=clamp(((o.x-ax)*dx+(o.z-az)*dz)/L2,0,1);
     if(Math.hypot(ax+dx*t-o.x,az+dz*t-o.z)<o.r*.9&&o.y0+o.top>ay+(by-ay)*t)return false;}
@@ -1120,7 +1140,7 @@ function updateEnemy(e,dt){
   // aim and fire
   e.turrets.forEach((tt,i)=>{
     const gun=i===0?S.gun:S.gun2,ft=d/gun.speed*.8;
-    v2.set(P.x+P.vx*ft,P.y+(P.c.walker?P.c.top-3:1.3),P.z+P.vz*ft);
+    v2.set(P.x+P.vx*ft,P.y+(P.c.walker?P.c.top-(P.c.dino?2:3):1.3),P.z+P.vz*ft);
     const er=aimTurret(e,tt,v2,dt,gun);tt.reload-=dt;
     if(tt.reload>0||G.holdT>0||!P.alive||G.state!=='play'||!e.los||d>280||er>.06)return;
     fireGun(e,tt,gun,gun.acc*e.accMul+(Math.abs(e.speed)>2?.01:0),false,e.dmgMul);
@@ -1429,13 +1449,13 @@ function updateCamera(dt){
   if(G.state==='menu'||!P){
     G.menuA+=dt*.22;const T=preview;if(!T)return;
     const huge=T.hl>6||T.hw>4,tall=T.turrets[0].h>3||huge;focus.set(T.x,T.y+(huge?4.5:tall?3.6:1.4),T.z);camera.fov=45;camera.updateProjectionMatrix();
-    const wk=!!T.c.walker;if(wk)focus.y=T.y+9;const md=wk?40:T.hl>6?30:huge?22:tall?17:13;camera.position.set(T.x+Math.sin(G.menuA)*md,T.y+(wk?15:T.hl>6?11:huge?8:tall?6.5:4.2),T.z+Math.cos(G.menuA)*md);camera.lookAt(focus);return;
+    const wk=!!T.c.walker,dn=!!T.c.dino;if(wk)focus.y=T.y+(dn?4.5:9);const md=dn?22:wk?40:T.hl>6?30:huge?22:tall?17:13;camera.position.set(T.x+Math.sin(G.menuA)*md,T.y+(dn?9:wk?15:T.hl>6?11:huge?8:tall?6.5:4.2),T.z+Math.cos(G.menuA)*md);camera.lookAt(focus);return;
   }
   if(G.state!=='play'&&G.state!=='paused'){cam.yaw+=dt*.12;G.zoom=false;}
   camDir(camDirV);const zoom=G.zoom&&G.state==='play';
   const fovT=zoom?22:62;camera.fov+=(fovT-camera.fov)*(1-Math.exp(-14*dt));camera.updateProjectionMatrix();
   if(zoom){P.turrets[0].turret.getWorldPosition(v1);v1.y+=1.25;v1.addScaledVector(camDirV,2.6);camera.position.copy(v1);P.obj.visible=false;}
-  else{P.obj.visible=true;const huge=P.hl>6||P.hw>4,tall=P.turrets[0].h>3||huge;focus.set(P.x,P.y+(P.c.walker?P.top+11:tall?P.top+P.turrets[0].h+1.2:3.3),P.z);camera.position.copy(focus).addScaledVector(camDirV,-cam.dist-(P.c.walker?6:P.hl>6?14:huge?6:tall?4:0));
+  else{P.obj.visible=true;const huge=P.hl>6||P.hw>4,tall=P.turrets[0].h>3||huge;focus.set(P.x,P.y+(P.c.dino?P.top+5:P.c.walker?P.top+11:tall?P.top+P.turrets[0].h+1.2:3.3),P.z);camera.position.copy(focus).addScaledVector(camDirV,-cam.dist-(P.c.dino?3:P.c.walker?6:P.hl>6?14:huge?6:tall?4:0));
     const gh=H(camera.position.x,camera.position.z)+1.1;if(camera.position.y<gh)camera.position.y=gh;}
   if(G.shake>0){const s=G.shake*.35;camera.position.x+=rand(-s,s);camera.position.y+=rand(-s,s);G.shake=Math.max(0,G.shake-dt*2.5);}
   camera.lookAt(v2.copy(camera.position).add(camDirV));

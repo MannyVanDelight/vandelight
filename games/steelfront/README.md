@@ -40,6 +40,7 @@ It works offline once you've opened it, and you can add it to your home screen.
 | Ratte | Meme land cruiser. Two 280 mm naval guns fire together (700 splash damage each), 5,000 health, unbelievably slow | Defeat the wave 30 boss in Endless |
 | SA-6 Gainful | Soviet air-defence missile launcher (1970). Three guided missiles that steer themselves into the locked tank (or the one nearest your aim), 280 damage with a small splash; fire all three, then a 6 s reload. Thin armour | Clear wave 31 in Endless |
 | Mammoth Walker | Made-up four-legged walker about 20 m tall. Sees and shoots over hills, rocks and houses with twin laser cannons (2 × 170 damage, 1.6 s reload), 3,200 health, but every enemy can see it and it can't hide behind cover. Slow | Clear wave 32 in Endless |
+| Turretosaurus Rex | A giant armoured T-rex with a tank turret on its back. Fast for its size, sees over low cover, 105 mm gun (280 damage) that turns all the way round, roars when it gets a kill | Defeat the wave 40 boss in Endless |
 
 Same rules as Skyfront:
 - Unlocked tanks stay in your garage for good.
@@ -86,4 +87,4 @@ steelfront/
 
 ## Tweaking
 
-In `index.html`, find `const UNLOCK_AT={1:13,2:6,3:8,4:1,5:9,6:10,7:4,8:14,9:7,10:2,11:15,12:5,13:16,14:11,15:3,16:17,17:18,18:19,19:20,20:12,21:23,22:21,23:24,24:25,25:22,26:26,27:28,28:29,29:30,30:27,31:31,32:32};`. Each pair is "wave cleared: tank number" (tank numbers are positions in the `TANKS` list, starting from 0 for the Panther). The garage lists tanks in unlock order automatically. Change the wave numbers to make unlocks come sooner or later. If you add a tank at a wave players have already passed, it is given to them automatically the next time they open the game. Tank stats are in the `TANKS` list just above it.
+In `index.html`, find `const UNLOCK_AT={1:13,2:6,3:8,4:1,5:9,6:10,7:4,8:14,9:7,10:2,11:15,12:5,13:16,14:11,15:3,16:17,17:18,18:19,19:20,20:12,21:23,22:21,23:24,24:25,25:22,26:26,27:28,28:29,29:30,30:27,31:31,32:32,40:33};`. Each pair is "wave cleared: tank number" (tank numbers are positions in the `TANKS` list, starting from 0 for the Panther). The garage lists tanks in unlock order automatically. Change the wave numbers to make unlocks come sooner or later. If you add a tank at a wave players have already passed, it is given to them automatically the next time they open the game. Tank stats are in the `TANKS` list just above it.
