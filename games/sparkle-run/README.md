@@ -1,13 +1,12 @@
 # Sparkle Run
 
 A relaxed, kid-friendly 2.5D jump-and-run starring a unicorn, built from the
-Starmane handover. It runs fully offline on iPhone in landscape once it has
-been opened once.
+Starmane handover, with a built-in times-tables mode (**Rainbow Gates**). It runs
+fully offline on iPhone in landscape once it has been opened once.
 
-**Current stage: milestone 1, the movement sandbox.** One test level that
-exercises every movement feature, the rotate overlay, touch controls and a live
-tuning panel. The feel is meant to be signed off here before levels, parallax
-and Math Mode are built.
+**Current stage:** the movement sandbox (milestone 1), plus the 2.5D look
+(milestone 3) and Math Mode (milestone 4), all in one test level with four
+Rainbow Gates.
 
 ## Put it on your iPhone
 
@@ -29,42 +28,85 @@ Opening `index.html` straight from disk doesn't work, because browsers block
 JavaScript modules on `file://`. For desktop testing, run a local server in the
 folder (for example `python3 -m http.server`) and open `http://localhost:8000`.
 
+## Two modes
+
+The title screen offers both:
+
+- **Adventure:** normal platforming. Brambles and pits poof the unicorn back to the
+  last wishing well in under half a second. No lives, no game over. The Rainbow
+  Gates stand open.
+- **Rainbow Gates:** the same level, but each gate is closed by a times-table
+  question. The unicorn can't be hurt: brambles bounce it back with a boing, and a
+  cloud catches it over pits and floats it back to the last safe ledge.
+
+### How a Rainbow Gate works
+
+1. A rainbow arch with a big sign blocks the path, e.g. `7 × 6 = ?`.
+2. Three answer bubbles float in front of it, reachable with a normal hop.
+3. Jump into the right bubble: rainbow burst, cheerful chord, the gate opens, the
+   dash refills and you get gems (5 first try, 3 after a hint).
+4. Wrong bubble: soft pop, a gentle push back, and a hint on the sign. First miss:
+   a dot grid (7 rows of 6 dots). Second miss: a counting ladder (6, 12, 18 … 42)
+   with the answer glowing. The bubbles shuffle and the child always finishes the
+   gate. A missed fact is marked tricky and comes back within the next 3 gates.
+
+### The times-tables engine
+
+- Only the tables chosen on the grown-ups screen are asked (default 2, 5, 10).
+- Four "learning" facts at a time, smallest first. A fact leaves the set after 3
+  right first tries, and a new one joins.
+- Spaced repetition (Leitner boxes 0–4): right first try moves a fact up a box,
+  wrong sends it back to box 0. Box 3 comes back after 2 sessions, box 4 after 4.
+- Each gate picks about 60 % learning facts, 30 % reviews that are due and 10 %
+  mastered facts as confidence boosters.
+- Wrong options are near misses (6 × 8 for 7 × 6, swapped digits like 24 for 42),
+  never negative and never repeated.
+- **Mastered** = right first try, within 6 seconds, in 3 different sessions in a row.
+  A session is one Rainbow Gates run from the title screen.
+- Progress stays on the device (localStorage) and survives closing the app.
+
+## Grown-ups screen
+
+On the title screen, **hold "Grown-ups" for 3 seconds**. In there:
+
+- choose which times tables (1–12) to practise
+- a 12 × 12 progress map: grey = not seen, red ! = tricky, amber ~ = learning,
+  green ✓ = mastered (faded cells are outside the chosen tables)
+- today's facts practised, newly mastered facts and the tricky list
+- show or hide the dash button, sound on or off
+- reset progress (tap twice to confirm)
+
 ## Controls
 
 Hold the phone sideways. If it's upright, the game pauses and asks you to turn it.
 
 | | Phone | Keyboard |
 |---|---|---|
-| Run | Left thumb on **◀ ▶** (slide between them) | ← → or A D |
-| Jump | **JUMP** button. Tap for a hop, hold for a big jump | Space |
-| Rainbow Dash | Swipe on the right half of the screen, 8 directions | Shift or X (hold ↑ ↓ to aim) |
+| Run | Left thumb on **‹ ›** (slide between them) | ← → or A D |
+| Jump | Round button bottom right. Tap for a hop, hold for a big jump | Space |
+| Rainbow Dash | Press Jump and slide your thumb the way you want to dash (8 directions). Swiping anywhere on the right half works too | Shift or X (hold ↑ ↓ to aim) |
+| Dash button (optional) | Tap = dash forward; drag it to aim in any of 8 directions. Turn it on in the pause menu or on the grown-ups screen | – |
 | Drop through a cloud | – | ↓ + Space |
-| Pause | ❚❚ button, top right | – |
+| Pause, change mode | ❚❚ button, top right | – |
 | Tuning panel | ⚙ button, top right | ` key |
 
-Younger kids can switch dashing to a button in the pause menu (**🌈 Dash: button**).
-It then dashes the way the unicorn is facing, or the way the ◀ ▶ pad is pressed.
-
 The mane shows whether a dash is ready: full rainbow means ready, grey means
-used. It flashes back to rainbow when the dash refills, which happens on
-landing, at a crystal or on a spring.
-
-No lives and no game over. Touching brambles or falling into a pit poofs the
-unicorn back to the last wishing well in under half a second.
+used. It refills on landing, at a crystal, on a spring or when a gate opens.
 
 ## The sandbox level
 
 Left to right, each section tests one thing:
 
-1. **Step-up.** Small hops.
+1. **Rainbow Gate 1** on the first flat stretch, then a small step-up.
 2. **Ceiling with a one-tile hole.** Corner correction: jump up slightly off-centre
    and the unicorn slips through instead of bonking.
 3. **Gaps of 3 and 4 tiles.** Comfortable jumps, and coyote time when you jump late.
+   **Rainbow Gate 2** follows.
 4. **Ledges 3 tiles high.** These need a full held jump (3.5 tiles).
 5. **Cloud platforms.** Jump up through them, and press ↓ + Space to drop down.
-6. **Bramble patch.** Instant respawn.
+6. **Bramble patch.** Instant respawn (a bounce in Rainbow Gates mode), then **Rainbow Gate 3**.
 7. **Spring.** Launches you onto the high ledge.
-8. **Wide gap.** Jump, dash, grab the crystal mid-air, then dash again.
+8. **Wide gap.** Jump, dash, grab the crystal mid-air, then dash again. **Rainbow Gate 4** follows.
 9. **Tower with walls.** An optional climb for testing wall-kick (switch it on in the tuning panel).
 10. **Cloud ladder.** Climb up, then drop down to test wing glide.
 
@@ -111,20 +153,23 @@ src/camera.js            follow camera: look-ahead, dead-zone, dash push-in, lan
 src/unicorn.js           primitive unicorn rig, rainbow mane, GLB swap slot
 src/input.js             touch pad, jump button, swipe-to-dash, keyboard
 src/audio.js             synthesized sound effects (no audio files)
-src/particles.js         pooled sparkles and dust
+src/particles.js         glowing star sparkles and soft dust
 src/save.js              localStorage, all wrapped in try/catch
-src/world/levelLoader.js builds tiles and the simple backdrop from a level file
+src/world/levelLoader.js builds the land, clouds, plants and the layered backdrop from a level file
 src/world/entities.js    wishing wells, springs, dash crystals
-src/ui/                  rotate overlay, tuning panel, menus
+src/math/mathEngine.js   fact choice, spaced repetition, mastery, near-miss answers
+src/math/rainbowGate.js  the gate, its sign and the answer bubbles
+src/math/hints.js        draws the question, dot-grid and counting-ladder hints
+src/ui/                  rotate overlay, tuning panel, menus, grown-ups screen
 ```
 
 ## What's next (handover milestones)
 
-1. ~~Movement sandbox~~ ← done, waiting for a feel check on a real iPhone
-2. Level loader + World 1 level 1 (Puffcloud Meadow): gems, goal, more tile types
-3. 2.5D dressing: full parallax layers, foreground, particles
-4. Math Mode: Rainbow Gates, spaced repetition, hints, parent screen with heat map
-5. Offline packaging: manifest, service worker and icons are already in, so only the airplane-mode check on a phone is left
+1. ~~Movement sandbox~~ done
+2. Level loader + World 1 level 1 (Puffcloud Meadow): gems to collect, goal, more tile types
+3. ~~2.5D dressing~~ first pass done: layered backdrop, soft land, sparkles. Still to come: foreground layer and wind-swept leaves
+4. ~~Math Mode~~ first pass done: Rainbow Gates with bubbles, hints, spaced repetition, grown-ups screen. Still to come: other gate types (stepping stones, missing factor, treasure chest, finale), number-pad answers, speedy star
+5. Offline packaging: manifest, service worker and icons are in; only the airplane-mode check on a phone is left
 6. World 1 content, world map, save slots, wardrobe, level editor
 7. Worlds 2–4 + finale, abilities, Wish Stars, Night versions, Herd Replay
 8. Polish: music, juice, performance pass on a real iPhone

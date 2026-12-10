@@ -69,6 +69,12 @@ export class Sfx {
         [0, 2, 4, 7].forEach((s, i) => this.tone(this.note(s, 5), 0.3, { type: 'triangle', vol: 0.12, delay: i * 0.08 })); break;
       case 'poof': this.puff(0.3, { freq: 1800, vol: 0.2, sweep: 0.3 }); this.tone(700, 0.25, { vol: 0.08, slide: 0.5 }); break;
       case 'respawn': [4, 2, 0].forEach((s, i) => this.tone(this.note(s + 5, 5), 0.12, { vol: 0.07, delay: i * 0.04 })); break;
+      case 'gateRight':
+        // cheerful major chord, then a sparkle run
+        [0, 4, 7].forEach((s) => this.tone(261.63 * Math.pow(2, (s + 12) / 12), 0.6, { type: 'triangle', vol: 0.1 }));
+        [0, 2, 4, 5, 7].forEach((s, i) => this.tone(this.note(s + 5, 5), 0.2, { vol: 0.07, delay: 0.12 + i * 0.06 })); break;
+      case 'pop': this.tone(520, 0.12, { type: 'sine', vol: 0.12, slide: 0.6 }); this.puff(0.08, { freq: 1200, vol: 0.08 }); break;
+      case 'whee': this.tone(330, 0.5, { type: 'sine', vol: 0.12, slide: 2 }); this.tone(495, 0.5, { type: 'sine', vol: 0.06, slide: 2, delay: 0.05 }); break;
       case 'click': this.tone(660, 0.05, { type: 'triangle', vol: 0.1 }); break;
     }
   }

@@ -24,8 +24,8 @@ export class Unicorn {
     this.root = new THREE.Group();     // positioned by main.js
     this.body = new THREE.Group();     // squash/stretch + turning
     this.root.add(this.body);
-    const toon = (color, extra = {}) => new THREE.MeshToonMaterial({ color, gradientMap: gradient, ...extra });
-    const white = toon('#fff7fc'), hoof = toon('#f6a6c8'), gold = toon('#ffd36b', { emissive: '#5a3a00' });
+    const toon = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.5, metalness: 0, ...extra });
+    const white = toon('#fff7fc'), hoof = toon('#f6a6c8'), gold = toon('#ffd36b', { emissive: '#7a4a00', emissiveIntensity: 0.4, roughness: 0.3, metalness: 0.3 });
 
     // Torso
     const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.33, 0.62, 6, 12), white);

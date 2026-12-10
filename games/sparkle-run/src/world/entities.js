@@ -5,7 +5,7 @@ import * as THREE from '../../lib/three.module.min.js';
 import { tuning, derived } from '../tuning.js';
 
 export function buildEntities(level, gradient, scene) {
-  const toon = (color, extra = {}) => new THREE.MeshToonMaterial({ color, gradientMap: gradient, ...extra });
+  const toon = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.6, ...extra });
   const list = [];
   let spawn = { x: 2, y: 3 };
 

@@ -1,13 +1,14 @@
 // Sparkle Run offline cache. Bump VERSION whenever you upload a changed file,
 // and add any new file to FILES.
-const VERSION = 'sparkle-run-v1';
+const VERSION = 'sparkle-run-v2';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
   './lib/three.module.min.js',
   './src/main.js', './src/tuning.js', './src/input.js', './src/player.js', './src/physics.js',
   './src/camera.js', './src/unicorn.js', './src/particles.js', './src/audio.js', './src/save.js',
   './src/world/levelLoader.js', './src/world/entities.js',
-  './src/ui/rotateOverlay.js', './src/ui/debugPanel.js', './src/ui/menus.js',
+  './src/math/mathEngine.js', './src/math/rainbowGate.js', './src/math/hints.js',
+  './src/ui/rotateOverlay.js', './src/ui/debugPanel.js', './src/ui/menus.js', './src/ui/parentScreen.js',
   './levels/sandbox.json',
   './icons/apple-touch-icon.png', './icons/icon-180.png', './icons/icon-192.png',
   './icons/icon-512.png', './icons/icon-maskable-512.png',

@@ -10,7 +10,7 @@ const TILT = 1.6;            // camera sits a little above its target to show ti
 
 export class FollowCam {
   constructor(level) {
-    this.cam = new THREE.PerspectiveCamera(FOV, 16 / 9, 0.5, 400);
+    this.cam = new THREE.PerspectiveCamera(FOV, 16 / 9, 0.5, 900);
     this.baseDist = VIEW_HEIGHT / (2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2)));
     this.dist = this.baseDist;
     this.w = level.size[0]; this.h = level.size[1];
@@ -21,7 +21,7 @@ export class FollowCam {
     this.reducedMotion = false;
   }
 
-  snap(p) { this.x = p.x; this.y = p.y + 2; this.look = 0; this.apply(); }
+  snap(p) { this.x = p.x; this.y = p.y + 1.3; this.look = 0; this.apply(); }
 
   setAspect(a) { this.cam.aspect = a; this.cam.updateProjectionMatrix(); }
 
@@ -36,7 +36,7 @@ export class FollowCam {
 
     // Vertical: follow the ground level when standing; only chase when the
     // unicorn leaves a dead-zone while airborne (so jumps don't bounce the view)
-    const target = y + 2;
+    const target = y + 1.3;   // keeps the unicorn above the thumb controls
     const dz = 2.2;
     let ty = this.y;
     if (p.grounded || p.dead) ty = target;

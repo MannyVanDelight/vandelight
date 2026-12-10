@@ -15,6 +15,7 @@ export class Player {
     this.hw = 0.42;          // hitbox half-width (tiles)
     this.h = 1.25;           // hitbox height
     this.checkpoint = { x: spawn.x, y: spawn.y };
+    this.safeMode = false;   // Rainbow Gates mode: the unicorn cannot be hurt
     this.reset(spawn.x, spawn.y);
   }
 
@@ -36,11 +37,15 @@ export class Player {
     this.wallDir = 0; this.sliding = false; this.gliding = false;
     this.dropThrough = 0;
     this.dead = false; this.deadTimer = 0;
+    this.rescue = null;       // cloud ride back to safe ground (Rainbow Gates mode)
+    this.safe = { x, y };     // last spot standing firmly on the ground
+    this.bounceCount = 0;
     this.lastJump = '';       // for the debug readout: normal / coyote / buffered / double / wall-kick
   }
 
   get state() {
     if (this.dead) return 'poof';
+    if (this.rescue) return 'fall';
     if (this.dashing) return 'dash';
     if (this.grounded) return Math.abs(this.vx) > 0.3 ? 'run' : 'idle';
     if (this.sliding) return 'slide';
@@ -56,8 +61,22 @@ export class Player {
     }
   }
 
-  kill() {
-    if (this.dead) return;
+  kill(cause) {
+    if (this.dead || this.rescue) return;
+    if (this.safeMode) {
+      // Hazards just bounce you back with a boing; pits send a cloud.
+      if (cause === 'hazard' && this.bounceCount < 3) {
+        this.bounceCount++;
+        this.vy = 9; this.vx = -this.facing * 6; this.dashing = false;
+        this.kickLock = 0.25; this.rising = false;
+        this.emit('boing', { x: this.x, y: this.y });
+        return;
+      }
+      this.rescue = { t: 0, fx: this.x, fy: this.y, tx: this.safe.x, ty: this.safe.y };
+      this.dashing = false; this.vx = 0; this.vy = 0;
+      this.emit('rescue', { x: this.x, y: this.y });
+      return;
+    }
     this.dead = true; this.deadTimer = tuning.respawnDelay;
     this.dashing = false;
     this.emit('poof', { x: this.x, y: this.y + this.h / 2 });
@@ -74,6 +93,21 @@ export class Player {
         this.reset(this.checkpoint.x, this.checkpoint.y);
         this.px = this.x; this.py = this.y;
         this.emit('respawn', { x: this.x, y: this.y + this.h / 2 });
+      }
+      return;
+    }
+
+    if (this.rescue) {
+      // Float on a cloud back to the last safe ledge (about 1 s, no control).
+      const r = this.rescue;
+      r.t += dt / 1.0;
+      const k = Math.min(1, r.t), e = k * k * (3 - 2 * k);
+      this.x = r.fx + (r.tx - r.fx) * e;
+      this.y = r.fy + (r.ty - r.fy) * e + Math.sin(Math.PI * k) * 2.5;
+      if (k >= 1) {
+        this.rescue = null; this.x = r.tx; this.y = r.ty; this.vx = 0; this.vy = 0;
+        this.refillDash('cloud');
+        this.emit('rescued', { x: this.x, y: this.y });
       }
       return;
     }
@@ -194,14 +228,15 @@ export class Player {
     this.grounded = res.landed || (this.vy <= 0 && supported(this.world, this, this.dropThrough > 0));
     if (this.grounded) {
       this.airJumps = 1;
+      if (this.firmGround()) { this.safe = { x: this.x, y: this.y }; this.bounceCount = 0; }
       if (!this.dashing) this.refillDash('ground');
       if (!wasGrounded) this.emit('land', { speed: fallSpeed, x: this.x, y: this.y });
     }
 
     // ---- Hazards & pits ----
     const m = 0.15; // forgiving hazard box
-    if (this.world.boxHas(this.x - this.hw + m, this.y + m, this.x + this.hw - m, this.y + this.h - m, HAZARD) ||
-        this.y < -3) this.kill();
+    if (this.world.boxHas(this.x - this.hw + m, this.y + m, this.x + this.hw - m, this.y + this.h - m, HAZARD)) this.kill('hazard');
+    else if (this.y < (this.safeMode ? 0.5 : -3)) this.kill('pit');
   }
 
   doJump(v, kind) {
@@ -239,6 +274,16 @@ export class Player {
       if (k === 2) one = true;
     }
     return one;
+  }
+
+  // Both feet on solid ground and no hazard close by: a good spot to come back to.
+  firmGround() {
+    const ty = Math.round(this.y) - 1;
+    for (let tx = Math.floor(this.x - 1.2); tx <= Math.floor(this.x + 1.2); tx++) {
+      if (this.world.get(tx, ty) !== 1 && this.world.get(tx, ty) !== 2) return false;
+      if (this.world.get(tx, ty + 1) === HAZARD) return false;
+    }
+    return true;
   }
 
   nearFloor() {
