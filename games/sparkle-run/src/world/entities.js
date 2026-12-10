@@ -1,0 +1,114 @@
+// Interactive objects for the sandbox: wishing-well checkpoints, springs and
+// dash-refill crystals. More types arrive with milestone 2.
+
+import * as THREE from '../../lib/three.module.min.js';
+import { tuning, derived } from '../tuning.js';
+
+export function buildEntities(level, gradient, scene) {
+  const toon = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.6, ...extra });
+  const list = [];
+  let spawn = { x: 2, y: 3 };
+
+  for (const e of level.entities) {
+    if (e.type === 'spawn') { spawn = { x: e.x + 0.5, y: e.y }; continue; }
+    const g = new THREE.Group();
+    g.position.set(e.x + 0.5, e.y, 0);
+    const ent = { ...e, x: e.x + 0.5, mesh: g, t: 0 };
+
+    if (e.type === 'checkpoint') {
+      // Wishing well, set back a little so it never hides the unicorn
+      g.position.z = -0.7;
+      const stone = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.46, 0.45, 14), toon('#d9d2e9'));
+      stone.position.y = 0.22;
+      const water = new THREE.Mesh(new THREE.CircleGeometry(0.34, 14), new THREE.MeshBasicMaterial({ color: '#7fd4ff' }));
+      water.rotation.x = -Math.PI / 2; water.position.y = 0.46;
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(0.6, 0.45, 4), toon('#ff9cc4'));
+      roof.position.y = 1.35; roof.rotation.y = Math.PI / 4;
+      for (const x of [-0.36, 0.36]) {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.8, 6), toon('#b98a64'));
+        post.position.set(x, 0.85, 0); g.add(post);
+      }
+      const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.16), toon('#ffe066', { emissive: '#000000' }));
+      star.position.y = 1.85; star.visible = false;
+      g.add(stone, water, roof, star);
+      ent.star = star; ent.water = water; ent.active = false;
+      ent.box = [e.x, e.y, e.x + 1, e.y + 3];
+    } else if (e.type === 'spring') {
+      const base = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.16, 0.9), toon('#8fb8d9'));
+      base.position.y = 0.08;
+      const coil = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.3, 10, 1, true), toon('#c0c8d6', { side: THREE.DoubleSide }));
+      coil.position.y = 0.3;
+      const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.14, 16), toon('#ff6fa5'));
+      pad.position.y = 0.5;
+      g.add(base, coil, pad);
+      ent.coil = coil; ent.pad = pad; ent.squish = 0;
+      ent.box = [e.x + 0.05, e.y, e.x + 0.95, e.y + 0.6];
+    } else if (e.type === 'dashCrystal') {
+      g.position.x = e.x;
+      const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.3), toon('#7ff0ff', { emissive: '#1b6c7a' }));
+      gem.scale.y = 1.4;
+      const halo = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.5, 24), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.6 }));
+      g.add(gem, halo);
+      ent.x = e.x; ent.gem = gem; ent.halo = halo; ent.cooldown = 0;
+      ent.box = [e.x - 0.45, e.y - 0.45, e.x + 0.45, e.y + 0.45];
+    } else continue;
+
+    scene.add(g);
+    list.push(ent);
+  }
+  return { list, spawn };
+}
+
+const overlap = (p, b) => p.x + p.hw > b[0] && p.x - p.hw < b[2] && p.y + p.h > b[1] && p.y < b[3];
+
+// Runs at the fixed step after the player moves.
+export function stepEntities(list, p, dt, emit) {
+  if (p.dead) return;
+  for (const e of list) {
+    if (e.type === 'checkpoint') {
+      if (!e.active && overlap(p, e.box)) {
+        for (const o of list) if (o.type === 'checkpoint' && o.active) { o.active = false; o.star.visible = false; }
+        e.active = true; e.star.visible = true;
+        p.checkpoint = { x: e.x, y: e.y };
+        emit('checkpoint', { x: e.x, y: e.y + 1.5 });
+      }
+    } else if (e.type === 'spring') {
+      if (p.vy <= 0 && overlap(p, e.box)) {
+        p.y = Math.max(p.y, e.box[1] + 0.5);
+        p.launch(derived().springVelocity, 'spring');
+        e.squish = 1;
+        emit('spring', { x: e.x, y: e.y + 0.6 });
+      }
+    } else if (e.type === 'dashCrystal') {
+      if (e.cooldown > 0) {
+        e.cooldown -= dt;
+        if (e.cooldown <= 0) emit('crystalBack', { x: e.x, y: e.y });
+      } else if (overlap(p, e.box) && p.dashCharges < tuning.dashCharges) {
+        p.refillDash('crystal');
+        e.cooldown = tuning.crystalRespawn;
+        emit('crystal', { x: e.x, y: e.y });
+      }
+    }
+  }
+}
+
+// Per-frame visuals.
+export function animateEntities(list, dt, time) {
+  for (const e of list) {
+    if (e.type === 'checkpoint' && e.active) {
+      e.star.rotation.y += dt * 3;
+      e.star.position.y = 1.85 + Math.sin(time * 3) * 0.08;
+    } else if (e.type === 'spring') {
+      e.squish = Math.max(0, e.squish - dt * 5);
+      const s = 1 - Math.sin(e.squish * Math.PI) * 0.5;
+      e.coil.scale.y = s; e.coil.position.y = 0.16 + 0.15 * s;
+      e.pad.position.y = 0.2 + 0.3 * s;
+    } else if (e.type === 'dashCrystal') {
+      const on = e.cooldown <= 0;
+      e.gem.visible = on; e.halo.visible = on;
+      e.mesh.position.y = e.y + Math.sin(time * 2.5 + e.x) * 0.12;
+      e.gem.rotation.y += dt * 2;
+      e.halo.scale.setScalar(1 + Math.sin(time * 4) * 0.08);
+    }
+  }
+}

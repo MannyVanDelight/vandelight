@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sparkle Run">
+<meta name="theme-color" content="#b98cff">
+<meta name="format-detection" content="telephone=no">
+<title>Sparkle Run</title>
+<meta name="claude:search" content="Sparkle Run is a kid-friendly 2.5D jump-and-run game starring a white unicorn with a rainbow mane, played in landscape. You run, jump and rainbow-dash through a pastel meadow, and in Rainbow Gates mode you answer times-tables questions by jumping into the right answer bubble. Includes a grown-ups screen with a 12 by 12 times-tables progress map. A cute side-scrolling platformer and maths practice game.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<style>
+  :root {
+    --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px);
+    --sb: env(safe-area-inset-bottom, 0px); --st: env(safe-area-inset-top, 0px);
+    --font: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Nunito", system-ui, sans-serif;
+    --ink: #3d2466;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden; background: #a9dcff;
+    font-family: var(--font); color: var(--ink);
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+    touch-action: none; overscroll-behavior: none;
+  }
+  #game { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: block; }
+  button { font-family: inherit; color: inherit; cursor: pointer; }
+
+  /* ---- HUD ---- */
+  #hud { position: fixed; top: calc(var(--st) + 8px); right: calc(var(--sr) + 12px); display: flex; gap: 8px; z-index: 5; }
+  .round {
+    width: 42px; height: 42px; border-radius: 50%; border: 2px solid rgba(255,255,255,.7);
+    background: rgba(90, 60, 150, .22); color: #fff; font-size: 17px; line-height: 1;
+    display: grid; place-items: center; padding: 0;
+  }
+  #gear { opacity: .45; width: 34px; height: 34px; font-size: 15px; align-self: center; }
+  #stats {
+    position: fixed; z-index: 5; top: calc(var(--st) + 10px); left: calc(var(--sl) + 14px);
+    display: flex; gap: 8px; align-items: center; pointer-events: none;
+  }
+  .pill {
+    background: rgba(255,255,255,.78); border-radius: 999px; padding: 5px 12px 5px 8px;
+    font-weight: 900; font-size: 17px; display: flex; align-items: center; gap: 6px;
+    box-shadow: 0 2px 8px rgba(80, 40, 140, .15);
+  }
+  .apl { display: inline-block; width: 15px; height: 15px; margin: 0 1px; border-radius: 50% 50% 46% 46%; background: rgba(120, 90, 150, .25); vertical-align: middle; }
+  .apl.on { background: radial-gradient(circle at 35% 30%, #fff6c4, #ffcc33 45%, #d98e00); box-shadow: 0 0 6px rgba(255, 190, 40, .8); }
+  .mn { display: inline-block; width: 15px; height: 15px; margin-left: 4px; border-radius: 50%; box-shadow: inset -5px -2px 0 0 rgba(120, 90, 150, .25); vertical-align: middle; transform: rotate(-20deg); }
+  .mn.on { box-shadow: inset -5px -2px 0 0 #a9bfff; filter: drop-shadow(0 0 4px #b9c9ff); }
+  .gem { width: 18px; height: 18px; background: linear-gradient(135deg, #8ff3ff, #b58bff); clip-path: polygon(50% 0, 100% 38%, 50% 100%, 0 38%); }
+  #mathbadge { font-size: 14px; padding: 5px 12px; color: #6b3fb0; }
+  #mathbadge b { font-size: 16px; }
+
+  /* ---- Touch controls: small, see-through, tucked into the corners ---- */
+  #controls { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
+  #controls > * { pointer-events: auto; }
+  #swipe { position: absolute; top: 60px; bottom: 0; right: 0; width: 50%; }
+  #pad {
+    position: absolute; left: calc(var(--sl) + 8px); bottom: calc(var(--sb) + 8px);
+    width: 184px; height: 96px; display: flex; gap: 8px; padding: 6px;
+  }
+  .btn {
+    border: 2px solid rgba(255,255,255,.55); background: rgba(255,255,255,.16);
+    color: rgba(255,255,255,.95); display: grid; place-items: center;
+    transition: transform .07s, background .07s; box-shadow: 0 2px 10px rgba(60, 30, 110, .12);
+  }
+  .btn svg { width: 46%; height: 46%; filter: drop-shadow(0 1px 2px rgba(60,30,110,.35)); }
+  #pad .half { flex: 1; border-radius: 26px; }
+  #pad[data-dir="left"] .l, #pad[data-dir="right"] .r, #jump.down, #dash.down {
+    transform: scale(1.07, .95); background: rgba(255, 160, 215, .4);
+  }
+  #jump {
+    position: absolute; right: calc(var(--sr) + 14px); bottom: calc(var(--sb) + 14px);
+    width: 90px; height: 90px; border-radius: 50%; padding: 0;
+  }
+  #dash {
+    position: absolute; right: calc(var(--sr) + 116px); bottom: calc(var(--sb) + 26px);
+    width: 66px; height: 66px; border-radius: 50%; padding: 0;
+    border: 3px solid transparent;
+    background: linear-gradient(rgba(255,255,255,.18), rgba(255,255,255,.18)) padding-box,
+                conic-gradient(#ff7aa2, #ffb35c, #ffe066, #7fe08a, #6fd0ff, #a98bff, #ff7aa2) border-box;
+  }
+  body:not(.playing) #controls, body:not(.playing) #hud, body:not(.playing) #stats { display: none; }
+
+  /* ---- Overlays ---- */
+  .overlay {
+    position: fixed; inset: 0; z-index: 10; display: grid; place-items: center;
+    padding: calc(var(--st) + 10px) calc(var(--sr) + 16px) calc(var(--sb) + 10px) calc(var(--sl) + 16px);
+  }
+  [hidden] { display: none !important; }
+  .card {
+    background: rgba(255,255,255,.96); border-radius: 26px; padding: 18px 24px; max-width: 680px; width: 100%;
+    max-height: 100%; overflow: auto; box-shadow: 0 10px 40px rgba(90, 50, 140, .25); text-align: center;
+    touch-action: pan-y;
+  }
+  .card h2 { margin: 0 0 8px; }
+  .big { font-size: 21px; font-weight: 900; border: 0; border-radius: 999px; padding: 13px 26px; margin: 6px;
+    background: linear-gradient(90deg, #ff7eb6, #b98cff, #6fc8ff); color: #fff; box-shadow: 0 4px 0 rgba(90,50,140,.25); }
+  .soft { font-size: 16px; font-weight: 800; border: 2px solid #ddcdf5; border-radius: 999px; padding: 9px 16px; margin: 4px; background: #fff; color: #6b4a9b; }
+
+  #title {
+    background:
+      radial-gradient(ellipse at 50% 120%, #a5e28f 0 28%, transparent 28.5%),
+      radial-gradient(ellipse at 15% 110%, #8fd67a 0 30%, transparent 30.5%),
+      linear-gradient(180deg, #7cc8ff 0%, #bfe4ff 55%, #ffe6f2 100%);
+  }
+  #title .wrap { text-align: center; }
+  #title h1 {
+    margin: 0; font-size: clamp(40px, 9vw, 84px); line-height: 1; letter-spacing: .5px;
+    background: linear-gradient(90deg, #ff5c8a, #ff9f43, #ffd93d, #6bdc6b, #4fc3f7, #9b7bff);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 3px 0 #fff) drop-shadow(0 8px 16px rgba(80,40,140,.25));
+  }
+  #title .logo { width: clamp(70px, 14vh, 120px); animation: hop 1.2s ease-in-out infinite; }
+  @keyframes hop { 0%,100% { transform: translateY(0) } 45% { transform: translateY(-14px) rotate(-5deg) } }
+  .modes { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin: 14px 0 10px; }
+  .mode {
+    width: 210px; border: 0; border-radius: 24px; padding: 12px 14px; text-align: center;
+    background: rgba(255,255,255,.92); box-shadow: 0 6px 0 rgba(90,50,140,.18), 0 10px 24px rgba(90,50,140,.15);
+    transition: transform .08s;
+  }
+  .mode:active { transform: translateY(3px); }
+  .mode .t { display: block; font-size: 22px; font-weight: 900; }
+  .mode .s { display: block; font-size: 14px; color: #7a6a95; font-weight: 700; margin-top: 2px; }
+  .mode .ic { font-size: 26px; font-weight: 900; display: block; }
+  .mode.math .ic { background: linear-gradient(90deg, #ff5c8a, #ffb35c, #6bdc6b, #4fc3f7, #9b7bff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  #btn-parent { position: relative; overflow: hidden; }
+  #btn-parent .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: rgba(185, 140, 255, .35); }
+  #btn-parent span { position: relative; }
+
+  #rotate { background: linear-gradient(160deg, #ffd6ec, #c4ecff); z-index: 50; text-align: center; font-size: 24px; font-weight: 800; }
+  #rotate .phone { width: 70px; height: 120px; border: 7px solid #7a4fb3; border-radius: 16px; margin: 0 auto 18px; animation: turn 2s ease-in-out infinite; }
+  @keyframes turn { 0%, 20% { transform: rotate(0) } 55%, 85% { transform: rotate(-90deg) } 100% { transform: rotate(0) } }
+
+  #how .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 8px 0 12px; text-align: left; }
+  #how .tile { background: #f6f0ff; border-radius: 16px; padding: 10px 12px; font-size: 15px; font-weight: 700; line-height: 1.3; }
+  #how .tile b { color: #8a3fd0; }
+  #how .keys { font-size: 13px; color: #7a6a95; margin: 0 0 8px; }
+
+  #levels, #done { background: rgba(120, 90, 170, .35); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+  #levels .card, #done .card { max-width: 760px; }
+  #levels .list { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 10px 0; }
+  .lvl { border: 0; border-radius: 20px; padding: 12px 10px; background: #f6f0ff; color: #4a2f73; font: inherit; text-align: center; box-shadow: 0 4px 0 rgba(90,50,140,.18); }
+  .lvl:active { transform: translateY(3px); }
+  .lvl .n { display: block; font-size: 26px; font-weight: 900; background: linear-gradient(90deg, #ff5c8a, #b98cff, #4fc3f7); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lvl .t { display: block; font-size: 17px; font-weight: 900; }
+  .lvl .s { display: block; font-size: 13px; font-weight: 700; color: #7a6a95; margin: 2px 0 4px; }
+  .lvl .p b { color: #3faa5c; margin-left: 6px; }
+  .lvl.practice { background: #eef9ea; }
+  .lvl.locked { opacity: .45; }
+  .lvl.locked .n { filter: grayscale(1); }
+  #levels .sub { margin: 0; color: #7a6a95; font-weight: 800; }
+  #done h2 { font-size: 34px; margin: 0; background: linear-gradient(90deg, #ff5c8a, #ffb35c, #6bdc6b, #4fc3f7, #9b7bff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  #done .stats { display: flex; gap: 10px; justify-content: center; margin: 12px 0; flex-wrap: wrap; }
+  #done .big-pill { font-size: 20px; padding: 8px 16px; background: #f6f0ff; }
+  #done .big-pill .apl, #done .big-pill .mn { width: 22px; height: 22px; }
+
+  /* Grown-ups screen */
+  #parent .card { max-width: 760px; text-align: left; }
+  #parent h3 { margin: 12px 0 6px; font-size: 16px; }
+  #parent .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+  @media (max-width: 640px) { #parent .cols { grid-template-columns: 1fr; } }
+  .tables { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .tbl { height: 40px; border-radius: 12px; border: 2px solid #ddcdf5; background: #fff; font-weight: 900; font-size: 17px; color: #6b4a9b; }
+  .tbl.on { background: linear-gradient(135deg, #ff8fc0, #b98cff); border-color: transparent; color: #fff; }
+  .heat { display: grid; grid-template-columns: repeat(13, 1fr); gap: 2px; font-size: 11px; font-weight: 900; }
+  .hc { aspect-ratio: 1; border-radius: 4px; display: grid; place-items: center; background: #e9e6ef; color: #fff; }
+  .hc.hd { background: none; color: #8a7aa5; }
+  .hc.learning { background: #f6b73c; } .hc.shaky { background: #ef5b6e; } .hc.mastered { background: #4cbf6b; }
+  .hc.off { opacity: .35; }
+  .legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; margin-top: 6px; color: #6b5a85; }
+  .legend i { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 4px; color: #fff; font-style: normal; font-weight: 900; font-size: 10px; vertical-align: -3px; margin-right: 3px; }
+  .chip { display: inline-block; background: #fde3ea; color: #b3264a; border-radius: 999px; padding: 2px 8px; font-weight: 800; margin: 2px 0; }
+  .today p { margin: 4px 0; }
+  .reset.armed { background: #ef5b6e; color: #fff; border-color: #ef5b6e; }
+
+  /* ---- Debug panel ---- */
+  #debug {
+    position: fixed; z-index: 20; top: calc(var(--st) + 8px); bottom: calc(var(--sb) + 116px); left: calc(var(--sl) + 8px);
+    width: min(360px, 52vw); background: rgba(30, 18, 48, .88); color: #f1e9ff; border-radius: 16px;
+    font: 12px/1.35 ui-monospace, Menlo, monospace; display: flex; flex-direction: column; overflow: hidden;
+  }
+  #debug header { display: flex; gap: 6px; align-items: center; padding: 8px; background: rgba(255,255,255,.06); }
+  #debug header b { flex: 1; font-family: var(--font); font-size: 14px; }
+  #debug header button { font: inherit; border: 0; border-radius: 8px; padding: 6px 8px; background: #6b4a9b; color: #fff; }
+  #debug .readout { padding: 6px 10px; background: rgba(0,0,0,.25); min-height: 64px; position: relative; }
+  #debug .flash { position: absolute; right: 8px; top: 6px; background: #ff7eb6; color: #fff; padding: 3px 8px; border-radius: 8px; font-weight: 700; }
+  #debug .body { overflow-y: auto; padding: 4px 10px 12px; touch-action: pan-y; }
+  #debug h4 { margin: 10px 0 2px; color: #ffb3d9; font-family: var(--font); }
+  #debug .toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; margin-top: 6px; }
+  #debug .toggles label { display: flex; align-items: center; gap: 4px; }
+  #debug .slider { display: grid; grid-template-columns: 118px 1fr 44px; align-items: center; gap: 6px; }
+  #debug .slider.changed .k { color: #ffe066; }
+  #debug .slider input { width: 100%; }
+  #debug .slider .v { text-align: right; }
+
+  #error { position: fixed; inset: auto 20px 20px; background: #fff; color: #b0003a; padding: 12px; border-radius: 12px; z-index: 60; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="stats">
+  <div class="pill"><span class="gem"></span><span id="gems">0</span></div>
+  <div class="pill" id="applepill"><i class="apl"></i><i class="apl"></i><i class="apl"></i><i class="mn" hidden></i></div>
+  <div class="pill" id="mathbadge" hidden>× Rainbow Gates · <b id="facts-today">0</b>&nbsp;today</div>
+</div>
+<div id="hud">
+  <button id="gear" class="round" aria-label="Tuning panel">⚙</button>
+  <button id="btn-pause" class="round" aria-label="Pause">❚❚</button>
+</div>
+
+<div id="controls">
+  <div id="swipe"></div>
+  <div id="pad">
+    <div class="half l btn"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="half r btn"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </div>
+  <button id="dash" class="btn" hidden aria-label="Dash (drag to aim)"><svg viewBox="0 0 24 24"><path d="M5 12h11M12 6l6 6-6 6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="4" cy="7" r="1.3" fill="#fff"/><circle cx="4" cy="17" r="1.3" fill="#fff"/></svg></button>
+  <button id="jump" class="btn" aria-label="Jump (flick to dash)"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+</div>
+
+<div id="title" class="overlay">
+  <div class="wrap">
+    <img class="logo" src="icons/icon-192.png" alt="" style="border-radius:28%">
+    <h1>Sparkle Run</h1>
+    <div class="modes">
+      <button class="mode" data-mode="adventure"><span class="ic">▶</span><span class="t">Adventure</span><span class="s">Run, jump and dash</span></button>
+      <button class="mode math" data-mode="math"><span class="ic">2 × 5</span><span class="t">Rainbow Gates</span><span class="s">Times tables, no falling</span></button>
+    </div>
+    <div class="row">
+      <button id="btn-how-title" class="soft">How to play</button>
+      <button id="btn-parent" class="soft"><span class="fill"></span><span>Grown-ups (hold 3 s)</span></button>
+    </div>
+  </div>
+</div>
+
+<div id="pause" class="overlay" hidden>
+  <div class="card">
+    <h2>Paused</h2>
+    <button id="btn-resume" class="big">▶ Keep playing</button><br>
+    <button id="btn-how" class="soft">How to play</button>
+    <button id="btn-sound" class="soft">Sound on</button>
+    <button id="btn-dashmode" class="soft">Dash button: hidden</button>
+    <button id="btn-restart" class="soft">↺ Start over</button>
+    <button id="btn-menu" class="soft">⌂ Levels</button>
+  </div>
+</div>
+
+<div id="levels" class="overlay" hidden>
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:10px"><button class="soft back">‹ Back</button><h2 style="flex:1;margin:0">World 1 · Sunny Meadow</h2><span style="width:80px"></span></div>
+    <p class="sub"></p>
+    <div class="list"></div>
+  </div>
+</div>
+
+<div id="done" class="overlay" hidden>
+  <div class="card">
+    <h2>Hooray, Sparklemane!</h2>
+    <div class="stats"></div>
+    <button class="big next">Next level ▶</button><br>
+    <button class="soft replay">↺ Play again</button>
+    <button class="soft levels">⌂ Levels</button>
+  </div>
+</div>
+
+<div id="how" class="overlay" hidden>
+  <div class="card">
+    <h2>How to play</h2>
+    <div class="grid">
+      <div class="tile">Help <b>Sparklemane</b> the unicorn reach the rainbow star at the end of each level.</div>
+      <div class="tile"><b>Run</b> with the arrows on the left.</div>
+      <div class="tile"><b>Jump</b> with the round button on the right. Hold it to jump higher.</div>
+      <div class="tile"><b>Rainbow Dash:</b> press Jump and slide your thumb the way you want to zoom. Or swipe anywhere on the right side.</div>
+      <div class="tile">A <b>grey mane</b> means your dash is used. Land, touch a crystal or open a gate to fill it again.</div>
+      <div class="tile"><b>Rainbow Gates:</b> jump into the bubble with the right answer to open the gate. A wrong one just gives you a hint.</div>
+      <div class="tile"><b>Wishing wells</b> save your spot. No lives to lose: you pop right back.</div>
+      <div class="tile"><b>Pink clouds</b> bounce you up. Hold Jump while you land on one to go extra high.</div>
+      <div class="tile"><b>Grey clouds</b> wobble and drop a moment after you land. Keep moving! They come back.</div>
+      <div class="tile"><b>Cracked crystal</b> breaks when you Rainbow Dash into it. There is always something behind it.</div>
+      <div class="tile">Grumpy <b>bees, puffballs and rain clouds</b>: hop on them or dash through them to cheer them up. Stay out of the rain!</div>
+      <div class="tile">Find <b>3 golden apples</b> and the hidden <b>moon shard</b> in every level.</div>
+    </div>
+    <p class="keys">Keyboard: ← → or A D to run · Space to jump · Shift or X to dash (hold ↑ ↓ to aim) · ↓ + Space drops through clouds · ` opens the tuning panel</p>
+    <button id="btn-how-close" class="big">Got it!</button>
+  </div>
+</div>
+
+<div id="parent" class="overlay" hidden>
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:10px"><h2 style="flex:1;margin:0">Grown-ups</h2><button class="soft close">Done</button></div>
+    <div class="cols">
+      <div>
+        <h3>Times tables to practise</h3>
+        <div class="tables"></div>
+        <h3>Today</h3>
+        <div class="today"></div>
+        <h3>Settings</h3>
+        <button class="soft opt-dash">Dash button</button>
+        <button class="soft opt-sound">Sound</button>
+        <button class="soft opt-unlock">Levels</button>
+        <button class="soft reset">Reset progress</button>
+      </div>
+      <div>
+        <h3>Progress, 1–12 × 1–12</h3>
+        <div class="heat"></div>
+        <div class="legend">
+          <span><i style="background:#e9e6ef"></i>not seen yet</span>
+          <span><i style="background:#ef5b6e">!</i>tricky</span>
+          <span><i style="background:#f6b73c">~</i>learning</span>
+          <span><i style="background:#4cbf6b">✓</i>mastered</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="rotate" class="overlay" hidden>
+  <div><div class="phone"></div>Please turn your phone sideways</div>
+</div>
+
+<div id="debug" hidden>
+  <header><b>Tuning</b><button class="copy">Copy values</button><button class="reset">Reset</button><button class="close">✕</button></header>
+  <div class="readout"></div>
+  <div class="body"></div>
+</div>
+
+<div id="error" hidden></div>
+
+<script>
+  // Block pinch, double-tap zoom and long-press menus (iOS).
+  document.addEventListener('gesturestart', e => e.preventDefault());
+  document.addEventListener('dblclick', e => e.preventDefault());
+  document.addEventListener('contextmenu', e => e.preventDefault());
+</script>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
