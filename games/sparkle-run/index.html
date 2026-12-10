@@ -85,6 +85,7 @@
     background: linear-gradient(rgba(255,255,255,.18), rgba(255,255,255,.18)) padding-box,
                 conic-gradient(#ff7aa2, #ffb35c, #ffe066, #7fe08a, #6fd0ff, #a98bff, #ff7aa2) border-box;
   }
+  body.rhythm #pad { display: none; }   /* the rhythm run runs by itself */
   body:not(.playing) #controls, body:not(.playing) #hud, body:not(.playing) #stats { display: none; }
 
   /* ---- Overlays ---- */
@@ -286,6 +287,8 @@
       <div class="tile"><b>Grey clouds</b> wobble and drop a moment after you land. Keep moving! They come back.</div>
       <div class="tile"><b>Cracked crystal</b> breaks when you Rainbow Dash into it. There is always something behind it.</div>
       <div class="tile">Grumpy <b>bees, puffballs and rain clouds</b>: hop on them or dash through them to cheer them up. Stay out of the rain!</div>
+      <div class="tile"><b>Rainbow rails:</b> land on one to slide along it. Press Jump to hop off.</div>
+      <div class="tile"><b>Meadow Beat</b> runs by itself. Jump on the music! The gems show where.</div>
       <div class="tile">Find <b>3 golden apples</b> and the hidden <b>moon shard</b> in every level.</div>
     </div>
     <p class="keys">Keyboard: ← → or A D to run · Space to jump · Shift or X to dash (hold ↑ ↓ to aim) · ↓ + Space drops through clouds · ` opens the tuning panel</p>

@@ -8,6 +8,9 @@ export const WORLD1 = [
   { id: 'w1-l1', name: 'Puffcloud Meadow', blurb: 'Bouncy clouds' },
   { id: 'w1-l2', name: 'Crumble Clouds', blurb: 'Clouds that drop' },
   { id: 'w1-l3', name: 'Crystal Hollow', blurb: 'Dash through crystal' },
+  { id: 'w1-l4', name: 'Rainbow Rails', blurb: 'Slide along rainbows' },
+  { id: 'w1-l5', name: 'Springtop Hills', blurb: 'Springs everywhere' },
+  { id: 'w1-l6', name: 'Meadow Beat', blurb: 'Run to the music' },
 ];
 export const ALL_LEVELS = [PRACTICE, ...WORLD1];
 

@@ -46,6 +46,7 @@ export const DEFAULT_TUNING = {
   springHeight: 9,        // tiles
   bounceHeight: 5,        // tiles, bouncy cloud
   bounceHighHeight: 8,    // tiles, bouncy cloud with Jump held
+  railSpeed: 10,          // tiles/s on a rainbow rail
   crumbleDelay: 0.45,     // s a crumbling cloud holds you before it drops
   crumbleRespawn: 3,      // s until it puffs back
   crystalRespawn: 2.5,    // s
@@ -108,6 +109,7 @@ export const TUNING_UI = [
   ['springHeight', 3, 14, 0.5],
   ['bounceHeight', 2, 10, 0.5],
   ['bounceHighHeight', 3, 14, 0.5],
+  ['railSpeed', 5, 18, 0.5],
   ['crumbleDelay', 0.1, 1.5, 0.05],
   ['respawnDelay', 0.1, 1, 0.05],
 ];
