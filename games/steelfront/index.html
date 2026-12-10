@@ -159,7 +159,7 @@ body.desk #joyHint,body.desk #lookHint{display:none}
   <button id="bakBtn" class="ghost">Back up or restore progress</button>
   <button id="startBtn" class="big">Roll out</button>
   <button id="freshBtn" class="ghost hidden">Start from wave 1</button>
-  <p class="help"><b>How to play.</b> Clear each wave of enemy tanks. Every fifth wave brings a boss. Thirty-three more tanks unlock as you clear waves in Endless and stay in your garage for good.<br>
+  <p class="help"><b>How to play.</b> Clear each wave of enemy tanks. Every fifth wave brings a boss. Fifty-three more tanks unlock as you clear waves in Endless and stay in your garage for good.<br>
   <b>Phone:</b> drag on the left to drive, drag anywhere else to aim the turret. Tap FIRE to shoot, ZOOM for the gunner sight.<br>
   <b>Keyboard:</b> WASD to drive, mouse to aim (click once to capture the mouse), click or Space to fire, right-click or Z to zoom, arrow keys also aim, Esc to pause.<br>
   <b>Aim assist:</b> move your sight near an enemy and it locks on (yellow brackets) and follows that tank, allowing for its movement. Drag firmly away to break the lock. You can switch it off below.<br>
@@ -289,10 +289,50 @@ const TANKS=[
   {name:'Mammoth Walker',role:'Four-legged walker',desc:'A made-up armoured walker about 20 metres tall. From up there you can see and shoot over hills, rocks and houses, and twin laser cannons under its chin fire together. But there is no hiding: every enemy can see it and its huge body is easy to hit. Slow, stomping and very tough.',cfg:'walker',hp:3200,speed:6,turn:.4,traverse:.8,
    gun:{name:'2 × heavy laser cannon',dmg:170,reload:1.6,speed:420,disp:.008,aim:1.3,laser:true,depress:.75},armor:{front:.35,side:.6,rear:.9}},
   {name:'Turretosaurus Rex',role:'Dinosaur (with a turret)',desc:'Exactly what it sounds like: a giant armoured T-rex with a tank turret bolted to its back. Stomps along faster than most tanks, sees over low cover, and roars every time it gets a kill. The 105 mm gun turns all the way round and can aim down at tanks near its feet.',cfg:'dino',hp:2200,speed:13,turn:1.2,traverse:1.2,
-   gun:{name:'105 mm cannon',dmg:280,reload:2.2,speed:330,disp:.009,aim:1.4,depress:.5},armor:{front:.5,side:.8,rear:1.0}}
+   gun:{name:'105 mm cannon',dmg:280,reload:2.2,speed:330,disp:.009,aim:1.4,depress:.5},armor:{front:.5,side:.8,rear:1.0}},
+  {name:'Kugelpanzer',role:'Ball tank',desc:'A real German oddity found after the war: a tiny armoured ball rolling on two half-sphere wheels, with one machine gun. Blindingly fast and spins on the spot, but made of tinfoil.',cfg:'kugel',hp:300,speed:18,turn:3,traverse:2,
+   gun:{name:'7.92 mm machine gun',dmg:16,reload:2.2,rate:.07,clip:40,speed:300,disp:.02,aim:.9,bloom:.12},armor:{front:.9,side:.95,rear:1}},
+  {name:'Bob Semple',role:'Meme tank',desc:'New Zealand, 1941: a tractor wearing a corrugated iron box, with machine guns poking out. Tall, slow, and famously silly, but it sprays a lot of bullets.',cfg:'bobsemple',hp:1000,speed:6.5,turn:0.8,traverse:1.4,
+   gun:{name:'Bren machine guns',dmg:11,reload:3,rate:.05,clip:60,speed:300,disp:.022,aim:.9,bloom:.12},armor:{front:1,side:1,rear:1.1}},
+  {name:'Tsar Tank',role:'WWI giant tricycle',desc:'Russia, 1915: a huge tricycle with two 9-metre spoked wheels at the front and a little roller at the back. Rolls over everything and looks down on everyone. Carries a quick-firing 37 mm gun.',cfg:'tsar',hp:1400,speed:10,turn:0.7,traverse:1.4,
+   gun:{name:'37 mm gun',dmg:75,reload:1.0,speed:260,disp:.013,aim:1.0},armor:{front:.85,side:.95,rear:1.1}},
+  {name:'M18 Hellcat',role:'Fast tank destroyer',desc:'USA, 1943: the fastest tracked vehicle of the war. Open-topped turret with a punchy 76 mm gun. Paper-thin armour, so use the speed.',cfg:'hellcat',hp:600,speed:20,turn:1.5,traverse:1.6,
+   gun:{name:'76 mm M1',dmg:160,reload:1.6,speed:330,disp:.010,aim:1.2},armor:{front:.95,side:1.05,rear:1.2}},
+  {name:'Sherman Firefly',role:'Medium tank',desc:'Britain, 1944: a Sherman with the long 17-pounder gun crammed in. Very fast, flat-flying shells that hit hard and true.',cfg:'firefly',hp:850,speed:13,turn:1.2,traverse:1.3,
+   gun:{name:'17-pounder',dmg:230,reload:2.4,speed:440,disp:.007,aim:1.4},armor:{front:.7,side:1,rear:1.3}},
+  {name:'Leopard 1',role:'Main battle tank',desc:'West Germany, 1965: built for speed rather than armour. Very quick, with an accurate 105 mm gun. Keep moving and shoot first.',cfg:'leo1',hp:900,speed:18,turn:1.3,traverse:1.5,
+   gun:{name:'105 mm L7',dmg:260,reload:2.0,speed:400,disp:.008,aim:1.2},armor:{front:.75,side:1,rear:1.25}},
+  {name:'M50 Ontos',role:'Recoilless rifle carrier',desc:'USA, 1956: a tiny tracked carrier with six recoilless rifles on the outside. All six fire at once for a devastating close-range volley, then a very long reload.',cfg:'ontos',hp:550,speed:13,turn:1.5,traverse:1.4,
+   gun:{name:'6 × 106 mm recoilless rifle',dmg:160,reload:7,speed:280,disp:.014,aim:1.4},armor:{front:.95,side:1.05,rear:1.2}},
+  {name:'Churchill Crocodile',role:'Flamethrower tank',desc:'Britain, 1944: a heavily armoured Churchill towing a fuel trailer, with a flamethrower instead of a big gun. Short range only, but it melts anything in front of it. Hold fire.',cfg:'croc',hp:1700,speed:8,turn:0.9,traverse:1,
+   gun:{name:'Crocodile flamethrower',dmg:16,reload:3,rate:.06,clip:30,speed:62,disp:.05,aim:.6,bloom:.02,flame:true,life:.55},armor:{front:.35,side:.8,rear:1.1}},
+  {name:'T34 Calliope',role:'Rocket launcher tank',desc:'USA, 1944: a Sherman with a huge rack of 24 rocket tubes on top of the turret. Hold fire to ripple all 24 rockets at your target, each with a splash. Then a long reload.',cfg:'calliope',hp:850,speed:12.5,turn:1.2,traverse:1.2,
+   gun:{name:'24 × 4.5 in rockets',dmg:70,reload:7,rate:.09,clip:24,speed:150,disp:.03,aim:1.2,bloom:.05,rocket:true,splash:5},armor:{front:.7,side:1,rear:1.3}},
+  {name:'M1128 Stryker',role:'Wheeled gun system',desc:'USA, 2002: an eight-wheeled armoured car with a 105 mm gun. Very fast on its wheels and a strong gun, but light armour.',cfg:'stryker',hp:900,speed:19,turn:1.2,traverse:1.6,
+   gun:{name:'105 mm M68A1',dmg:260,reload:2.2,speed:400,disp:.009,aim:1.2},armor:{front:.9,side:1,rear:1.2}},
+  {name:'T-90',role:'Main battle tank',desc:'Russia, 1992: an autoloader feeds the 125 mm gun, so it fires three heavy shots quickly before a reload. Low turret and solid armour.',cfg:'t90',hp:1500,speed:15,turn:1.15,traverse:1.3,
+   gun:{name:'125 mm 2A46M (autoloader)',dmg:330,reload:4.5,rate:1.0,clip:3,speed:420,disp:.009,aim:1.3,bloom:.6},armor:{front:.3,side:.85,rear:1.15}},
+  {name:'Tortoise',role:'Super-heavy assault gun',desc:'Britain, 1945: a gigantic armoured box with a 32-pounder gun. The thickest front armour in the game, but it crawls. Aim with the hull.',cfg:'tortoise',hp:2600,speed:5,turn:0.5,traverse:0.8,
+   gun:{name:'32-pounder',dmg:380,reload:3.4,speed:380,disp:.008,aim:2.0},armor:{front:.15,side:.6,rear:1}},
+  {name:'Object 279',role:'Four-track heavy tank',desc:'Soviet Union, 1959: a flying-saucer-shaped heavy tank on four tracks, built to survive a nuclear blast. Its rounded armour shrugs off nearly everything, and the 130 mm gun hits hard.',cfg:'obj279',hp:2400,speed:9,turn:0.8,traverse:0.8,
+   gun:{name:'130 mm M-65',dmg:450,reload:3.8,speed:380,disp:.010,aim:1.8},armor:{front:.15,side:.45,rear:.9}},
+  {name:'Merkava Mk 4',role:'Main battle tank',desc:'Israel, 2004: the engine sits at the front as extra armour, and the crew can patch it up from inside. It slowly repairs itself if it hasn\'t been hit for 3 seconds.',cfg:'merkava',hp:1600,speed:14,turn:1.1,traverse:1.3,regen:30,
+   gun:{name:'120 mm MG253',dmg:380,reload:2.6,speed:420,disp:.008,aim:1.3},armor:{front:.22,side:.8,rear:1.3}},
+  {name:'Challenger 2',role:'Main battle tank',desc:'Britain, 1998: some of the toughest armour ever fitted to a tank and a very accurate rifled 120 mm gun that fires explosive HESH shells with a small splash. Slower than other modern tanks.',cfg:'chally2',hp:2600,speed:12,turn:1,traverse:1.1,
+   gun:{name:'120 mm L30 (HESH)',dmg:400,reload:2.8,speed:420,disp:.004,aim:1.2,splash:4},armor:{front:.18,side:.6,rear:1}},
+  {name:'Leopard 2A7',role:'Main battle tank',desc:'Germany, 2014: one of the best tanks there is. Its stabilised 120 mm gun stays accurate even while driving and turning fast. Quick, tough and deadly.',cfg:'leo2',hp:2000,speed:16,turn:1.3,traverse:1.6,
+   gun:{name:'120 mm L55A1',dmg:430,reload:2.4,speed:520,disp:.005,aim:.8,stab:true},armor:{front:.22,side:.75,rear:1.1}},
+  {name:'Juggernaut',role:'Ramming tank',desc:'A made-up armoured battering ram with a spiked steel blade on the front. Drive straight into enemies at full speed to crush them for massive damage. Tough front armour, small gun.',cfg:'jugg',hp:2400,speed:14,turn:1,traverse:1.2,ram:650,
+   gun:{name:'75 mm gun',dmg:140,reload:1.8,speed:300,disp:.011,aim:1.3},armor:{front:.25,side:.7,rear:1.1}},
+  {name:'Phantom',role:'Stealth tank',desc:'A made-up stealth tank in matt black. Enemies can\'t spot it from more than 70 metres away, so you can snipe them before they even know you\'re there.',cfg:'phantom',hp:1000,speed:16,turn:1.3,traverse:1.5,stealth:70,
+   gun:{name:'120 mm smoothbore',dmg:260,reload:2.3,speed:450,disp:.007,aim:1.1},armor:{front:.5,side:.9,rear:1.2}},
+  {name:'Hoverjack',role:'Hover tank',desc:'A made-up hover tank that floats on four glowing pads. Glides fast in any direction, reverses at full speed and spins quickly. Fires green plasma bolts.',cfg:'hover',hp:1100,speed:19,turn:2,traverse:1.8,rev:1,
+   gun:{name:'Plasma cannon',dmg:220,reload:1.5,speed:380,disp:.008,aim:1.0,laser:true,color:'green'},armor:{front:.6,side:.9,rear:1.1}},
+  {name:'Lancer',role:'Railgun tank',desc:'A made-up tank with an electric railgun. Each blue shot flies almost instantly and goes straight through every tank in its path, hitting them all for huge damage. Long reload.',cfg:'lancer',hp:1500,speed:13,turn:1.1,traverse:1.1,
+   gun:{name:'Railgun',dmg:650,reload:5,speed:950,disp:.003,aim:1.6,laser:true,color:'blue',pierce:true},armor:{front:.4,side:.85,rear:1.15}}
 ];
 // Endless-mode unlocks, Skyfront style: wave cleared -> tank index. Winning a Boss Rush also unlocks the Sturmtiger.
-const UNLOCK_AT={1:13,2:6,3:8,4:1,5:9,6:10,7:4,8:14,9:7,10:2,11:15,12:5,13:16,14:11,15:3,16:17,17:18,18:19,19:20,20:12,21:23,22:21,23:24,24:25,25:22,26:26,27:28,28:29,29:30,30:27,31:31,32:32,40:33};
+const UNLOCK_AT={1:13,2:6,3:8,4:1,5:9,6:10,7:4,8:14,9:7,10:2,11:15,12:5,13:16,14:11,15:3,16:17,17:18,18:19,19:20,20:12,21:23,22:21,23:24,24:25,25:22,26:26,27:28,28:29,29:30,30:27,31:31,32:32,33:34,34:35,35:36,36:37,37:38,38:39,39:40,41:41,42:42,43:43,44:44,45:45,46:46,47:47,48:48,49:49,50:50,51:51,52:52,53:53,40:33};
 const BOSSRUSH_UNLOCK=2;
 const GARAGE=[0,...Object.keys(UNLOCK_AT).map(Number).sort((a,b)=>a-b).map(w=>UNLOCK_AT[w])]; // garage order = unlock order
 const UNLOCK_WAVE={};for(const w in UNLOCK_AT)UNLOCK_WAVE[UNLOCK_AT[w]]=+w;
@@ -436,6 +476,8 @@ const OPENMAT={};function openMat(paint){return OPENMAT[paint]||(OPENMAT[paint]=
 const TMAT={};function tmat(col,map,rough){const k=col+'_'+(map?map.uuid:'-')+'_'+(rough||0);return TMAT[k]||(TMAT[k]=new THREE.MeshStandardMaterial({color:col,map:map||null,roughness:rough||.8,metalness:.1}));}
 const PAINT={
   sand:{base:0xb9a25e,dark:0x8a7843,wheel:0x8f8052,c1:0x56643a,c2:0x6f5032},
+  night:{base:0x2f3438,dark:0x1c2023,wheel:0x272b2e},
+  future:{base:0xb6bdc3,dark:0x67717a,wheel:0x7a848c},
   dino:{base:0x5f7b3b,dark:0x3e5326,wheel:0x4c6430},
   steel:{base:0x8d9193,dark:0x5d6163,wheel:0x6b6f71},
   khaki:{base:0x6e6750,dark:0x4a4537,wheel:0x58523f},
@@ -551,6 +593,68 @@ const CFG={
     dino:{tail:[-3.6,5.6,1.9],head:[6.0,8.6]},
     hull:[[-3.8,4.2],[3.2,4.3],[3.9,5.3],[3.4,7.0],[-2.8,7.2],[-3.9,5.7]],
     turret:{z:-.7,w:2.2,prof:[[-1.4,0],[1.1,0],[1.0,.85],[-1.25,.85],[-1.45,.35]],gunZ:1.0,gunY:.45,mantlet:[.7,.5,.35],gunL:4.6,gunR:.09,brake:true,cup:-.7,rad:1.5,h:.85}},
+  kugel:{L:2.2,W:2.3,trackH:.4,top:1.6,paint:'sand',noTracks:true,noDeck:true,ball:1.0,
+    hull:[[-.6,.5],[.6,.5],[.6,1.2],[-.6,1.2]],
+    turret:{fixed:true,z:.95,y:1.05,gunL:.8,gunR:.045,ball:.16,limit:.25}},
+  bobsemple:{L:5.0,W:2.8,trackH:.8,top:3.0,wheels:5,wheelR:.35,paint:'olive',num:'NZ',
+    hull:[[-2.5,.5],[2.4,.5],[2.4,3.0],[-2.5,3.0]],
+    turret:{z:-.3,round:[.55,.6,.55],gunY:.3,gunZ:.5,grid:[[-.18,0],[.18,0]],gunL:1.4,gunR:.045,rad:.7,h:.55}},
+  tsar:{L:16,W:3.6,bodyW:1.6,trackH:.4,top:5.4,paint:'khaki',noTracks:true,noDeck:true,tsar:{r:4.3,z:1.8,roller:[-7.2,.9]},
+    hull:[[-7.6,.5],[-6.8,.5],[.3,3.2],[3.3,3.2],[3.3,5.4],[-.2,5.4],[-7.6,1.3]],
+    turret:{z:1.6,round:[.7,.8,.7],gunY:.35,gunZ:.6,gunL:2.0,gunR:.06,brake:true,rad:.9,h:.7}},
+  hellcat:{L:5.4,W:2.9,trackH:.85,top:1.55,wheels:5,wheelR:.42,paint:'olive',num:'18',
+    hull:[[-2.7,.48],[2.2,.48],[2.7,.9],[2.0,1.55],[-2.6,1.55],[-2.7,1.1]],
+    turret:{z:-.2,open:[1.15,.85,8],gunY:.55,gunZ:.6,mantlet:[.6,.45,.3],gunL:3.8,gunR:.07,brake:true,rad:1.25,h:.85}},
+  firefly:{L:5.9,W:2.9,trackH:.9,top:1.75,wheels:6,wheelR:.32,paint:'olive',num:'17',
+    hull:[[-2.95,.5],[2.4,.5],[2.95,.95],[2.1,1.75],[-2.8,1.75],[-2.95,1.2]],
+    turret:{z:.15,w:2.0,prof:[[-1.2,0],[.95,0],[.8,.85],[-1.1,.85],[-1.3,.35]],gunZ:.9,gunY:.42,mantlet:[.85,.55,.35],gunL:5.0,gunR:.075,brake:true,cup:-.6,rad:1.35,h:.85}},
+  leo1:{L:7.1,W:3.25,trackH:.9,top:1.6,wheels:7,wheelR:.4,paint:'olive',skirts:true,num:'1A5',
+    hull:[[-3.55,.5],[3.0,.5],[3.55,.9],[2.6,1.6],[-3.4,1.6],[-3.55,1.1]],
+    turret:{z:-.3,w:2.6,prof:[[-2.0,0],[1.4,0],[1.6,.3],[1.2,.9],[-1.8,.9],[-2.1,.4]],gunZ:1.5,gunY:.42,mantlet:[.7,.55,.4],gunL:5.0,gunR:.085,cup:-.8,rad:1.8,h:.9}},
+  ontos:{L:3.8,W:2.6,trackH:.75,top:1.5,wheels:4,wheelR:.35,paint:'olive',num:'6',
+    hull:[[-1.9,.45],[1.5,.45],[1.9,.8],[1.5,1.5],[-1.8,1.5],[-1.9,1.0]],
+    turret:{z:-.2,round:[.45,.5,.5],gunY:.45,gunZ:-.3,grid:[[-.85,.32],[-.85,0],[-.85,-.32],[.85,.32],[.85,0],[.85,-.32]],gridVolley:true,gunL:2.6,gunR:.09,rad:.6,h:.5}},
+  croc:{L:7.4,W:3.3,trackH:1.0,top:1.9,wheels:11,wheelR:.26,paint:'khaki',num:'C',trailer:true,
+    hull:[[-3.7,.5],[3.4,.5],[3.7,1.1],[3.7,1.9],[-3.7,1.9],[-3.7,1.2]],
+    turret:{z:.5,w:2.1,prof:[[-1.1,0],[1.0,0],[1.0,.8],[-1.1,.8]],gunZ:1.0,gunY:.4,mantlet:[.6,.4,.3],gunL:2.2,gunR:.07,cup:-.6,rad:1.2,h:.8}},
+  calliope:{L:5.9,W:2.9,trackH:.9,top:1.75,wheels:6,wheelR:.32,paint:'olive',num:'24',
+    hull:[[-2.95,.5],[2.4,.5],[2.95,.95],[2.1,1.75],[-2.8,1.75],[-2.95,1.2]],
+    turret:{z:.15,w:2.0,prof:[[-1.2,0],[.95,0],[.8,.85],[-1.1,.85],[-1.3,.35]],gunZ:.9,gunY:.42,mantlet:[.75,.5,.3],mainGun:[3.4,.075],rack:1.45,
+      grid:[[-1.0,1.0],[-.6,1.0],[-.2,1.0],[.2,1.0],[.6,1.0],[1.0,1.0],[-1.0,1.3],[-.6,1.3],[-.2,1.3],[.2,1.3],[.6,1.3],[1.0,1.3],[-1.0,1.6],[-.6,1.6],[-.2,1.6],[.2,1.6],[.6,1.6],[1.0,1.6],[-1.0,1.9],[-.6,1.9],[-.2,1.9],[.2,1.9],[.6,1.9],[1.0,1.9]],gunL:2.6,gunR:.09,cup:-.6,rad:1.35,h:.85}},
+  stryker:{L:7.0,W:2.8,trackH:.6,top:1.9,wheelR:.55,wheeled:[-2.5,-1.25,1.2,2.45],evenWheels:true,paint:'tan',num:'MGS',
+    hull:[[-3.5,.65],[3.1,.65],[3.5,1.1],[3.0,1.9],[-3.4,1.9],[-3.5,1.3]],
+    turret:{z:-.2,w:2.0,prof:[[-1.3,0],[1.0,0],[.9,.55],[-1.2,.55]],gunZ:.9,gunY:.35,gunL:5.0,gunR:.08,brake:true,cup:-.6,rad:1.3,h:.55}},
+  t90:{L:7.0,W:3.5,trackH:.9,top:1.5,wheels:6,wheelR:.45,paint:'green',num:'90',
+    hull:[[-3.5,.5],[2.9,.5],[3.5,.9],[2.5,1.5],[-3.3,1.5],[-3.5,1.1]],
+    turret:{z:-.1,w:2.7,prof:[[-1.6,0],[1.5,0],[1.3,.75],[-1.4,.8],[-1.7,.35]],gunZ:1.3,gunY:.4,mantlet:[.6,.45,.35],gunL:5.2,gunR:.085,cup:-.7,rad:1.7,h:.8}},
+  tortoise:{L:7.2,W:3.9,trackH:1.1,top:1.6,wheels:8,wheelR:.35,paint:'khaki',skirts:true,num:'T',
+    hull:[[-3.6,.5],[3.4,.5],[3.6,1.0],[3.6,1.6],[-3.6,1.6],[-3.6,1.1]],
+    casemate:{z0:-3.3,z1:3.6,h:1.6,w:3.7,slope:.5},
+    turret:{fixed:true,z:3.25,y:2.4,gunL:5.0,gunR:.11,ball:.55,limit:.18}},
+  obj279:{L:7.6,W:3.8,trackH:.75,top:1.75,wheels:8,wheelR:.3,paint:'green',num:'279',quadTrack:true,
+    hull:[[-3.8,1.0],[-2.8,.5],[2.8,.5],[3.8,1.1],[3.0,1.75],[-3.0,1.75],[-3.8,1.4]],
+    turret:{z:-.3,round:[1.1,1.45,.85],gunL:5.4,gunR:.1,gunY:.45,gunZ:1.2,brake:true,cup:-.4,rad:1.5,h:.85}},
+  merkava:{L:7.6,W:3.7,trackH:.9,top:1.7,wheels:6,wheelR:.42,paint:'tan',skirts:true,num:'4',
+    hull:[[-3.8,.5],[3.3,.5],[3.8,1.0],[2.0,1.7],[-3.7,1.7],[-3.8,1.2]],
+    turret:{z:-1.0,w:2.8,prof:[[-1.8,0],[1.2,0],[2.6,.35],[1.6,.85],[-1.7,.85],[-1.9,.4]],gunZ:2.2,gunY:.42,mantlet:[.55,.45,.3],gunL:5.0,gunR:.09,cup:-.8,rad:2.0,h:.85}},
+  chally2:{L:8.3,W:3.6,trackH:.95,top:1.75,wheels:6,wheelR:.45,paint:'tan',skirts:true,num:'CR2',
+    hull:[[-4.15,.5],[3.7,.5],[4.15,1.0],[3.3,1.75],[-4.0,1.75],[-4.15,1.2]],
+    turret:{z:-.5,w:3.3,prof:[[-2.3,0],[1.9,0],[2.2,.3],[1.8,.9],[-2.2,.9],[-2.4,.4]],gunZ:2.0,gunY:.45,mantlet:[.7,.55,.4],gunL:5.4,gunR:.09,cup:-.9,rad:2.2,h:.9}},
+  leo2:{L:7.7,W:3.75,trackH:.95,top:1.75,wheels:7,wheelR:.42,paint:'olive',skirts:true,num:'2A7',
+    hull:[[-3.85,.5],[3.3,.5],[3.85,1.0],[3.0,1.75],[-3.7,1.75],[-3.85,1.2]],
+    turret:{z:-.4,w:3.4,prof:[[-2.4,0],[1.6,0],[2.4,.45],[1.6,.95],[-2.3,.95],[-2.5,.4]],gunZ:1.8,gunY:.45,mantlet:[.7,.55,.35],gunL:5.8,gunR:.09,cup:-1.0,rad:2.3,h:.95}},
+  jugg:{L:8.0,W:4.0,trackH:1.0,top:1.9,wheels:8,wheelR:.42,paint:'steel',skirts:true,num:'RAM',ramBlade:true,
+    hull:[[-4.0,.5],[3.4,.5],[4.0,1.1],[3.4,1.9],[-3.8,1.9],[-4.0,1.3]],
+    turret:{z:-1.0,w:2.4,prof:[[-1.4,0],[1.1,0],[1.0,.8],[-1.3,.8]],gunZ:1.0,gunY:.4,mantlet:[.6,.45,.3],gunL:3.4,gunR:.075,cup:-.6,rad:1.5,h:.8}},
+  phantom:{L:7.2,W:3.5,trackH:.85,top:1.35,wheels:6,wheelR:.42,paint:'night',skirts:true,num:'X',
+    hull:[[-3.6,.5],[3.1,.5],[3.6,.8],[2.4,1.35],[-3.4,1.35],[-3.6,1.0]],
+    turret:{z:-.3,w:2.9,prof:[[-2.0,0],[1.5,0],[2.1,.25],[1.2,.6],[-1.9,.6],[-2.1,.3]],gunZ:1.6,gunY:.3,mantlet:[.5,.35,.3],gunL:5.0,gunR:.08,rad:2.0,h:.6}},
+  hover:{L:7.0,W:3.6,trackH:.4,top:2.1,paint:'future',noTracks:true,hover:true,num:'H1',
+    hull:[[-3.5,1.1],[3.0,1.1],[3.5,1.5],[2.6,2.1],[-3.3,2.1],[-3.5,1.6]],
+    turret:{z:-.4,w:2.4,prof:[[-1.5,0],[1.3,0],[1.6,.3],[1.1,.7],[-1.4,.7],[-1.6,.3]],gunZ:1.3,gunY:.35,mantlet:[.5,.4,.3],gunL:4.2,gunR:.08,rad:1.6,h:.7}},
+  lancer:{L:7.8,W:3.5,trackH:.9,top:1.6,wheels:7,wheelR:.4,paint:'future',skirts:true,num:'R',
+    hull:[[-3.9,.5],[3.3,.5],[3.9,.95],[2.8,1.6],[-3.7,1.6],[-3.9,1.15]],
+    turret:{z:-.6,w:2.6,prof:[[-1.8,0],[1.5,0],[1.7,.35],[1.2,.8],[-1.7,.8],[-1.9,.35]],gunZ:1.5,gunY:.4,mantlet:[.6,.5,.4],gunL:7.5,gunR:.07,railBars:true,cup:-.8,rad:1.9,h:.8}},
   kv2:{L:6.8,W:3.3,trackH:1.0,top:1.6,wheels:6,wheelR:.4,paint:'green',num:'222',
     hull:[[-3.4,.5],[2.9,.5],[3.4,.95],[3.0,1.6],[-3.25,1.6],[-3.4,1.15]],
     turret:{z:-.2,w:2.35,prof:[[-1.55,0],[1.35,0],[1.35,1.55],[1.15,2.05],[-1.55,2.05]],gunZ:1.45,gunY:.95,mantlet:[1.15,1.05,.4],gunL:3.0,gunR:.2,rad:1.7,h:2.05,stack:2}},
@@ -591,7 +695,7 @@ function buildTank(name,o){
   const baseMat=c.paint==='sand'?tmat(0xffffff,PCAMO,.82):tmat(P.base,GRIME,.75);
   const M=col=>o.locked?SIL:col===P.base?baseMat:tmat(col,GRIME);
   let trackMat=null;
-  if(!o.locked&&!c.wheeled&&!c.rhomb&&!c.walker){const tt=TRACKTEX.clone();tt.needsUpdate=true;tt.repeat.set(c.L*2.4,1);trackMat=new THREE.MeshStandardMaterial({map:tt,roughness:.95,metalness:.2});trackMat.userData.own=true;}
+  if(!o.locked&&!c.wheeled&&!c.rhomb&&!c.walker&&!c.noTracks){const tt=TRACKTEX.clone();tt.needsUpdate=true;tt.repeat.set(c.L*2.4,1);trackMat=new THREE.MeshStandardMaterial({map:tt,roughness:.95,metalness:.2});trackMat.userData.own=true;}
   function add(parent,geo,col,x,y,z,mo){const m=new THREE.Mesh(geo,mo&&!o.locked?mo:M(col));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);meshes.push(m);return m;}
   add(g,extrudeSide(c.hull,c.bodyW||c.W),P.base,0,0,0);
   if(c.rhomb){const R=c.rhomb,fw=R.fw,fx=c.W/2-fw/2; // WWI rhomboid: tracks run right round each side frame
@@ -608,7 +712,7 @@ function buildTank(name,o){
     for(const s of[-1,1]){add(g,box(.12,.12,2.2),P.dark,s*.7,1.3,R.tail+1.0); // steering tail
       const tw2=add(g,wheelGeo(.7,.18),P.dark,s*.7,.72,R.tail);tw2.userData.r=.7;wheels.push(tw2);}}
   const tw=Math.min(.72,c.W*.21),tx=c.W/2-tw/2;
-  if(c.wheeled)for(const s of[-1,1])c.wheeled.forEach((z,i,a)=>{const outer=i===0||i===a.length-1,r=outer?c.wheelR:c.wheelR*.88; // armoured car: big tyres, raised steel middle wheels
+  if(c.wheeled)for(const s of[-1,1])c.wheeled.forEach((z,i,a)=>{const outer=c.evenWheels||i===0||i===a.length-1,r=outer?c.wheelR:c.wheelR*.88; // armoured car: big tyres, raised steel middle wheels
     const w=add(g,wheelGeo(r,.42),outer?0x1f1f1f:P.dark,s*(c.W/2-.05),r+(outer?.04:.12),z);w.userData.r=r;wheels.push(w);
     const hub=add(w,wheelGeo(r*.5,.46),P.dark,0,0,0);hub.castShadow=false;
     add(g,box(.5,.08,r*2.3),P.base,s*(c.W/2-.05),r*2+.15,z);});
@@ -616,7 +720,23 @@ function buildTank(name,o){
   if(c.walker){const W=c.walker,H0=W.legH;for(const [lx,lz] of W.legs){const lg=new THREE.Group();lg.position.set(lx,H0,lz);g.add(lg);legs.push(lg);
       add(lg,box(1.4,1.4,1.4),P.dark,0,0,0);add(lg,box(.95,H0*.5,.95),P.base,0,-H0*.25,0);add(lg,box(1.3,1.3,1.3),P.dark,0,-H0*.5,0);
       add(lg,box(.85,H0*.46,.85),P.base,0,-H0*.75,0);add(lg,cyl(1.15,1.3,.55,10),P.dark,0,-H0+.28,0);}}
-  if(!c.wheeled&&!c.rhomb&&!c.walker)for(const s of[-1,1]){
+  if(c.quadTrack)for(const s of[-1,1]){add(g,box(tw,c.trackH*.62,c.L-.9),0x2d2b27,s*(tx-tw-.12),c.trackH*.31+.02,0,trackMat);
+    for(let i=0;i<6;i++){const w=add(g,wheelGeo(c.wheelR,.2),P.wheel,s*(tx-tw-.12),c.wheelR+.04,-(c.L-1.8)/2+i*(c.L-1.8)/5);w.userData.r=c.wheelR;wheels.push(w);}}
+  if(c.ball){const R=c.ball;add(g,new THREE.SphereGeometry(R,18,12),P.base,0,R+.02,0); // ball tank: sphere between two hemisphere wheels
+    for(const s of[-1,1]){const w=add(g,wheelGeo(R*.97,.34),P.dark,s*R*.66,R+.02,0);w.userData.r=R;wheels.push(w);}
+    add(g,box(.12,.12,1.2),P.dark,0,.35,-R-.45);add(g,wheelGeo(.18,.14),P.dark,0,.18,-R-1.05);
+    add(g,box(.5,.08,.3),0x1c1b18,0,R*1.35,R*.75);}
+  if(c.tsar){const T2=c.tsar;for(const s of[-1,1]){const w=add(g,wheelGeo(T2.r,.35),P.dark,s*(c.W/2+.2),T2.r+.02,T2.z);w.userData.r=T2.r;wheels.push(w); // Tsar Tank: two giant spoked wheels
+      for(let b=0;b<8;b++){const sp=add(w,box(.12,T2.r*1.9,.18),P.base,0,0,0);sp.rotation.x=b*Math.PI/8;}
+      add(g,box(.3,.3,c.W/2+.2),P.dark,s*(c.W/4+.1),T2.r,T2.z).rotation.y=Math.PI/2;}
+    const rl=add(g,wheelGeo(T2.roller[1],1.5),P.dark,0,T2.roller[1]+.02,T2.roller[0]);rl.userData.r=T2.roller[1];wheels.push(rl);}
+  if(c.hover)for(const sx of[-1,1])for(const sz of[-1,1]){add(g,cyl(.75,.9,.35,14),P.dark,sx*1.15,.85,sz*2.1);
+    const pad=new THREE.Mesh(cyl(.65,.65,.08,14),HOVERGLOW);pad.position.set(sx*1.15,.64,sz*2.1);g.add(pad);}
+  if(c.ramBlade){const bl=add(g,box(c.W+.5,1.3,.45),P.dark,0,.95,c.L/2+.25);bl.rotation.x=-.35;
+    for(let k=-2;k<=2;k++){const sp=add(g,cyl(0,.16,.8,6).clone().rotateX(Math.PI/2),0xb9bcbd,k*(c.W/5),.95,c.L/2+.75);}}
+  if(c.trailer){add(g,box(2.0,1.4,2.8),P.base,0,1.15,-c.L/2-2.1);for(const s of[-1,1]){const w=add(g,wheelGeo(.5,.25),0x1f1f1f,s*1.05,.52,-c.L/2-2.1);w.userData.r=.5;wheels.push(w);}
+    add(g,box(.25,.25,1.4),P.dark,0,.7,-c.L/2-.6);add(g,cyl(.09,.09,c.L*.8,6).clone().rotateX(Math.PI/2),0x2a2826,c.W/2-.3,1.0,0);}
+  if(!c.wheeled&&!c.rhomb&&!c.walker&&!c.noTracks)for(const s of[-1,1]){
     add(g,box(tw,c.trackH*.62,c.L-.5),0x2d2b27,s*tx,c.trackH*.31+.02,0,trackMat);
     const n=c.wheels,span=c.L-1.5;
     for(let i=0;i<n;i++){const w=add(g,wheelGeo(c.wheelR,.22),P.wheel,s*(c.W/2-.13),c.wheelR+.04,-span/2+i*span/(n-1));w.userData.r=c.wheelR;wheels.push(w);
@@ -630,7 +750,7 @@ function buildTank(name,o){
     if(c.band)add(g,box(.04,.35,c.L*.8),P.band,s*(c.W/2+.01),c.top-.55,0);
     add(g,cyl(.1,.1,.5,6),0x3a3631,s*.55,c.top+.05,-c.L/2+.12);
   }
-  if(!c.dino){
+  if(!c.dino&&!c.noDeck){
   add(g,box(.7,.12,.6),P.dark,-c.W*.22,c.top+.05,c.L/2-1.35);
   add(g,box(.7,.12,.6),P.dark,c.W*.22,c.top+.05,c.L/2-1.35);
   add(g,box(c.W*.6,.18,.9),P.dark,0,c.top+.08,-c.L/2+.9);
@@ -691,6 +811,9 @@ function buildTank(name,o){
       if(t.quad){const [dx,dy,L,r]=t.quad;add(gp,box(.75,.6,.5),0x4a463e,0,0,-.35);add(gp,box(1.1,.7,.06),P.dark,0,.05,.05);
         t.muzzles=[];for(const sy of[1,-1])for(const sx of[-1,1]){add(gp,barrelGeo(L,r),0x2f2d29,sx*dx,sy*dy,0);add(gp,cyl(r*1.7,r*1.7,.3,8).clone().rotateX(Math.PI/2),0x2f2d29,sx*dx,sy*dy,L-.12);
           const mz=new THREE.Object3D();mz.position.set(sx*dx,sy*dy,L+.05);gp.add(mz);t.muzzles.push(mz);}}
+      else if(t.grid){t.muzzles=[];if(t.mainGun)add(gp,barrelGeo(t.mainGun[0],t.mainGun[1]),P.dark,0,0,0);
+        if(t.gridVolley)add(gp,box(2.0,.25,.5),P.dark,0,0,.2);if(t.rack)add(gp,box(2.4,1.4,.3),P.dark,0,t.rack,-.2);
+        for(const [gx,gy] of t.grid){add(gp,barrelGeo(t.gunL,t.gunR),t.rack?0x4a4740:P.dark,gx,gy,0);const mz=new THREE.Object3D();mz.position.set(gx,gy,t.gunL+.05);gp.add(mz);t.muzzles.push(mz);}}
       else if(t.rails){t.muzzles=[];t.ammoMeshes=[];add(gp,box(2.5,.14,.7),P.dark,0,-.28,.2);add(gp,box(.5,.5,.5),P.dark,0,-.5,0);
         for(const x of t.rails){const mg=new THREE.Group();mg.position.set(x,0,0);gp.add(mg);
           add(gp,box(.08,.08,3.6),P.dark,x,-.2,1.0);
@@ -703,6 +826,7 @@ function buildTank(name,o){
       else add(gp,barrelGeo(t.gunL,t.gunR),P.dark,0,0,0);
       if(t.coax)add(gp,barrelGeo(t.coax[1],t.coax[2]),P.dark,t.coax[0],-.05,0);
       if(t.brake)add(gp,cyl(t.gunR*1.75,t.gunR*1.75,.45,10).clone().rotateX(Math.PI/2),P.dark,0,0,t.gunL-.2);
+      if(t.railBars)for(const sx of[-1,1])add(gp,box(.06,.16,t.gunL*.92),0x3c4a55,sx*.17,0,t.gunL*.5);
       muzzle.position.set(0,0,t.gunL+.05);gp.add(muzzle);
       if(t.stack){t.muzzles=[muzzle];t.stackGuns=[]; // extra turrets piled on top (KV-222)
         for(let k=1;k<=t.stack;k++){add(tg,extrudeSide(t.prof,t.w),P.base,0,k*t.h,0);
@@ -712,7 +836,7 @@ function buildTank(name,o){
           add(g2,barrelGeo(t.gunL,t.gunR),P.dark,0,0,0);
           const m2=new THREE.Object3D();m2.position.set(0,0,t.gunL+.05);g2.add(m2);t.muzzles.push(m2);t.stackGuns.push(g2);}}
     }
-    turrets.push({turret:tg,gun:gp,muzzle,muzzles:t.muzzles||null,ammoMeshes:t.ammoMeshes||null,stackGuns:t.stackGuns||null,volley:!!(t.stack||t.twin),mi:0,limit:t.limit||0,yaw:0,elev:0,reload:0,x:t.x||0,z:t.z,rad:t.rad||0,h:(t.h||0)*(1+(t.stack||0)),fixed:!!t.fixed});
+    turrets.push({turret:tg,gun:gp,muzzle,muzzles:t.muzzles||null,ammoMeshes:t.ammoMeshes||null,stackGuns:t.stackGuns||null,volley:!!(t.stack||t.twin||t.gridVolley),mi:0,limit:t.limit||0,yaw:0,elev:0,reload:0,x:t.x||0,z:t.z,rad:t.rad||0,h:(t.h||0)*(1+(t.stack||0)),fixed:!!t.fixed});
   }
   function addNum(parent,n,enemy,x,y,z,side){const m=new THREE.Mesh(NUMGEO,new THREE.MeshLambertMaterial({map:numTex(n,enemy),transparent:true,depthWrite:false}));m.material.userData.own=1;
     m.position.set(x,y,z);m.rotation.y=side*Math.PI/2;parent.add(m);}
@@ -726,6 +850,7 @@ function disposeObj(o){const keep=new Set(Object.values(GEO));keep.add(NUMGEO);o
   if(m.material&&m.material.userData&&m.material.userData.own===true){if(m.material.map)m.material.map.dispose();m.material.dispose();}else if(m.material&&m.material.userData&&m.material.userData.own===1)m.material.dispose();});}
 
 /* ---------- Christmas props ---------- */
+const HOVERGLOW=new THREE.MeshBasicMaterial({color:0x6ff3ff});
 const SNOWM=new THREE.MeshLambertMaterial({color:0xf3f6f9}),GLOWWIN=new THREE.MeshBasicMaterial({color:0xffcf75});
 const BULB=new THREE.SphereGeometry(.12,6,4),BAUBLE=new THREE.SphereGeometry(.2,8,6),STARGEO=new THREE.OctahedronGeometry(.38,0);
 const BULBS=[0xff3b30,0x3bd15a,0xffd23a,0x3a8cff,0xff7ad1].map(c=>new THREE.MeshBasicMaterial({color:c}));
@@ -875,6 +1000,8 @@ function tone(type,f0,f1,dur,vol,delay){
 }
 const SFX={
   roar(v){v=v||1;nz(1.6,500,90,.9*v,'lowpass');tone('sawtooth',170,55,1.4,.35*v);tone('sawtooth',230,80,1.1,.2*v);},
+  flame(v){nz(.18,900,200,.12*v,'lowpass');},
+  rocket(v){nz(.5,1800,300,.35*v,'bandpass');tone('sawtooth',300,120,.3,.08*v);},
   laser(v){tone('square',1400,180,.22,.16*v);tone('sawtooth',700,90,.3,.12*v);nz(.12,2500,800,.2*v,'bandpass');},
   cannon(v){nz(.35,3000,300,.8*v);nz(1.3,700,60,.75*v);tone('sine',95,30,.6,.9*v);},
   mortar(v){nz(1.6,1400,150,.6*v,'bandpass',.8);tone('sawtooth',140,45,1.1,.22*v);nz(.4,600,80,.7*v);},
@@ -888,7 +1015,7 @@ const SFX={
 function sv(x,z){if(!P)return .6;return 1/(1+Math.hypot(x-P.x,z-P.z)/45);}
 
 /* ---------- game state ---------- */
-const BUILD='steelfront-v25'; // keep in step with VERSION in sw.js
+const BUILD='steelfront-v26'; // keep in step with VERSION in sw.js
 const G={state:'boot',prev:null,mode:'endless',wave:1,score:0,tank:0,bonus:0,clearT:0,deadT:0,bannerT:0,shake:0,flash:0,newTank:-1,bossRef:null,holdT:0,zoom:false,lookIdle:9,menuA:0,touch:false};
 let P=null,enemies=[],shells=[],texts=[],hitMarks=[],preview=null,previewIdx=-1;
 const cam={yaw:0,pitch:.16,dist:12};
@@ -905,9 +1032,9 @@ function placeTank(T,dt){
   const sy=Math.sin(T.yaw),cy=Math.cos(T.yaw),fl=T.hl*.85,sw=T.hw*.9;
   const hf=H(T.x+sy*fl,T.z+cy*fl),hb=H(T.x-sy*fl,T.z-cy*fl),hr=H(T.x+cy*sw,T.z-sy*sw),hl=H(T.x-cy*sw,T.z+sy*sw);
   const tp=Math.atan2(hb-hf,fl*2),tr=Math.atan2(hr-hl,sw*2),k=dt?1-Math.exp(-8*dt):1;
-  const lv=T.c.walker?.25:1;T.pitch+=(tp*lv-T.pitch)*k;T.roll+=(tr*lv-T.roll)*k;
+  const lv=T.c.walker?.25:T.c.hover?.4:1;T.pitch+=(tp*lv-T.pitch)*k;T.roll+=(tr*lv-T.roll)*k;
   T.y=Math.max(H(T.x,T.z),(hf+hb+hl+hr)/4)-.02;
-  T.obj.position.set(T.x,T.y,T.z);T.obj.rotation.set(T.pitch,T.yaw,T.roll);
+  T.obj.position.set(T.x,T.y+(T.c.hover?Math.sin(performance.now()/380+T.x)*.12:0),T.z);T.obj.rotation.set(T.pitch,T.yaw,T.roll);
   T.obj.updateMatrixWorld(true);T.inv.copy(T.obj.matrixWorld).invert();
 }
 function allTanks(){return P?[P,...enemies]:enemies;}
@@ -917,6 +1044,7 @@ function moveTank(T,thr,steer,dt){
   T.speed+=clamp(target-T.speed,-accel*dt,accel*dt);
   T.yaw-=steer*T.spec.turn*dt;T.turnRate=steer*T.spec.turn;
   const sy=Math.sin(T.yaw),cy=Math.cos(T.yaw);
+  if(T.ramCool>0)T.ramCool-=dt;
   T.vx=sy*T.speed;T.vz=cy*T.speed;T.x+=T.vx*dt;T.z+=T.vz*dt;
   for(const o of OBS){
     const dx=T.x-o.x,dz=T.z-o.z,d=Math.hypot(dx,dz)||.01;
@@ -925,6 +1053,8 @@ function moveTank(T,thr,steer,dt){
     if(d<m){T.x+=dx/d*(m-d);T.z+=dz/d*(m-d);T.speed*=.92;}
   }
   for(const U of allTanks()){if(U===T)continue;const dx=T.x-U.x,dz=T.z-U.z,d=Math.hypot(dx,dz)||.01,m=T.r+U.r;
+    if(d<m&&T===P&&T.spec.ram&&U.alive&&Math.abs(T.speed)>4&&!(T.ramCool>0)){T.ramCool=.7;const f=Math.abs(T.speed)/T.spec.speed;
+      damageTank(U,T.spec.ram*f,'side',new THREE.Vector3(U.x,U.y+2,U.z),true,false);G.shake=Math.max(G.shake,.6);SFX.hit(1);explode((T.x+U.x)/2,T.y+1.2,(T.z+U.z)/2,false);}
     if(d<m){const push=(m-d)*(U.alive?.5:1);T.x+=dx/d*push;T.z+=dz/d*push;if(U.alive){U.x-=dx/d*push;U.z-=dz/d*push;}T.speed*=.95;}}
   const B=BOUND-4;if(Math.abs(T.x)>B){T.x=Math.sign(T.x)*B;T.speed*=.8;}if(Math.abs(T.z)>B){T.z=Math.sign(T.z)*B;T.speed*=.8;}
   for(const w of T.wheels)w.rotation.x+=T.speed*dt/w.userData.r;
@@ -961,6 +1091,9 @@ const shellGeo=new THREE.BoxGeometry(.2,.2,3.2),shellP=new THREE.MeshBasicMateri
 const glowP=new THREE.SpriteMaterial({map:SOFT,color:0xffc060,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}),glowE=new THREE.SpriteMaterial({map:SOFT,color:0xff5a30,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false});
 const rocketGeo=new THREE.CylinderGeometry(.38,.38,1.7,10);rocketGeo.rotateX(Math.PI/2);
 const laserGeo=new THREE.BoxGeometry(.28,.28,6),laserMat=new THREE.MeshBasicMaterial({color:0xff3a2a,blending:THREE.AdditiveBlending,transparent:true});
+const BOLT={blue:new THREE.MeshBasicMaterial({color:0x58b8ff,blending:THREE.AdditiveBlending,transparent:true}),green:new THREE.MeshBasicMaterial({color:0x6bff8a,blending:THREE.AdditiveBlending,transparent:true})};
+const rocketSmall=new THREE.CylinderGeometry(.12,.12,1.3,6);rocketSmall.rotateX(Math.PI/2);
+const FLAMEMAT=new THREE.SpriteMaterial({map:SOFT,color:0xff8a2a,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,opacity:.9});
 const missileGeo=new THREE.CylinderGeometry(.17,.17,3.2,8);missileGeo.rotateX(Math.PI/2);
 // guided missiles home in on the locked tank, or the enemy nearest where you aimed
 function missileTarget(){if(LOCK.t&&LOCK.t.alive)return LOCK.t;let best=null,bd=45;for(const e of enemies){if(!e.alive)continue;const d=Math.hypot(e.x-aim.point.x,e.z-aim.point.z);if(d<bd){bd=d;best=e;}}return best;}
@@ -970,16 +1103,17 @@ function fireGun(T,tt,gun,disp,isPlayer,dmgMul){
   const up=Math.abs(v2.y)>.95?v3.set(1,0,0):v3.set(0,1,0);
   const s1=new THREE.Vector3().crossVectors(v2,up).normalize(),s2=new THREE.Vector3().crossVectors(v2,s1);
   const dir=v2.clone().addScaledVector(s1,Math.cos(a)*r).addScaledVector(s2,Math.sin(a)*r).normalize();
-  const m=new THREE.Mesh(gun.laser?laserGeo:gun.missile?missileGeo:gun.mortar?rocketGeo:shellGeo,gun.laser?laserMat:gun.missile?mat(0xd8dad0):gun.mortar?mat(0x55534d):(isPlayer?shellP:shellE));m.position.copy(v1);scene.add(m);
-  if(!gun.mortar){const gs=new THREE.Sprite(isPlayer&&!gun.laser?glowP:glowE);gs.scale.set(1.8,1.8,1);m.add(gs);}
+  const m=gun.flame?new THREE.Sprite(FLAMEMAT):new THREE.Mesh(gun.rocket?rocketSmall:gun.laser?laserGeo:gun.missile?missileGeo:gun.mortar?rocketGeo:shellGeo,gun.rocket?mat(0x6a6a62):gun.laser?(BOLT[gun.color]||laserMat):gun.missile?mat(0xd8dad0):gun.mortar?mat(0x55534d):(isPlayer?shellP:shellE));m.position.copy(v1);scene.add(m);
+  if(gun.flame)m.scale.set(1.4,1.4,1);
+  if(!gun.mortar&&!gun.flame&&!gun.rocket){const gs=new THREE.Sprite(isPlayer&&!gun.laser?glowP:glowE);gs.scale.set(1.8,1.8,1);m.add(gs);}
   flashLight.position.copy(v1);flashI=gun.mortar||gun.derp?6:3;
-  shells.push({m,pos:v1.clone(),vel:dir.multiplyScalar(gun.speed),dmg:gun.dmg*(dmgMul||1),owner:T,isPlayer,grav:gun.mortar?GRAV:0,splash:gun.splash||0,life:gun.missile?4:gun.mortar?14:1.7,homing:gun.missile&&isPlayer?missileTarget():null,turn:gun.missile?2.6:0});
+  shells.push({m,pos:v1.clone(),vel:dir.multiplyScalar(gun.speed),dmg:gun.dmg*(dmgMul||1),owner:T,isPlayer,grav:gun.mortar?GRAV:0,splash:gun.splash||0,life:gun.life||(gun.missile?4:gun.mortar?14:1.7),life0:gun.life||0,flame:!!gun.flame,pierce:!!gun.pierce,hits:gun.pierce?[]:null,homing:gun.missile&&isPlayer?missileTarget():null,turn:gun.missile?2.6:0});
   const big=gun.mortar||gun.derp;
   if(gun.derp){const ty=tt.yaw||0,k=tt.volley?.09:.13;T.pitch-=k*Math.cos(ty);T.roll+=k*Math.sin(ty);}
   const f=v2;for(let i=0;i<(big?10:5);i++)spawnPart(v1.x+f.x*.6,v1.y+f.y*.6,v1.z+f.z*.6,f.x*rand(6,14)+rand(-1,1),f.y*rand(6,14)+rand(-1,1),f.z*rand(6,14)+rand(-1,1),i%2?0xffd27a:0xff9a3c,rand(.4,.8)*(big?1.8:1),2,.14,6,0,1);
   for(let i=0;i<(big?10:4);i++)spawnPart(v1.x,v1.y,v1.z,f.x*rand(2,6)+rand(-1.5,1.5),rand(.5,2),f.z*rand(2,6)+rand(-1.5,1.5),0xc9c3b6,rand(.5,.9)*(big?1.6:1),1.6,rand(.9,1.5),1.4,-.3,0);
   const vol=isPlayer?1:sv(v1.x,v1.z);
-  if(gun.laser)SFX.laser(vol);else if(big)SFX.mortar(vol);else SFX.cannon(vol*(gun.dmg<50?.35:1));
+  if(gun.flame)SFX.flame(vol);else if(gun.rocket)SFX.rocket(vol);else if(gun.laser)SFX.laser(vol);else if(big)SFX.mortar(vol);else SFX.cannon(vol*(gun.dmg<50?.35:1));
   if(isPlayer)G.shake=Math.max(G.shake,big?.75:.35);
 }
 function facing(T,vx,vz){
@@ -1005,18 +1139,20 @@ function updateShells(dt){
       s.pos.addScaledVector(s.vel,h);s.vel.y-=s.grav*h;
       if(s.pos.y<H(s.pos.x,s.pos.z)){impact(s,null,null);done=true;break;}
       for(const T of TL){if(T===s.owner)continue;if(!s.isPlayer&&T!==P&&T.alive)continue;
-        if(inTank(T,s.pos)){impact(s,T,null);done=true;break;}}
+        if(inTank(T,s.pos)){if(s.pierce){if(!s.hits.includes(T)){s.hits.push(T);impact(s,T,null);}continue;}impact(s,T,null);done=true;break;}}
       if(done)break;
       for(const o of OBS){if(o.type==='tree')continue;if(s.pos.y>o.y0+o.top)continue;
         if((s.pos.x-o.x)**2+(s.pos.z-o.z)**2<(o.r*.85)**2){impact(s,null,o);done=true;break;}}
     }
     if(s.splash&&!done)spawnPart(s.pos.x,s.pos.y,s.pos.z,rand(-.5,.5),rand(0,1),rand(-.5,.5),0x9d978a,rand(.5,.8),1.6,rand(.8,1.3),1,0,0);
     if(done||Math.abs(s.pos.x)>BOUND+120||Math.abs(s.pos.z)>BOUND+120){scene.remove(s.m);shells.splice(i,1);continue;}
+    if(s.flame){const k=1-s.life/s.life0;s.m.scale.setScalar(1.4+k*6);s.m.material.opacity=1;}
     s.m.position.copy(s.pos);s.m.lookAt(v1.copy(s.pos).add(s.vel));
   }
 }
 function impact(s,T,o){
   const p=s.pos;
+  if(s.flame){if(T&&T.alive)damageTank(T,s.dmg,'side',p,s.isPlayer,false);return;}
   if(s.splash){
     explode(p.x,p.y+.5,p.z,true);explode(p.x+rand(-3,3),p.y+1,p.z+rand(-3,3),true);addScorch(p.x,p.z,rand(9,12));flashLight.position.copy(p);flashI=8;SFX.boom(sv(p.x,p.z)*1.2,true);
     G.shake=Math.max(G.shake,.9*sv(p.x,p.z)*2);
@@ -1052,7 +1188,7 @@ function damageTank(T,amt,face,p,fromPlayer,canBounce){
     if(T===P)addText(v1.set(P.x,P.y+5,P.z),'Bounced!','#e7f0c8',17);
     return;
   }
-  const d=Math.round(amt*ar*rand(.88,1.12));T.hp-=d;
+  const d=Math.round(amt*ar*rand(.88,1.12));T.hp-=d;if(T===P)P.hitT=0;
   explode(p.x,p.y,p.z,false);
   SFX.hit(T===P?1:sv(p.x,p.z));
   if(fromPlayer){const lt=T.dmgTxt,suf=face==='rear'?' rear hit':face==='side'?' side hit':'';
@@ -1142,7 +1278,7 @@ function updateEnemy(e,dt){
     const gun=i===0?S.gun:S.gun2,ft=d/gun.speed*.8;
     v2.set(P.x+P.vx*ft,P.y+(P.c.walker?P.c.top-(P.c.dino?2:3):1.3),P.z+P.vz*ft);
     const er=aimTurret(e,tt,v2,dt,gun);tt.reload-=dt;
-    if(tt.reload>0||G.holdT>0||!P.alive||G.state!=='play'||!e.los||d>280||er>.06)return;
+    if(tt.reload>0||G.holdT>0||!P.alive||G.state!=='play'||!e.los||d>280||(P.spec.stealth&&d>P.spec.stealth)||er>.06)return;
     fireGun(e,tt,gun,gun.acc*e.accMul+(Math.abs(e.speed)>2?.01:0),false,e.dmgMul);
     if(i===0)tt.reload=gun.reload*rand(.9,1.25)*e.reloadMul;
     else{tt.burst--;if(tt.burst<=0){tt.burst=gun.burst;tt.reload=gun.pause*rand(.9,1.3)*e.reloadMul;}else tt.reload=gun.reload;}
@@ -1314,7 +1450,7 @@ function renderMenu(){
   d.textContent=locked?(uw%5===0?'Locked. Defeat the wave '+uw+' boss in Endless to unlock'+(i===BOSSRUSH_UNLOCK?', or win a Boss Rush.':'.'):'Locked. Clear wave '+uw+' in Endless to unlock.'):s.desc;
   const stat=(n,v)=>'<div class="stat"><span>'+n+'</span><i><b style="width:'+Math.round(clamp(v,.08,1)*100)+'%"></b></i></div>';
   $('pStats').innerHTML=stat('Damage',Math.log((s.gun.clip?s.gun.dmg*5:s.gun.dmg)/50)/Math.log(20))+stat(s.gun.clip?'Fire rate':'Reload',s.gun.clip?1:2.5/s.gun.reload)+stat('Armour',(s.hp/1600)*.5+(1.1-s.armor.front)*.6)+stat('Speed',s.speed/15);
-  $('pWeap').innerHTML=[s.gun.name,s.gun.dmg+' damage'+(s.gun.clip?' per shot':CFG[s.cfg].turret.stack||CFG[s.cfg].turret.twin||CFG[s.cfg].turret.row?' per shell, '+(CFG[s.cfg].turret.row?CFG[s.cfg].turret.row.length+1:CFG[s.cfg].turret.twin?2:CFG[s.cfg].turret.stack+1)+' shells at once':''),s.gun.clip?s.gun.clip+'-round magazine':null,s.gun.clip?'Hold fire for bursts':null,s.gun.reload+' s '+(s.gun.clip?'magazine ':'')+'reload',s.gun.missile?'Guided: homes in on your target':null,s.gun.splash?'Splash damage':null,CFG[s.cfg].turret.fixed?'Limited traverse, aim with the hull':'Rotating turret'].filter(Boolean).map(t=>'<span>'+t+'</span>').join('');
+  $('pWeap').innerHTML=[s.gun.name,s.gun.dmg+' damage'+(s.gun.clip?' per shot':CFG[s.cfg].turret.stack||CFG[s.cfg].turret.twin||CFG[s.cfg].turret.row||CFG[s.cfg].turret.gridVolley?' per shell, '+(CFG[s.cfg].turret.gridVolley?CFG[s.cfg].turret.grid.length:CFG[s.cfg].turret.row?CFG[s.cfg].turret.row.length+1:CFG[s.cfg].turret.twin?2:CFG[s.cfg].turret.stack+1)+' shells at once':''),s.gun.clip?s.gun.clip+'-round magazine':null,s.gun.clip?'Hold fire for bursts':null,s.gun.reload+' s '+(s.gun.clip?'magazine ':'')+'reload',s.gun.missile?'Guided: homes in on your target':null,s.gun.flame?'Flamethrower: short range':null,s.gun.pierce?'Shots go through several tanks':null,s.stealth?'Stealth: unseen beyond '+s.stealth+' m':null,s.regen?'Repairs itself':null,s.ram?'Ram enemies to crush them':null,s.gun.stab?'Accurate on the move':null,s.gun.splash?'Splash damage':null,CFG[s.cfg].turret.fixed?'Limited traverse, aim with the hull':'Rotating turret'].filter(Boolean).map(t=>'<span>'+t+'</span>').join('');
   const box=$('modes');box.innerHTML='';let modeOk=true;
   for(const m of MODES){
     const lk=m.locked&&m.locked();
@@ -1395,12 +1531,13 @@ function raycast(o,d,maxD,skip,out){
 const camDirV=new THREE.Vector3(),mzl=new THREE.Vector3(),gdir=new THREE.Vector3();
 function camDir(out){const cp=Math.cos(cam.pitch);return out.set(Math.sin(cam.yaw)*cp,-Math.sin(cam.pitch),Math.cos(cam.yaw)*cp);}
 function updateAim(dt){
+  if(P.spec.regen&&P.alive){P.hitT=(P.hitT||0)+dt;if(P.hitT>3&&P.hp<P.maxHp)P.hp=Math.min(P.maxHp,P.hp+P.spec.regen*dt);}
   {const t0=P.turrets[0],g0=TANKS[P.tankIdx].gun;if(t0.ammoMeshes){const left=t0.reload>0&&t0.clipLoad?0:(t0.ammo==null?g0.clip:t0.ammo);t0.ammoMeshes.forEach((m,i)=>m.visible=i>=g0.clip-left);}}
   const tt=P.turrets[0],gun=TANKS[P.tankIdx].gun;
   aim.hit=raycast(camera.position,camDir(camDirV),600,P,aim.point);
   const before=tt.yaw;aimTurret(P,tt,aim.point,dt,gun);if(tt.sides)for(const st of tt.sides)aimTurret(P,st,aim.point,dt,gun);
   const trn=Math.abs(wrapA(tt.yaw-before))/Math.max(dt,1e-4);
-  P.bloom+=(Math.abs(P.speed)/P.spec.speed*2.6+Math.abs(P.turnRate||0)*1.3+trn*1.1)*dt;
+  P.bloom+=((Math.abs(P.speed)/P.spec.speed*2.6+Math.abs(P.turnRate||0)*1.3)*(gun.stab?.2:1)+trn*1.1)*dt;
   P.bloom=clamp(P.bloom*Math.exp(-dt*2.3/gun.aim),0,4);
   tt.muzzle.getWorldPosition(mzl);gunDir(tt,gdir);
   if(gun.mortar){

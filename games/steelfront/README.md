@@ -40,7 +40,27 @@ It works offline once you've opened it, and you can add it to your home screen.
 | Ratte | Meme land cruiser. Two 280 mm naval guns fire together (700 splash damage each), 5,000 health, unbelievably slow | Defeat the wave 30 boss in Endless |
 | SA-6 Gainful | Soviet air-defence missile launcher (1970). Three guided missiles that steer themselves into the locked tank (or the one nearest your aim), 280 damage with a small splash; fire all three, then a 6 s reload. Thin armour | Clear wave 31 in Endless |
 | Mammoth Walker | Made-up four-legged walker about 20 m tall. Sees and shoots over hills, rocks and houses with twin laser cannons (2 × 170 damage, 1.6 s reload), 3,200 health, but every enemy can see it and it can't hide behind cover. Slow | Clear wave 32 in Endless |
+| Kugelpanzer | German ball tank: a tiny armoured ball on two half-sphere wheels with one machine gun. Very fast, spins on the spot, very fragile | Clear wave 33 in Endless |
+| Bob Semple | New Zealand meme tank (1941): a tractor in a corrugated iron box with machine guns. Slow, sprays bullets | Clear wave 34 in Endless |
+| Tsar Tank | Russian WWI giant tricycle with two 9 m spoked wheels and a quick-firing 37 mm gun | Defeat the wave 35 boss in Endless |
+| M18 Hellcat | US tank destroyer (1943): fastest tracked vehicle, open turret, 76 mm gun, thin armour | Clear wave 36 in Endless |
+| Sherman Firefly | British Sherman with the 17-pounder: very fast, accurate shells | Clear wave 37 in Endless |
+| Leopard 1 | West German MBT (1965): very fast, accurate 105 mm gun, light armour | Clear wave 38 in Endless |
+| M50 Ontos | US carrier (1956) with six recoilless rifles that fire all at once (6 × 160 damage), 7 s reload | Clear wave 39 in Endless |
 | Turretosaurus Rex | A giant armoured T-rex with a tank turret on its back. Fast for its size, sees over low cover, 105 mm gun (280 damage) that turns all the way round, roars when it gets a kill | Defeat the wave 40 boss in Endless |
+| Churchill Crocodile | British flamethrower tank (1944) towing a fuel trailer. Short range (about 30 m), melts tanks; hold FIRE | Clear wave 41 in Endless |
+| T34 Calliope | US Sherman with a 24-tube rocket rack: hold FIRE to ripple 24 rockets with splash, then a 7 s reload | Clear wave 42 in Endless |
+| M1128 Stryker | US eight-wheeled armoured car (2002) with a 105 mm gun, very fast | Clear wave 43 in Endless |
+| T-90 | Russian MBT (1992): autoloader fires three 330-damage shots quickly, then reloads | Clear wave 44 in Endless |
+| Tortoise | British super-heavy assault gun (1945): the thickest front armour, 32-pounder, crawls; aim with the hull | Defeat the wave 45 boss in Endless |
+| Object 279 | Soviet four-track nuke-proof heavy tank (1959): saucer-shaped armour, 130 mm gun | Clear wave 46 in Endless |
+| Merkava Mk 4 | Israeli MBT (2004): engine at the front as armour, slowly repairs itself if not hit for 3 seconds | Clear wave 47 in Endless |
+| Challenger 2 | British MBT (1998): extremely tough armour, very accurate 120 mm HESH shells with a small splash | Clear wave 48 in Endless |
+| Leopard 2A7 | German MBT (2014): stabilised 120 mm gun stays accurate while driving, fast and tough | Clear wave 49 in Endless |
+| Juggernaut | Made-up ramming tank with a spiked blade: drive into enemies at speed to crush them (up to 650 damage) | Defeat the wave 50 boss in Endless |
+| Phantom | Made-up stealth tank: enemies can't spot it beyond 70 m | Clear wave 51 in Endless |
+| Hoverjack | Made-up hover tank on glowing pads: fast, reverses at full speed, green plasma bolts | Clear wave 52 in Endless |
+| Lancer | Made-up railgun tank: near-instant blue shots that go through every tank in their path (650 damage), 5 s reload | Clear wave 53 in Endless |
 
 Same rules as Skyfront:
 - Unlocked tanks stay in your garage for good.
@@ -87,4 +107,4 @@ steelfront/
 
 ## Tweaking
 
-In `index.html`, find `const UNLOCK_AT={1:13,2:6,3:8,4:1,5:9,6:10,7:4,8:14,9:7,10:2,11:15,12:5,13:16,14:11,15:3,16:17,17:18,18:19,19:20,20:12,21:23,22:21,23:24,24:25,25:22,26:26,27:28,28:29,29:30,30:27,31:31,32:32,40:33};`. Each pair is "wave cleared: tank number" (tank numbers are positions in the `TANKS` list, starting from 0 for the Panther). The garage lists tanks in unlock order automatically. Change the wave numbers to make unlocks come sooner or later. If you add a tank at a wave players have already passed, it is given to them automatically the next time they open the game. Tank stats are in the `TANKS` list just above it.
+In `index.html`, find the line starting `const UNLOCK_AT={`. Each pair is "wave cleared: tank number" (tank numbers are positions in the `TANKS` list, starting from 0 for the Panther). The garage lists tanks in unlock order automatically. Change the wave numbers to make unlocks come sooner or later. If you add a tank at a wave players have already passed, it is given to them automatically the next time they open the game. Tank stats are in the `TANKS` list just above it.
