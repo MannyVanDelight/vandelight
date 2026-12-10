@@ -34,7 +34,7 @@ It works offline once you've opened it, and you can add it to your home screen.
 | Strv 103 | Swedish S-tank (1967). No turret: aim the whole tank, which pivots fast; 105 mm autoloader fires about once a second | Clear wave 24 in Endless |
 | Jagdtiger | Super-heavy tank destroyer. 128 mm gun (470 damage), the thickest front armour; aim with the hull | Defeat the wave 25 boss in Endless |
 | M1 Abrams | US main battle tank (1980). 120 mm gun with very fast shells (420 damage), very thick armour, fast | Clear wave 26 in Endless |
-| Hydra | Made-up five-turret monster. Super-wide, five turrets side by side that each aim on their own and fire together (5 × 130 damage), turns slowly | Clear wave 27 in Endless |
+| Hydra | Made-up five-turret monster. Super-wide, five turrets side by side that each aim on their own and fire together (5 × 200 damage), thick armour (2,200 health), turns slowly | Clear wave 27 in Endless |
 | Ratte | Meme land cruiser. Two 280 mm naval guns fire together (700 splash damage each), 5,000 health, unbelievably slow | Defeat the wave 30 boss in Endless |
 
 Same rules as Skyfront:

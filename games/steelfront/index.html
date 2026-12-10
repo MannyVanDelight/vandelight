@@ -278,8 +278,8 @@ const TANKS=[
    gun:{name:'120 mm M256',dmg:420,reload:2.4,speed:520,disp:.005,aim:.8},armor:{front:.25,side:.8,rear:1.1}},
   {name:'Ratte',role:'Land cruiser (meme)',desc:'A 1,000-tonne land battleship that was never built. Two 280 mm naval guns fire together for a gigantic double blast, and the whole thing shakes. Unbelievably slow and impossible to hide.',cfg:'ratte',hp:5000,speed:5,turn:0.35,traverse:0.3,
    gun:{name:'2 × 28 cm SK C/34 naval guns',dmg:700,reload:6,speed:320,disp:.012,aim:2.5,splash:9,derp:true},armor:{front:.2,side:.5,rear:.8}},
-  {name:'Hydra',role:'Five-turret monster',desc:'A made-up super-wide tank with five turrets in a row, side by side. Each turret turns on its own to track your target, and all five fire together for a 5-shell volley. Very wide, so it turns slowly and is easy to hit from the side.',cfg:'hydra',hp:1600,speed:9,turn:.7,traverse:1.0,
-   gun:{name:'5 × 7.5 cm KwK 40',dmg:130,reload:2.8,speed:300,disp:.012,aim:1.6},armor:{front:.5,side:.75,rear:1.2}}
+  {name:'Hydra',role:'Five-turret monster',desc:'A made-up super-wide tank with five turrets in a row, side by side. Each turret turns on its own to track your target, and all five fire together for a 5-shell volley. Very wide, so it turns slowly, but its thick armour shrugs off most hits.',cfg:'hydra',hp:2200,speed:9,turn:.7,traverse:1.0,
+   gun:{name:'5 × 7.5 cm KwK 40',dmg:200,reload:2.8,speed:300,disp:.012,aim:1.6},armor:{front:.3,side:.5,rear:.85}}
 ];
 // Endless-mode unlocks, Skyfront style: wave cleared -> tank index. Winning a Boss Rush also unlocks the Sturmtiger.
 const UNLOCK_AT={1:13,2:6,3:8,4:1,5:9,6:10,7:4,8:14,9:7,10:2,11:15,12:5,13:16,14:11,15:3,16:17,17:18,18:19,19:20,20:12,21:23,22:21,23:24,24:25,25:22,26:26,27:28,30:27};
@@ -809,7 +809,7 @@ const SFX={
 function sv(x,z){if(!P)return .6;return 1/(1+Math.hypot(x-P.x,z-P.z)/45);}
 
 /* ---------- game state ---------- */
-const BUILD='steelfront-v19'; // keep in step with VERSION in sw.js
+const BUILD='steelfront-v20'; // keep in step with VERSION in sw.js
 const G={state:'boot',prev:null,mode:'endless',wave:1,score:0,tank:0,bonus:0,clearT:0,deadT:0,bannerT:0,shake:0,flash:0,newTank:-1,bossRef:null,holdT:0,zoom:false,lookIdle:9,menuA:0,touch:false};
 let P=null,enemies=[],shells=[],texts=[],hitMarks=[],preview=null,previewIdx=-1;
 const cam={yaw:0,pitch:.16,dist:12};
