@@ -1,4 +1,4 @@
-// Title (mode choice), pause menu and How to Play.
+// Title (mode choice), pause menu and How to Play. Level select: levelSelect.js.
 
 export function initMenus(h) {
   const title = document.getElementById('title');
@@ -14,14 +14,14 @@ export function initMenus(h) {
   refresh();
 
   for (const b of title.querySelectorAll('.mode')) {
-    b.onclick = () => { title.hidden = true; h.start(b.dataset.mode); };
+    b.onclick = () => { h.click(); title.hidden = true; h.chooseMode(b.dataset.mode); };
   }
   document.getElementById('btn-how-title').onclick = () => { how.hidden = false; };
 
   document.getElementById('btn-pause').onclick = () => { h.click(); refresh(); pause.hidden = false; h.setPaused('menu', true); };
   document.getElementById('btn-resume').onclick = () => { h.click(); pause.hidden = true; h.setPaused('menu', false); };
   document.getElementById('btn-restart').onclick = () => { h.click(); pause.hidden = true; h.setPaused('menu', false); h.restart(); };
-  document.getElementById('btn-menu').onclick = () => { h.click(); pause.hidden = true; h.toTitle(); title.hidden = false; };
+  document.getElementById('btn-menu').onclick = () => { h.click(); pause.hidden = true; h.toTitle(); h.chooseMode(); };
   document.getElementById('btn-how').onclick = () => { h.click(); how.hidden = false; };
   document.getElementById('btn-how-close').onclick = () => { how.hidden = true; };
   soundBtn.onclick = () => { h.settings.muted = !h.settings.muted; h.saveSettings(); refresh(); h.click(); };

@@ -75,6 +75,9 @@ export function initParentScreen(h) {
     snd.textContent = settings.muted ? 'Sound: off' : 'Sound: on';
     snd.onclick = () => { settings.muted = !settings.muted; h.saveSettings(); render(); };
 
+    const unl = el.querySelector('.opt-unlock');
+    unl.textContent = settings.unlockAll ? 'All levels: open' : 'Levels: open one by one';
+    unl.onclick = () => { settings.unlockAll = !settings.unlockAll; h.saveSettings(); render(); };
     const reset = el.querySelector('.reset');
     reset.textContent = resetArmed ? 'Tap again to erase all progress' : 'Reset progress';
     reset.classList.toggle('armed', resetArmed);

@@ -67,7 +67,7 @@ export function buildLevel(level) {
   // ---- Earth: one box per horizontal run, coloured by world height ----
   const earth = [];
   const earthCol = (c, x, y, z) => {
-    const depth = Math.max(0, 1 - y / 12);
+    const depth = Math.min(1.4, Math.max(0, 1 - y / 12));
     c.setHSL(0.03 - depth * 0.06 + Math.sin(y * 1.7 + x * 0.15) * 0.006, 0.5 - depth * 0.12, 0.64 - depth * 0.2);
     // soft strata bands
     c.offsetHSL(0, 0, Math.sin(y * 3.1 + Math.sin(x * 0.4)) * 0.018);
@@ -83,6 +83,38 @@ export function buildLevel(level) {
       earth.push(paint(g, earthCol));
     }
   }
+  // Ground continues below the bottom of the screen, so the land looks deep
+  // and pits read as real holes rather than more meadow behind.
+  const DEEP = -14;
+  const colTop = (x) => { let y = 0; while (solid(x, y)) y++; return y; };
+  {
+    let x = 0;
+    while (x < W) {
+      if (!solid(x, 0)) { x++; continue; }
+      const x0 = x; while (x < W && solid(x, 0)) x++;
+      const g = new THREE.BoxGeometry(x - x0, -DEEP, FRONT - BACK);
+      g.translate((x0 + x) / 2, DEEP / 2, (FRONT + BACK) / 2);
+      earth.push(paint(g, earthCol));
+    }
+  }
+  // Pits: a dark, deep back wall between the cliff faces
+  const chasm = [];
+  {
+    let x = 0;
+    while (x < W) {
+      if (solid(x, 0)) { x++; continue; }
+      const x0 = x; while (x < W && !solid(x, 0)) x++;
+      const top = Math.max(colTop(x0 - 1), colTop(x)) - 0.05;
+      const g = new THREE.PlaneGeometry(x - x0, top - DEEP, 1, 8);
+      g.translate((x0 + x) / 2, (top + DEEP) / 2, BACK + 0.05);
+      chasm.push(paint(g, (c, gx, gy) => {
+        const k = Math.max(0, Math.min(1, (top - gy) / 7));
+        c.set('#7a5aa0').lerp(new THREE.Color('#1d1233'), k);
+      }));
+    }
+  }
+  if (chasm.length) group.add(new THREE.Mesh(merge(chasm), new THREE.MeshBasicMaterial({ vertexColors: true, fog: false })));
+
   const earthMesh = new THREE.Mesh(merge(earth), mat('#ffffff', { vertexColors: true }));
   group.add(earthMesh);
 

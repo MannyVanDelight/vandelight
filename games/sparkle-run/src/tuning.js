@@ -44,6 +44,10 @@ export const DEFAULT_TUNING = {
 
   // Objects
   springHeight: 9,        // tiles
+  bounceHeight: 5,        // tiles, bouncy cloud
+  bounceHighHeight: 8,    // tiles, bouncy cloud with Jump held
+  crumbleDelay: 0.45,     // s a crumbling cloud holds you before it drops
+  crumbleRespawn: 3,      // s until it puffs back
   crystalRespawn: 2.5,    // s
   respawnDelay: 0.35,     // s (handover: under 0.5 s)
 };
@@ -102,6 +106,9 @@ export const TUNING_UI = [
   ['glideFallSpeed', 0.5, 6, 0.1],
   ['Objects'],
   ['springHeight', 3, 14, 0.5],
+  ['bounceHeight', 2, 10, 0.5],
+  ['bounceHighHeight', 3, 14, 0.5],
+  ['crumbleDelay', 0.1, 1.5, 0.05],
   ['respawnDelay', 0.1, 1, 0.05],
 ];
 
@@ -119,5 +126,7 @@ export function derived() {
     doubleJumpVelocity: Math.sqrt(2 * g * tuning.doubleJumpHeight) + fix,
     wallKickVelocity: Math.sqrt(2 * g * tuning.wallKickHeight) + fix,
     springVelocity: Math.sqrt(2 * g * tuning.springHeight) + fix,
+    bounceVelocity: Math.sqrt(2 * g * tuning.bounceHeight) + fix,
+    bounceHighVelocity: Math.sqrt(2 * g * tuning.bounceHighHeight) + fix,
   };
 }

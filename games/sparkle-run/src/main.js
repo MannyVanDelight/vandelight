@@ -11,7 +11,12 @@ import { Sfx } from './audio.js';
 import { Particles } from './particles.js';
 import { loadLevel, buildLevel, buildBackdrop } from './world/levelLoader.js';
 import { buildEntities, stepEntities, animateEntities } from './world/entities.js';
-import { MathEngine } from './math/mathEngine.js';
+import { DynamicTiles } from './world/tiles.js';
+import { buildEnemies, stepEnemies, animateEnemies } from './world/enemies.js';
+import { buildCollectibles } from './world/collectibles.js';
+import { recordRun, levelInfo } from './levels.js';
+import { initLevelSelect } from './ui/levelSelect.js';
+import { MathEngine, ALL_TABLES } from './math/mathEngine.js';
 import { RainbowGate } from './math/rainbowGate.js';
 import { watchOrientation, tryLockLandscape } from './ui/rotateOverlay.js';
 import { initDebugPanel } from './ui/debugPanel.js';
@@ -43,15 +48,35 @@ async function boot() {
   rim.position.set(6, 6, -10);
   scene.add(rim);
 
-  const level = await loadLevel('sandbox');
-  const { world, group } = buildLevel(level);
-  scene.add(group);
-  const backdrop = buildBackdrop(scene, level);
-  const { list: entities, spawn } = buildEntities(level, null, scene);
-  const gates = level.entities.filter(e => e.type === 'rainbowGate').map(e => new RainbowGate(e, scene));
+  // ---- Level: everything a level builds lives under levelRoot, so it can be thrown away ----
+  let levelId = null, level, world, levelRoot = null, backdrop, entities = [], spawn, gates = [], tiles, enemies, items;
+  const disposeTree = (root) => root.traverse((o) => {
+    o.geometry?.dispose();
+    for (const m of [].concat(o.material || [])) { for (const v of Object.values(m)) if (v && v.isTexture) v.dispose(); m.dispose(); }
+  });
+  async function enterLevel(id) {
+    const data = await loadLevel(id);
+    if (levelRoot) { scene.remove(levelRoot); disposeTree(levelRoot); }
+    levelRoot = new THREE.Group();
+    scene.add(levelRoot);
+    level = data; levelId = id;
+    let group;
+    ({ world, group } = buildLevel(level));
+    levelRoot.add(group);
+    backdrop = buildBackdrop({ add: (o) => levelRoot.add(o), userData: scene.userData, set fog(f) { scene.fog = f; } }, level);
+    ({ list: entities, spawn } = buildEntities(level, null, levelRoot));
+    gates = level.entities.filter(e => e.type === 'rainbowGate').map(e => new RainbowGate(e, levelRoot));
+    tiles = new DynamicTiles(world, levelRoot);
+    enemies = buildEnemies(level, world, levelRoot);
+    items = buildCollectibles(level, levelRoot);
+    cam.w = level.size[0]; cam.h = level.size[1];
+    player = new Player(world, spawn, emit);
+    window.sparkle = { player, toggles, cam, engine, gates, items, enemies, tiles, world };
+  }
 
   // ---- Settings & progress ----
-  const settings = load('settings', { muted: false, dashButton: false, tables: [2, 5, 10] });
+  const settings = load('settings', { muted: false, dashButton: false, tables: [...ALL_TABLES], unlockAll: false, v: 3 });
+  if ((settings.v || 0) < 3) { settings.tables = [...ALL_TABLES]; settings.v = 3; save('settings', settings); }   // new default: all tables
   const engine = new MathEngine();
   const sfx = new Sfx();
   const input = new Input(document.body);
@@ -68,6 +93,14 @@ async function boot() {
   const factsEl = document.getElementById('facts-today');
   const badge = document.getElementById('mathbadge');
   const addGems = (n) => { gems += n; gemsEl.textContent = gems; };
+  const appleEls = [...document.querySelectorAll('#applepill .apl')];
+  const moonEl = document.querySelector('#applepill .mn');
+  const showFinds = () => {
+    appleEls.forEach((el, i) => el.classList.toggle('on', !!items?.apples.find(a => a.i === i)?.got));
+    moonEl.hidden = !items?.moon; moonEl.classList.toggle('on', !!items?.moon?.got);
+    document.getElementById('applepill').hidden = !items?.apples.length;
+  };
+  let gemCombo = 0, gemComboT = 0;
 
   // ---- Actors ----
   const sparks = new Particles(scene, { max: 360, kind: 'star' });
@@ -104,7 +137,8 @@ async function boot() {
     new THREE.LineBasicMaterial({ color: '#ff2266' }));
   scene.add(hitbox);
 
-  const cam = new FollowCam(level);
+  const cam = new FollowCam({ size: [200, 24] });
+  let player;
   let debug;
   const now = () => performance.now();
 
@@ -188,14 +222,63 @@ async function boot() {
         sfx.play('pop');
         dust.burst(e.x, e.y, 12, { speed: 3, life: 0.4, size: 0.4, colors: ['#ffffff', '#e8dcff'] });
         break;
+      case 'bounce':
+        tiles.onBounce(e.tiles); sfx.play('bounce', { high: player.vy > 13 }); unicorn.jumped();
+        sparks.burst(e.x, e.y, 12, { speed: 3.5, angle: Math.PI / 2, spread: 2.2, life: 0.45, size: 0.45, colors: ['#ff9fd0', '#ffffff', '#ffd1ea'] });
+        break;
+      case 'crumble':
+        if (tiles.onCrumble(e.tiles)) sfx.play('crumble');
+        break;
+      case 'crumbled':
+        dust.burst(e.x, e.y, 6, { speed: 1.5, life: 0.5, size: 0.5, g: 2, colors: ['#d7cfe8', '#ffffff'] });
+        break;
+      case 'crumbleBack':
+        dust.burst(e.x, e.y, 4, { speed: 1, life: 0.4, size: 0.4, colors: ['#ffffff'] });
+        break;
+      case 'breakCrystal': {
+        const bits = tiles.onBreak(e.tiles);
+        if (bits.length) {
+          sfx.play('shatter'); cam.shake = Math.max(cam.shake || 0, 0.25);
+          for (const [x, y] of bits) sparks.burst(x, y, 6, { speed: 5, life: 0.6, size: 0.5, g: 6, colors: ['#9ff0ff', '#ffffff', '#c8f6ff', '#7f9cff'] });
+        }
+        break;
+      }
+      case 'enemyHappy':
+        sfx.play('stomp'); addGems(1);
+        sparks.burst(e.x, e.y, 18, { speed: 4, life: 0.6, size: 0.5, colors: ['#ffe066', '#ff9fd0', '#ffffff'] });
+        break;
+      case 'gem':
+        gemCombo = gemComboT > 0 ? gemCombo + 1 : 0; gemComboT = 0.5;
+        sfx.play('gem', { combo: gemCombo }); addGems(1);
+        sparks.burst(e.x, e.y, 5, { speed: 2, life: 0.35, size: 0.35, colors: ['#8ff3ff', '#c9a2ff', '#ffffff'] });
+        break;
+      case 'apple':
+        sfx.play('apple'); showFinds();
+        sparks.burst(e.x, e.y, 26, { speed: 4.5, life: 0.8, size: 0.6, drag: 2.5, colors: ['#ffcc33', '#fff3a8', '#ffffff'] });
+        break;
+      case 'moon':
+        sfx.play('moon'); showFinds();
+        sparks.burst(e.x, e.y, 36, { speed: 5, life: 1.1, size: 0.6, drag: 2, colors: ['#d9e6ff', '#a9bfff', '#ffffff'] });
+        break;
+      case 'goal': {
+        sfx.play('fanfare');
+        for (let i = 0; i < 4; i++) sparks.burst(e.x + (i - 1.5) * 1.5, e.y + 3 + (i % 2), 30, { speed: 6, life: 1.2, size: 0.7, g: 3, colors: RAINBOW.concat(['#ffffff']) });
+        const run = {
+          id: levelId, done: true, gems,
+          apples: [0, 1, 2].map(i => !!items.apples.find(a => a.i === i)?.got), moon: !!items.moon?.got,
+        };
+        recordRun(levelId, run);
+        finishT = 1.4; finishRun = run;
+        break;
+      }
       case 'corner': debug.flash('corner correction'); break;
       case 'ledge': debug.flash('ledge assist'); break;
     }
   };
 
-  const player = new Player(world, spawn, emit);
+  let finishT = 0, finishRun = null;
+  await enterLevel('w1-l1');
   cam.snap(player);
-  window.sparkle = { player, toggles, cam, engine, gates }; // handy in the browser console
 
   // ---- Modes, pausing ----
   const paused = new Set(['title']);
@@ -207,7 +290,9 @@ async function boot() {
     player.safeMode = mode === 'math';
     player.reset(spawn.x, spawn.y); cam.snap(player);
     for (const g of gates) g.reset(mode === 'math');
-    gems = 0; addGems(0);
+    tiles.reset(); enemies.reset(); items.reset();
+    finishT = 0; finishRun = null;
+    gems = 0; addGems(0); showFinds();
     badge.hidden = mode !== 'math';
     factsEl.textContent = engine.data.practised.length;
   };
@@ -216,20 +301,23 @@ async function boot() {
   watchOrientation((portrait) => setPaused('rotate', portrait));
   document.addEventListener('visibilitychange', () => setPaused('hidden', document.hidden));
 
+  const toTitle = () => { setPaused('menu', false); setPaused('done', false); setPaused('title', true); document.body.classList.remove('playing'); };
+  const click = () => sfx.play('click');
+  const start = async (m, id) => {
+    sfx.unlock(); tryLockLandscape();
+    if (m !== mode || id !== levelId) { mode = m; if (mode === 'math') engine.startSession(); }
+    if (id !== levelId) await enterLevel(id);
+    resetLevel();
+    setPaused('done', false); setPaused('title', false);
+    document.body.classList.add('playing');
+  };
+  const levelSel = initLevelSelect({ settings, start, toTitle, click });
   initMenus({
     settings, saveSettings,
-    start: (m) => {
-      sfx.unlock(); tryLockLandscape();
-      mode = m;
-      if (mode === 'math') engine.startSession();
-      resetLevel();
-      setPaused('title', false);
-      document.body.classList.add('playing');
-    },
-    toTitle: () => { setPaused('menu', false); setPaused('title', true); document.body.classList.remove('playing'); },
-    setPaused,
+    chooseMode: (m) => levelSel.show(m),
+    toTitle, setPaused,
     restart: resetLevel,
-    click: () => sfx.play('click'),
+    click,
   });
   initParentScreen({ engine, settings, saveSettings });
   addEventListener('pointerdown', () => sfx.unlock(), { passive: true });
@@ -248,6 +336,10 @@ async function boot() {
   // ---- Loop ----
   let last = now(), acc = 0, fps = 60, time = 0, dustT = 0;
   const gateCtx = { engine, emit, now: 0 };
+  const enemyCtx = {
+    get world() { return world; }, emit, jumpHeld: false,
+    rain: (x, y) => dust.spawn({ x, y, z: 0.1 + Math.random() * 0.2, vx: 0, vy: -7, g: 8, drag: 0, life: 0.55, size: 0.18, color: '#7fb6ff' }),
+  };
   const frame = (t) => {
     requestAnimationFrame(frame);
     let dt = Math.min(0.1, (t - last) / 1000);
@@ -258,14 +350,25 @@ async function boot() {
       if (toggles.slowMotion) dt *= 0.7;
       acc += dt;
       while (acc >= STEP) {
-        player.step(STEP, input.read());
+        const inp = input.read();
+        enemyCtx.jumpHeld = inp.jumpHeld;
+        player.step(STEP, inp);
         stepEntities(entities, player, STEP, emit);
+        tiles.step(STEP, player, emit);
+        stepEnemies(enemies.list, player, STEP, enemyCtx);
+        items.step(player, emit);
         gateCtx.now = now();
         if (!player.rescue && !player.dead) for (const g of gates) g.step(STEP, player, gateCtx);
         acc -= STEP;
       }
     } else dt = 0;
     time += dt;
+    gemComboT -= dt;
+    // A short victory moment at the finish, then the level-complete card
+    if (finishT > 0 && running) {
+      finishT -= dt;
+      if (finishT <= 0 && finishRun) { setPaused('done', true); levelSel.complete(finishRun); finishRun = null; }
+    }
 
     // Interpolated render position
     const a = running ? acc / STEP : 1;
@@ -309,6 +412,9 @@ async function boot() {
     }
 
     animateEntities(entities, dt, time);
+    tiles.animate(dt, time);
+    animateEnemies(enemies.list, dt, time);
+    items.animate(dt, time);
     for (const g of gates) g.animate(dt, time);
     sparks.update(dt); dust.update(dt);
     cam.update(dt || 0.0001, player, rx, ry);

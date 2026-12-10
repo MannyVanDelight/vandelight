@@ -2,7 +2,10 @@
 //
 // - Facts are a × b with a, b in 1–12. 7×6 and 6×7 share one progress record
 //   (key "6x7"), but either order can be shown.
-// - Only facts from the active tables are asked (default 2, 5, 10).
+// - Only facts from the active tables are asked (default: all of 1–12).
+// - Facts come in order of difficulty: ×1, ×10, ×2, ×5, ×11, ×3, ×4, ×9, ×6, ×8, ×7, ×12.
+// - A new fact answered right on the first try within 4 s is already known:
+//   it skips the working set and goes straight to box 3.
 // - A small working set of 4 "learning" facts. A fact leaves it after 3 right
 //   first tries in a row (box 3), and a new, slightly bigger fact joins.
 // - Leitner boxes 0–4. Right first try: up a box. Wrong: back to box 0, and the
@@ -16,6 +19,11 @@ import { load, save } from '../save.js';
 const WORKING_SET = 4;
 const MASTER_MS = 6000;
 const SESSION_GAP = { 3: 2, 4: 4 };
+const KNOWN_MS = 4000;
+export const ALL_TABLES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+// How hard each table feels (lower = easier); a fact is as hard as its harder table.
+const RANK = {};
+[1, 10, 2, 5, 11, 3, 4, 9, 6, 8, 7, 12].forEach((t, i) => (RANK[t] = i));
 
 export const keyOf = (a, b) => `${Math.min(a, b)}x${Math.max(a, b)}`;
 const today = () => {
@@ -26,13 +34,13 @@ const today = () => {
 export class MathEngine {
   constructor() {
     this.data = load('math', { facts: {}, session: 0, gates: 0, day: '', practised: [], mastered: [], tricky: [] });
-    this.tables = [2, 5, 10];
+    this.tables = [...ALL_TABLES];
     this.last = null;
   }
 
   persist() { save('math', this.data); }
 
-  setTables(t) { this.tables = t.length ? [...t].sort((a, b) => a - b) : [2, 5, 10]; }
+  setTables(t) { this.tables = t.length ? [...t].sort((a, b) => a - b) : [...ALL_TABLES]; }
 
   // Call once when a Rainbow Gates run starts.
   startSession() {
@@ -50,13 +58,13 @@ export class MathEngine {
     };
   }
 
-  // Every fact the active tables contain, small ones first.
+  // Every fact the active tables contain, easiest first.
   pool() {
     const keys = new Map();
     for (const t of this.tables) for (let n = 1; n <= 12; n++) keys.set(keyOf(t, n), [t, n]);
     return [...keys.entries()]
-      .map(([k, [a, b]]) => ({ k, a, b, p: a * b }))
-      .sort((x, y) => x.p - y.p || x.k.localeCompare(y.k));
+      .map(([k, [a, b]]) => ({ k, a, b, p: a * b, r: Math.max(RANK[a], RANK[b]) }))
+      .sort((x, y) => x.r - y.r || x.p - y.p || x.k.localeCompare(y.k));
   }
 
   status(k) {
@@ -125,11 +133,12 @@ export class MathEngine {
   // Called once per gate, with whether the very first bubble was right.
   record(k, firstTry, ms) {
     const d = this.data, f = this.fact(k);
+    const isNew = !f.seen;
     f.seen = true; f.attempts++;
     d.gates++;
     if (firstTry) {
       f.firstTry++;
-      f.box = Math.min(4, f.box + 1);
+      f.box = isNew && ms <= KNOWN_MS ? 3 : Math.min(4, f.box + 1);
       f.wrongGate = null;
       if (ms <= MASTER_MS && f.streakSession !== d.session) {
         f.streak = f.streakSession === d.session - 1 || f.streak === 0 ? f.streak + 1 : 1;

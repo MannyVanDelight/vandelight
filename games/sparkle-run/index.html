@@ -48,6 +48,10 @@
     font-weight: 900; font-size: 17px; display: flex; align-items: center; gap: 6px;
     box-shadow: 0 2px 8px rgba(80, 40, 140, .15);
   }
+  .apl { display: inline-block; width: 15px; height: 15px; margin: 0 1px; border-radius: 50% 50% 46% 46%; background: rgba(120, 90, 150, .25); vertical-align: middle; }
+  .apl.on { background: radial-gradient(circle at 35% 30%, #fff6c4, #ffcc33 45%, #d98e00); box-shadow: 0 0 6px rgba(255, 190, 40, .8); }
+  .mn { display: inline-block; width: 15px; height: 15px; margin-left: 4px; border-radius: 50%; box-shadow: inset -5px -2px 0 0 rgba(120, 90, 150, .25); vertical-align: middle; transform: rotate(-20deg); }
+  .mn.on { box-shadow: inset -5px -2px 0 0 #a9bfff; filter: drop-shadow(0 0 4px #b9c9ff); }
   .gem { width: 18px; height: 18px; background: linear-gradient(135deg, #8ff3ff, #b58bff); clip-path: polygon(50% 0, 100% 38%, 50% 100%, 0 38%); }
   #mathbadge { font-size: 14px; padding: 5px 12px; color: #6b3fb0; }
   #mathbadge b { font-size: 16px; }
@@ -139,6 +143,24 @@
   #how .tile b { color: #8a3fd0; }
   #how .keys { font-size: 13px; color: #7a6a95; margin: 0 0 8px; }
 
+  #levels, #done { background: rgba(120, 90, 170, .35); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+  #levels .card, #done .card { max-width: 760px; }
+  #levels .list { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 10px 0; }
+  .lvl { border: 0; border-radius: 20px; padding: 12px 10px; background: #f6f0ff; color: #4a2f73; font: inherit; text-align: center; box-shadow: 0 4px 0 rgba(90,50,140,.18); }
+  .lvl:active { transform: translateY(3px); }
+  .lvl .n { display: block; font-size: 26px; font-weight: 900; background: linear-gradient(90deg, #ff5c8a, #b98cff, #4fc3f7); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lvl .t { display: block; font-size: 17px; font-weight: 900; }
+  .lvl .s { display: block; font-size: 13px; font-weight: 700; color: #7a6a95; margin: 2px 0 4px; }
+  .lvl .p b { color: #3faa5c; margin-left: 6px; }
+  .lvl.practice { background: #eef9ea; }
+  .lvl.locked { opacity: .45; }
+  .lvl.locked .n { filter: grayscale(1); }
+  #levels .sub { margin: 0; color: #7a6a95; font-weight: 800; }
+  #done h2 { font-size: 34px; margin: 0; background: linear-gradient(90deg, #ff5c8a, #ffb35c, #6bdc6b, #4fc3f7, #9b7bff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  #done .stats { display: flex; gap: 10px; justify-content: center; margin: 12px 0; flex-wrap: wrap; }
+  #done .big-pill { font-size: 20px; padding: 8px 16px; background: #f6f0ff; }
+  #done .big-pill .apl, #done .big-pill .mn { width: 22px; height: 22px; }
+
   /* Grown-ups screen */
   #parent .card { max-width: 760px; text-align: left; }
   #parent h3 { margin: 12px 0 6px; font-size: 16px; }
@@ -186,6 +208,7 @@
 
 <div id="stats">
   <div class="pill"><span class="gem"></span><span id="gems">0</span></div>
+  <div class="pill" id="applepill"><i class="apl"></i><i class="apl"></i><i class="apl"></i><i class="mn" hidden></i></div>
   <div class="pill" id="mathbadge" hidden>× Rainbow Gates · <b id="facts-today">0</b>&nbsp;today</div>
 </div>
 <div id="hud">
@@ -226,7 +249,25 @@
     <button id="btn-sound" class="soft">Sound on</button>
     <button id="btn-dashmode" class="soft">Dash button: hidden</button>
     <button id="btn-restart" class="soft">↺ Start over</button>
-    <button id="btn-menu" class="soft">⌂ Change mode</button>
+    <button id="btn-menu" class="soft">⌂ Levels</button>
+  </div>
+</div>
+
+<div id="levels" class="overlay" hidden>
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:10px"><button class="soft back">‹ Back</button><h2 style="flex:1;margin:0">World 1 · Sunny Meadow</h2><span style="width:80px"></span></div>
+    <p class="sub"></p>
+    <div class="list"></div>
+  </div>
+</div>
+
+<div id="done" class="overlay" hidden>
+  <div class="card">
+    <h2>Hooray, Sparklemane!</h2>
+    <div class="stats"></div>
+    <button class="big next">Next level ▶</button><br>
+    <button class="soft replay">↺ Play again</button>
+    <button class="soft levels">⌂ Levels</button>
   </div>
 </div>
 
@@ -234,12 +275,18 @@
   <div class="card">
     <h2>How to play</h2>
     <div class="grid">
+      <div class="tile">Help <b>Sparklemane</b> the unicorn reach the rainbow star at the end of each level.</div>
       <div class="tile"><b>Run</b> with the arrows on the left.</div>
       <div class="tile"><b>Jump</b> with the round button on the right. Hold it to jump higher.</div>
       <div class="tile"><b>Rainbow Dash:</b> press Jump and slide your thumb the way you want to zoom. Or swipe anywhere on the right side.</div>
       <div class="tile">A <b>grey mane</b> means your dash is used. Land, touch a crystal or open a gate to fill it again.</div>
       <div class="tile"><b>Rainbow Gates:</b> jump into the bubble with the right answer to open the gate. A wrong one just gives you a hint.</div>
       <div class="tile"><b>Wishing wells</b> save your spot. No lives to lose: you pop right back.</div>
+      <div class="tile"><b>Pink clouds</b> bounce you up. Hold Jump while you land on one to go extra high.</div>
+      <div class="tile"><b>Grey clouds</b> wobble and drop a moment after you land. Keep moving! They come back.</div>
+      <div class="tile"><b>Cracked crystal</b> breaks when you Rainbow Dash into it. There is always something behind it.</div>
+      <div class="tile">Grumpy <b>bees, puffballs and rain clouds</b>: hop on them or dash through them to cheer them up. Stay out of the rain!</div>
+      <div class="tile">Find <b>3 golden apples</b> and the hidden <b>moon shard</b> in every level.</div>
     </div>
     <p class="keys">Keyboard: ← → or A D to run · Space to jump · Shift or X to dash (hold ↑ ↓ to aim) · ↓ + Space drops through clouds · ` opens the tuning panel</p>
     <button id="btn-how-close" class="big">Got it!</button>
@@ -258,6 +305,7 @@
         <h3>Settings</h3>
         <button class="soft opt-dash">Dash button</button>
         <button class="soft opt-sound">Sound</button>
+        <button class="soft opt-unlock">Levels</button>
         <button class="soft reset">Reset progress</button>
       </div>
       <div>

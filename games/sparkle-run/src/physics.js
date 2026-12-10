@@ -4,8 +4,12 @@
 
 import { PX } from './tuning.js';
 
-export const EMPTY = 0, SOLID = 1, ONEWAY = 2, HAZARD = 3;
-const KIND = { ground: SOLID, oneway: ONEWAY, bramble: HAZARD };
+export const EMPTY = 0, SOLID = 1, ONEWAY = 2, HAZARD = 3, BOUNCY = 4, CRUMBLE = 5, CRYSTAL = 6;
+const KIND = { ground: SOLID, oneway: ONEWAY, bramble: HAZARD, bouncyCloud: BOUNCY, crumbleCloud: CRUMBLE, crystalWall: CRYSTAL };
+// Walls you bump into (cracked crystal is solid until a dash breaks it)
+export const isSolid = (k) => k === SOLID || k === CRYSTAL;
+// Platforms that only catch you from above
+export const isPlatform = (k) => k === ONEWAY || k === BOUNCY || k === CRUMBLE;
 const EPS = 1e-4;
 
 export class TileWorld {
@@ -26,11 +30,28 @@ export class TileWorld {
     if (ty < 0 || ty >= this.h) return EMPTY;      // pits are open below
     return this.grid[ty * this.w + tx];
   }
+  set(tx, ty, k) {
+    if (tx >= 0 && tx < this.w && ty >= 0 && ty < this.h) this.grid[ty * this.w + tx] = k;
+  }
+  // Tiles of a kind inside a box, as [tx, ty] pairs.
+  tilesIn(x0, y0, x1, y1, kind) {
+    const out = [];
+    for (let ty = Math.floor(y0 + EPS); ty <= Math.floor(y1 - EPS); ty++)
+      for (let tx = Math.floor(x0 + EPS); tx <= Math.floor(x1 - EPS); tx++)
+        if (this.get(tx, ty) === kind) out.push([tx, ty]);
+    return out;
+  }
   // Is any SOLID tile inside the box?
   boxSolid(x0, y0, x1, y1) {
     for (let ty = Math.floor(y0 + EPS); ty <= Math.floor(y1 - EPS); ty++)
       for (let tx = Math.floor(x0 + EPS); tx <= Math.floor(x1 - EPS); tx++)
-        if (this.get(tx, ty) === SOLID) return true;
+        if (isSolid(this.get(tx, ty))) return true;
+    return false;
+  }
+  boxPlatform(x0, y0, x1, y1) {
+    for (let ty = Math.floor(y0 + EPS); ty <= Math.floor(y1 - EPS); ty++)
+      for (let tx = Math.floor(x0 + EPS); tx <= Math.floor(x1 - EPS); tx++)
+        if (isPlatform(this.get(tx, ty))) return true;
     return false;
   }
   boxHas(x0, y0, x1, y1, kind) {
@@ -44,7 +65,7 @@ export class TileWorld {
     const tx = Math.floor(x);
     for (let ty = Math.min(this.h - 1, Math.floor(y - EPS)); ty >= 0; ty--) {
       const k = this.get(tx, ty);
-      if (k === SOLID || k === ONEWAY) return ty + 1;
+      if (isSolid(k) || isPlatform(k)) return ty + 1;
     }
     return null;
   }
@@ -112,7 +133,7 @@ export function moveBody(world, b, dt, opts) {
     let blocked = world.boxSolid(b.x - b.hw, ny, b.x + b.hw, b.y);
     // One-way platforms only catch you from above.
     if (!blocked && !opts.dropThrough && b.y >= top - EPS && ny < top) {
-      blocked = world.boxHas(b.x - b.hw, ty, b.x + b.hw, ty + 1, ONEWAY);
+      blocked = world.boxPlatform(b.x - b.hw, ty, b.x + b.hw, ty + 1);
     }
     if (blocked) {
       b.y = top; b.vy = 0; res.landed = true;
@@ -130,9 +151,17 @@ export function supported(world, b, dropThrough) {
   const x0 = Math.floor(b.x - b.hw + EPS), x1 = Math.floor(b.x + b.hw - EPS);
   for (let tx = x0; tx <= x1; tx++) {
     const k = world.get(tx, y - 1);
-    if (k === SOLID || (k === ONEWAY && !dropThrough)) return true;
+    if (isSolid(k) || (isPlatform(k) && !dropThrough)) return true;
   }
   return false;
+}
+
+// Kinds of the tiles directly under the feet.
+export function under(world, b) {
+  const y = Math.round(b.y) - 1, out = [];
+  if (Math.abs(b.y - (y + 1)) > 0.002) return out;
+  for (let tx = Math.floor(b.x - b.hw + EPS); tx <= Math.floor(b.x + b.hw - EPS); tx++) out.push([tx, y, world.get(tx, y)]);
+  return out;
 }
 
 // Wall directly beside the body? -1 left, +1 right, 0 none.

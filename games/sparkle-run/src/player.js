@@ -3,7 +3,7 @@
 // that main.js turns into sound, particles and camera moves.
 
 import { tuning, toggles, derived } from './tuning.js';
-import { moveBody, supported, wallBeside, HAZARD } from './physics.js';
+import { moveBody, supported, wallBeside, under, HAZARD, SOLID, ONEWAY, BOUNCY, CRUMBLE, CRYSTAL, isSolid, isPlatform } from './physics.js';
 
 const approach = (v, target, delta) =>
   v < target ? Math.min(v + delta, target) : Math.max(v - delta, target);
@@ -213,6 +213,14 @@ export class Player {
       if (this.vy < -maxFall) this.vy = -maxFall;
     }
 
+    // Rainbow Charge breaks cracked crystal walls ahead of it.
+    if (this.dashing) {
+      const r = tuning.dashSpeed * dt + 0.1, dx = this.dashDir.x * r, dy = this.dashDir.y * r;   // a full step ahead
+      const hits = this.world.tilesIn(this.x - this.hw + Math.min(0, dx), this.y + Math.min(0, dy),
+        this.x + this.hw + Math.max(0, dx), this.y + this.h + Math.max(0, dy), CRYSTAL);
+      if (hits.length) this.emit('breakCrystal', { tiles: hits });
+    }
+
     // ---- Move ----
     const wasGrounded = this.grounded;
     const fallSpeed = -this.vy;
@@ -231,6 +239,16 @@ export class Player {
       if (this.firmGround()) { this.safe = { x: this.x, y: this.y }; this.bounceCount = 0; }
       if (!this.dashing) this.refillDash('ground');
       if (!wasGrounded) this.emit('land', { speed: fallSpeed, x: this.x, y: this.y });
+      const feet = under(this.world, this);
+      const crumble = feet.filter(t => t[2] === CRUMBLE);
+      if (crumble.length) this.emit('crumble', { tiles: crumble });
+      if (this.vy <= 0 && feet.some(t => t[2] === BOUNCY) && !feet.some(t => isSolid(t[2]))) {
+        // (also when walking onto a cloud, not only when landing on it)
+        // Bouncy cloud: boing! Hold Jump for an extra-high bounce.
+        const v = input.jumpHeld ? d.bounceHighVelocity : d.bounceVelocity;
+        this.launch(v, 'bounce');
+        this.emit('bounce', { x: this.x, y: this.y, tiles: feet.filter(t => t[2] === BOUNCY) });
+      }
     }
 
     // ---- Hazards & pits ----
@@ -270,8 +288,8 @@ export class Player {
     let one = false;
     for (let tx = x0; tx <= x1; tx++) {
       const k = this.world.get(tx, ty);
-      if (k === 1) return false;
-      if (k === 2) one = true;
+      if (isSolid(k)) return false;
+      if (isPlatform(k)) one = true;
     }
     return one;
   }
@@ -280,7 +298,8 @@ export class Player {
   firmGround() {
     const ty = Math.round(this.y) - 1;
     for (let tx = Math.floor(this.x - 1.2); tx <= Math.floor(this.x + 1.2); tx++) {
-      if (this.world.get(tx, ty) !== 1 && this.world.get(tx, ty) !== 2) return false;
+      const k = this.world.get(tx, ty);
+      if (k !== SOLID && k !== ONEWAY && k !== BOUNCY) return false;   // crumbling clouds are not safe spots
       if (this.world.get(tx, ty + 1) === HAZARD) return false;
     }
     return true;

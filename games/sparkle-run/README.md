@@ -4,9 +4,11 @@ A relaxed, kid-friendly 2.5D jump-and-run starring a unicorn, built from the
 Starmane handover, with a built-in times-tables mode (**Rainbow Gates**). It runs
 fully offline on iPhone in landscape once it has been opened once.
 
-**Current stage:** the movement sandbox (milestone 1), plus the 2.5D look
-(milestone 3) and Math Mode (milestone 4), all in one test level with four
-Rainbow Gates.
+The unicorn is called **Sparklemane**.
+
+**Current stage:** the first three levels of World 1 (Sunny Meadow), each with a
+finish, 100 gems, 3 golden apples, a hidden moon shard, friendly opponents and
+four Rainbow Gates. The movement sandbox stays in as the **Practice field**.
 
 ## Put it on your iPhone
 
@@ -21,7 +23,7 @@ Service workers need https, so the game has to be hosted once:
 4. Start it from the Home Screen icon. From now on it works in airplane mode.
 
 After uploading a changed file, bump `VERSION` in `sw.js` (for example
-`sparkle-run-v2`) so phones pick up the new files. Any new file must also be
+`sparkle-run-v4`) so phones pick up the new files. Any new file must also be
 added to `FILES` in `sw.js`.
 
 Opening `index.html` straight from disk doesn't work, because browsers block
@@ -30,12 +32,14 @@ folder (for example `python3 -m http.server`) and open `http://localhost:8000`.
 
 ## Two modes
 
-The title screen offers both:
+The title screen offers both. After choosing a mode, pick a level. Level 1-1 and
+the Practice field are always open; each level opens the next one when you
+reach its finish (or open them all on the grown-ups screen).
 
 - **Adventure:** normal platforming. Brambles and pits poof the unicorn back to the
   last wishing well in under half a second. No lives, no game over. The Rainbow
   Gates stand open.
-- **Rainbow Gates:** the same level, but each gate is closed by a times-table
+- **Rainbow Gates:** the same levels, but each gate is closed by a times-table
   question. The unicorn can't be hurt: brambles bounce it back with a boing, and a
   cloud catches it over pits and floats it back to the last safe ledge.
 
@@ -52,9 +56,15 @@ The title screen offers both:
 
 ### The times-tables engine
 
-- Only the tables chosen on the grown-ups screen are asked (default 2, 5, 10).
-- Four "learning" facts at a time, smallest first. A fact leaves the set after 3
-  right first tries, and a new one joins.
+- Only the tables chosen on the grown-ups screen are asked (default: all of 1–12,
+  each up to × 12).
+- Facts come easiest first, by table: × 1, × 10, × 2, × 5, × 11, × 3, × 4, × 9,
+  × 6, × 8, × 7, × 12.
+- A new fact answered right on the first try within 4 seconds counts as already
+  known and skips ahead to a later review (box 3), so known facts don't hold up
+  the new ones.
+- Four "learning" facts at a time. A fact leaves the set after 3 right first
+  tries, and a new one joins.
 - Spaced repetition (Leitner boxes 0–4): right first try moves a fact up a box,
   wrong sends it back to box 0. Box 3 comes back after 2 sessions, box 4 after 4.
 - Each gate picks about 60 % learning facts, 30 % reviews that are due and 10 %
@@ -74,6 +84,7 @@ On the title screen, **hold "Grown-ups" for 3 seconds**. In there:
   green ✓ = mastered (faded cells are outside the chosen tables)
 - today's facts practised, newly mastered facts and the tricky list
 - show or hide the dash button, sound on or off
+- open all levels at once, or open them one by one
 - reset progress (tap twice to confirm)
 
 ## Controls
@@ -87,13 +98,39 @@ Hold the phone sideways. If it's upright, the game pauses and asks you to turn i
 | Rainbow Dash | Press Jump and slide your thumb the way you want to dash (8 directions). Swiping anywhere on the right half works too | Shift or X (hold ↑ ↓ to aim) |
 | Dash button (optional) | Tap = dash forward; drag it to aim in any of 8 directions. Turn it on in the pause menu or on the grown-ups screen | – |
 | Drop through a cloud | – | ↓ + Space |
-| Pause, change mode | ❚❚ button, top right | – |
+| Pause, levels | ❚❚ button, top right | – |
 | Tuning panel | ⚙ button, top right | ` key |
 
 The mane shows whether a dash is ready: full rainbow means ready, grey means
 used. It refills on landing, at a crystal, on a spring or when a gate opens.
 
-## The sandbox level
+## World 1: Sunny Meadow
+
+Each level has one new idea, introduced safely first, then used in harder ways,
+then with a twist, and finally an easy victory lap to the finish (a big rainbow
+ring with a star). Wishing wells save your spot about every 20 seconds.
+
+| Level | New idea | Secrets |
+|---|---|---|
+| 1-1 Puffcloud Meadow | **Pink bouncy clouds** launch you 5 tiles up; hold Jump as you land on one for 8. A tall wall can only be bounced over. | An apple above the first wall, one on a sky shelf in the long cloud chain, one above the victory lap; the moon shard is up from a cloud on top of the tall wall |
+| 1-2 Crumble Clouds | **Grey clouds** wobble when you land and drop 0.45 s later, then puff back after 3 s. A crumbling staircase up a cliff. | Apples on high clouds; the moon shard is two crumble-cloud hops above the cliff |
+| 1-3 Crystal Hollow | **Cracked crystal** breaks when you Rainbow Dash into it (any direction, down too), plus **springs**. | An apple in a room under a crystal floor (dash down), one on a shelf above a spring, one behind a crystal block; the moon shard sits in a crystal block on a high ledge |
+
+**Opponents** (never scary, nothing to lose):
+
+- **Sleepy bees** float left-right or up-down.
+- **Grumpy puffballs** waddle along the ground and turn at walls and edges.
+- **Grumpy rain clouds** drift overhead and rain every few seconds (they go darker
+  and wobble just before). The rain is what to avoid; the cloud itself is soft.
+
+Touching a bee or puffball, or standing in the rain, poofs you back to the last
+wishing well (in Rainbow Gates mode it just bounces you back). Hop on any of
+them, or Rainbow Dash through them, and they cheer up, float away and give a gem.
+
+The level files are made by `tools/make_levels.py` (run it from the game folder).
+It also checks every level has exactly 100 gems.
+
+## The Practice field (sandbox)
 
 Left to right, each section tests one thing:
 
@@ -144,7 +181,9 @@ manifest.webmanifest     Home Screen app settings (fullscreen, landscape)
 sw.js                    offline cache
 icons/                   app icons (180, 192, 512, maskable, apple-touch-icon)
 lib/three.module.min.js  Three.js r187 + GLTFLoader, bundled locally (no CDN)
-levels/sandbox.json      the test level, in the level format from handover §8
+levels/sandbox.json      the Practice field, in the level format from handover §8
+levels/w1-l1..l3.json    World 1 levels (made by tools/make_levels.py)
+tools/make_levels.py     builds the World 1 level files
 src/main.js              boot and game loop (fixed 60 Hz physics, interpolated drawing)
 src/tuning.js            every movement number, plus the debug panel slider ranges
 src/player.js            unicorn controller: run, jump, dash, coyote, buffer, abilities
@@ -157,23 +196,25 @@ src/particles.js         glowing star sparkles and soft dust
 src/save.js              localStorage, all wrapped in try/catch
 src/world/levelLoader.js builds the land, clouds, plants and the layered backdrop from a level file
 src/world/entities.js    wishing wells, springs, dash crystals
+src/world/tiles.js       bouncy clouds, crumble clouds, crystal walls
+src/world/enemies.js     bees, puffballs, rain clouds
+src/world/collectibles.js gems, golden apples, moon shard, the finish
+src/levels.js            level list, unlocking, saved best gems / apples / moon
 src/math/mathEngine.js   fact choice, spaced repetition, mastery, near-miss answers
 src/math/rainbowGate.js  the gate, its sign and the answer bubbles
 src/math/hints.js        draws the question, dot-grid and counting-ladder hints
-src/ui/                  rotate overlay, tuning panel, menus, grown-ups screen
+src/ui/                  rotate overlay, tuning panel, menus, level select, grown-ups screen
 ```
 
 ## What's next (handover milestones)
 
 1. ~~Movement sandbox~~ done
-2. Level loader + World 1 level 1 (Puffcloud Meadow): gems to collect, goal, more tile types
+2. ~~Level loader + World 1 level 1~~ done, with levels 1-2 and 1-3 too
 3. ~~2.5D dressing~~ first pass done: layered backdrop, soft land, sparkles. Still to come: foreground layer and wind-swept leaves
 4. ~~Math Mode~~ first pass done: Rainbow Gates with bubbles, hints, spaced repetition, grown-ups screen. Still to come: other gate types (stepping stones, missing factor, treasure chest, finale), number-pad answers, speedy star
 5. Offline packaging: manifest, service worker and icons are in; only the airplane-mode check on a phone is left
-6. World 1 content, world map, save slots, wardrobe, level editor
+6. Rest of World 1 (levels 1-4 to 1-6 and the castle), world map, save slots, wardrobe, level editor
 7. Worlds 2–4 + finale, abilities, Wish Stars, Night versions, Herd Replay
 8. Polish: music, juice, performance pass on a real iPhone
 
-Still open from the handover: the unicorn's name (placeholder **Pip**), the
-child's age and current times tables (these become default settings), and
-whether to add same-device co-op later.
+Still open from the handover: whether to add same-device co-op later.

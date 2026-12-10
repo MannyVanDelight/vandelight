@@ -1,4 +1,4 @@
-// Pip the unicorn (placeholder name). A rig built from primitives with toon
+// Sparklemane the unicorn. A rig built from primitives with toon
 // shading. The group's origin is at the feet, facing +x.
 //
 // GLB swap slot (handover §3): drop a model at assets/models/unicorn.glb with

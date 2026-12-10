@@ -76,6 +76,26 @@ export class Sfx {
       case 'pop': this.tone(520, 0.12, { type: 'sine', vol: 0.12, slide: 0.6 }); this.puff(0.08, { freq: 1200, vol: 0.08 }); break;
       case 'whee': this.tone(330, 0.5, { type: 'sine', vol: 0.12, slide: 2 }); this.tone(495, 0.5, { type: 'sine', vol: 0.06, slide: 2, delay: 0.05 }); break;
       case 'click': this.tone(660, 0.05, { type: 'triangle', vol: 0.1 }); break;
+      case 'gem': {
+        // gems picked up in a quick row climb the scale
+        const n = this.note(5 + Math.min(9, arg.combo || 0), 5);
+        this.tone(n, 0.12, { type: 'triangle', vol: 0.08 }); this.tone(n * 2, 0.1, { vol: 0.03, delay: 0.03 }); break;
+      }
+      case 'apple':
+        [0, 2, 4, 7, 9, 10].forEach((s, i) => this.tone(this.note(s + 5, 5), 0.22, { type: 'triangle', vol: 0.09, delay: i * 0.05 })); break;
+      case 'moon':
+        [0, 4, 7, 12].forEach((s, i) => this.tone(392 * Math.pow(2, s / 12), 0.8, { vol: 0.07, delay: i * 0.12 }));
+        this.puff(0.8, { freq: 5000, vol: 0.05, q: 2, sweep: 0.6 }); break;
+      case 'stomp': this.tone(300, 0.14, { type: 'triangle', vol: 0.16, slide: 2.4 }); this.tone(this.note(7, 5), 0.2, { vol: 0.06, delay: 0.08 }); break;
+      case 'bounce': this.tone(180, 0.3, { type: 'sine', vol: 0.22, slide: arg.high ? 4 : 2.8 }); this.puff(0.1, { freq: 700, vol: 0.08 }); break;
+      case 'crumble': this.puff(0.25, { freq: 500, vol: 0.12, q: 0.8, sweep: 0.5 }); break;
+      case 'shatter':
+        this.puff(0.35, { freq: 5200, vol: 0.18, q: 1.5, sweep: 0.4 });
+        [9, 7, 4, 2].forEach((s, i) => this.tone(this.note(s + 5, 6), 0.15, { vol: 0.05, delay: i * 0.03 })); break;
+      case 'fanfare':
+        [[0, 0], [4, 0.14], [7, 0.28], [12, 0.42]].forEach(([s, d]) => this.tone(261.63 * Math.pow(2, (s + 12) / 12), 0.3, { type: 'triangle', vol: 0.11, delay: d }));
+        [0, 4, 7, 12].forEach((s) => this.tone(261.63 * Math.pow(2, (s + 12) / 12), 1.1, { type: 'triangle', vol: 0.07, delay: 0.6 }));
+        [0, 2, 4, 5, 7, 9].forEach((s, i) => this.tone(this.note(s + 10, 5), 0.18, { vol: 0.05, delay: 0.75 + i * 0.06 })); break;
     }
   }
 }
