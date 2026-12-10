@@ -3,6 +3,7 @@
 // that main.js turns into sound, particles and camera moves.
 
 import { tuning, toggles, derived } from './tuning.js';
+import { railY, railS, railAt } from './world/rails.js';
 import { moveBody, supported, wallBeside, under, HAZARD, SOLID, ONEWAY, BOUNCY, CRUMBLE, CRYSTAL, isSolid, isPlatform } from './physics.js';
 
 const approach = (v, target, delta) =>
@@ -16,6 +17,7 @@ export class Player {
     this.h = 1.25;           // hitbox height
     this.checkpoint = { x: spawn.x, y: spawn.y };
     this.safeMode = false;   // Rainbow Gates mode: the unicorn cannot be hurt
+    this.rails = [];         // rainbow rails of the level (set by main.js)
     this.reset(spawn.x, spawn.y);
   }
 
@@ -40,12 +42,15 @@ export class Player {
     this.rescue = null;       // cloud ride back to safe ground (Rainbow Gates mode)
     this.safe = { x, y };     // last spot standing firmly on the ground
     this.bounceCount = 0;
+    this.rail = null;         // { r, s, dir, speed } while grinding a rainbow rail
+    this.railCool = 0;
     this.lastJump = '';       // for the debug readout: normal / coyote / buffered / double / wall-kick
   }
 
   get state() {
     if (this.dead) return 'poof';
     if (this.rescue) return 'fall';
+    if (this.rail) return 'run';
     if (this.dashing) return 'dash';
     if (this.grounded) return Math.abs(this.vx) > 0.3 ? 'run' : 'idle';
     if (this.sliding) return 'slide';
@@ -111,6 +116,9 @@ export class Player {
       }
       return;
     }
+
+    if (this.railCool > 0) this.railCool -= dt;
+    if (this.rail && this.grind(dt, input, d)) return;
 
     // ---- Timers ----
     if (input.jumpPressed) {
@@ -251,6 +259,8 @@ export class Player {
       }
     }
 
+    if (!this.grounded && !this.dashing) this.catchRail();
+
     // ---- Hazards & pits ----
     const m = 0.15; // forgiving hazard box
     if (this.world.boxHas(this.x - this.hw + m, this.y + m, this.x + this.hw - m, this.y + this.h - m, HAZARD)) this.kill('hazard');
@@ -267,6 +277,49 @@ export class Player {
     this.grounded = false; this.coyote = 0; this.buffer = 0;
     this.rising = true; this.pendingCut = false; this.jumpHeldTime = 0;
     this.emit(kind, { x: this.x, y: this.y, how: this.lastJump });
+  }
+
+  // Land on a rainbow rail: the hooves crossed its top line this step.
+  catchRail() {
+    if (this.vy > 0 || this.railCool > 0) return;
+    for (const r of this.rails) {
+      const now = railY(r, this.x), before = railY(r, this.px);
+      if (now === null || before === null) continue;
+      if (this.py >= before - 0.05 && this.y <= now + 0.05) {
+        const dir = Math.abs(this.vx) > 0.5 ? Math.sign(this.vx) : this.facing;
+        this.rail = { r, s: railS(r, this.x), dir, speed: Math.max(Math.abs(this.vx), tuning.railSpeed) };
+        this.y = now; this.vy = 0; this.facing = dir; this.rising = false;
+        this.airJumps = 1; this.refillDash('rail');
+        this.emit('railOn', { x: this.x, y: this.y });
+        return;
+      }
+    }
+  }
+
+  // Slide along the rail. Returns true when the normal step should be skipped.
+  grind(dt, input, d) {
+    const g = this.rail, r = g.r;
+    const leave = (jump) => {
+      this.rail = null; this.railCool = 0.25;
+      this.emit('railOff', { x: this.x, y: this.y });
+      // Jumping off: the normal step below does it, as a coyote jump.
+      this.coyote = jump ? tuning.coyoteTime : 0;
+    };
+    if (input.dash) { leave(false); return false; }   // let the dash happen this step
+    if (input.jumpPressed) {
+      if (input.down) { leave(false); this.vy = -2; return false; }   // ↓ + Jump: drop off
+      leave(true); return false;
+    }
+    // Downhill speeds up, uphill slows a little.
+    const here = railAt(r, g.s);
+    g.speed = Math.min(tuning.railSpeed * 1.4, Math.max(tuning.railSpeed * 0.8, g.speed - here.dy * g.dir * 14 * dt));
+    g.s += g.dir * g.speed * dt;
+    const p = railAt(r, g.s);
+    this.x = p.x; this.y = p.y;
+    this.vx = p.dx * g.dir * g.speed; this.vy = p.dy * g.dir * g.speed;
+    this.grounded = false; this.coyote = tuning.coyoteTime;
+    if (g.s <= 0 || g.s >= r.len) leave(false);       // fly off the end with the speed you have
+    return true;
   }
 
   endDash() {

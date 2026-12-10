@@ -55,6 +55,46 @@ export class Sfx {
     return 261.63 * Math.pow(2, semis / 12);
   }
 
+  // ---- Music for the rhythm run: a cheerful loop, scheduled a little ahead ----
+  // Four bars of C – G – Am – F. Kick on the beat, hats between, bass and a
+  // pentatonic tune in eighth notes, so gem chimes always fit.
+  startMusic(bpm) {
+    if (!this.ctx) return;
+    this.stopMusic();
+    this.mus = { spb: 60 / bpm, t0: this.ctx.currentTime + 0.05, next: 0 };
+    this.musTimer = setInterval(() => this.scheduleMusic(), 40);
+  }
+
+  // Line the music up so that `beat` (may be fractional) is playing right now.
+  syncMusic(beat) {
+    if (!this.mus || !this.ctx) return;
+    this.mus.t0 = this.ctx.currentTime - beat * this.mus.spb;
+    this.mus.next = Math.max(0, Math.ceil(beat * 2));
+  }
+
+  stopMusic() { clearInterval(this.musTimer); this.musTimer = null; this.mus = null; }
+
+  scheduleMusic() {
+    const m = this.mus, ctx = this.ctx;
+    if (!m || !ctx) return;   // (muted: tone() and puff() stay silent, the clock runs on)
+    const ROOTS = [0, 7, 9, 5];
+    const TUNE = [0, 2, 4, 2, 7, 4, 2, 4, 9, 7, 4, 7, 5, 4, 2, 0];
+    while (m.t0 + m.next * m.spb / 2 < ctx.currentTime + 0.2) {
+      const n = m.next++, delay = Math.max(0, m.t0 + n * m.spb / 2 - ctx.currentTime);
+      const beat = n / 2, bar = Math.floor(beat / 4) % 4, root = ROOTS[bar];
+      if (n % 2 === 0) {
+        this.tone(140, 0.16, { type: 'sine', vol: 0.32, slide: 0.3, delay });                 // kick
+        this.tone(65.41 * Math.pow(2, root / 12), m.spb * 0.9, { type: 'triangle', vol: 0.16, delay });   // bass
+      } else {
+        this.puff(0.05, { freq: 7000, vol: 0.06, q: 0.8, sweep: 0.9, delay });                // hat
+      }
+      if (beat % 4 === 2) this.puff(0.12, { freq: 1800, vol: 0.1, q: 0.6, sweep: 0.5, delay }); // clap
+      const step = TUNE[n % 16] + (bar === 2 ? -2 : 0);
+      if (n % 4 !== 3) this.tone(this.note(Math.max(0, step / 2 | 0) + 5, 5) * Math.pow(2, (root % 12 === 9 ? -3 : 0) / 12), m.spb * 0.45,
+        { type: 'triangle', vol: 0.05, delay });
+    }
+  }
+
   play(name, arg = {}) {
     switch (name) {
       case 'jump': this.tone(420, 0.16, { type: 'triangle', vol: 0.18, slide: 1.9 }); break;
@@ -75,6 +115,8 @@ export class Sfx {
         [0, 2, 4, 5, 7].forEach((s, i) => this.tone(this.note(s + 5, 5), 0.2, { vol: 0.07, delay: 0.12 + i * 0.06 })); break;
       case 'pop': this.tone(520, 0.12, { type: 'sine', vol: 0.12, slide: 0.6 }); this.puff(0.08, { freq: 1200, vol: 0.08 }); break;
       case 'whee': this.tone(330, 0.5, { type: 'sine', vol: 0.12, slide: 2 }); this.tone(495, 0.5, { type: 'sine', vol: 0.06, slide: 2, delay: 0.05 }); break;
+      case 'railOn': this.tone(660, 0.18, { type: 'triangle', vol: 0.1, slide: 1.5 }); this.puff(0.2, { freq: 4000, vol: 0.08, q: 1.2 }); break;
+      case 'grind': this.puff(0.09, { freq: 3200 + Math.random() * 800, vol: 0.035, q: 2, sweep: 0.8 }); break;
       case 'click': this.tone(660, 0.05, { type: 'triangle', vol: 0.1 }); break;
       case 'gem': {
         // gems picked up in a quick row climb the scale
