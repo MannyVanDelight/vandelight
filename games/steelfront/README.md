@@ -28,8 +28,13 @@ It works offline once you've opened it, and you can add it to your home screen.
 | Tiger (P) | Heavy tank. Turret set far back, very thick armour, slow, 88 mm gun | Clear wave 18 in Endless |
 | Grille | Self-propelled gun. Lobs 150 mm shells over cover with a big splash (520 damage), 5 s reload, paper-thin armour | Clear wave 19 in Endless |
 | E-100 | Super-heavy tank. Monstrous 150 mm gun (520 damage), armour close to the Maus, slow | Defeat the wave 20 boss in Endless |
+| Renault FT | WWI light tank (France, 1917). First tank with a fully rotating turret; tiny, slow, 37 mm gun with a 0.9 s reload | Clear wave 21 in Endless |
 | IS-2 | Soviet heavy tank. Huge 122 mm gun (380 damage), slow reload | Clear wave 22 in Endless |
+| M4 Sherman | US medium tank (1942). Quick, gyro-stabilised 75 mm gun that settles fast, fast turret | Clear wave 23 in Endless |
+| Strv 103 | Swedish S-tank (1967). No turret: aim the whole tank, which pivots fast; 105 mm autoloader fires about once a second | Clear wave 24 in Endless |
 | Jagdtiger | Super-heavy tank destroyer. 128 mm gun (470 damage), the thickest front armour; aim with the hull | Defeat the wave 25 boss in Endless |
+| M1 Abrams | US main battle tank (1980). 120 mm gun with very fast shells (420 damage), very thick armour, fast | Clear wave 26 in Endless |
+| Ratte | Meme land cruiser. Two 280 mm naval guns fire together (700 splash damage each), 5,000 health, unbelievably slow | Defeat the wave 30 boss in Endless |
 
 Same rules as Skyfront:
 - Unlocked tanks stay in your garage for good.
@@ -76,4 +81,4 @@ steelfront/
 
 ## Tweaking
 
-In `index.html`, find `const UNLOCK_AT={1:13,2:6,3:8,4:1,5:9,6:10,7:4,8:14,9:7,10:2,11:15,12:5,13:16,14:11,15:3,16:17,17:18,18:19,19:20,20:12,22:21,25:22};`. Each pair is "wave cleared: tank number" (tank numbers are positions in the `TANKS` list, starting from 0 for the Panther). The garage lists tanks in unlock order automatically. Change the wave numbers to make unlocks come sooner or later. If you add a tank at a wave players have already passed, it is given to them automatically the next time they open the game. Tank stats are in the `TANKS` list just above it.
+In `index.html`, find `const UNLOCK_AT={1:13,2:6,3:8,4:1,5:9,6:10,7:4,8:14,9:7,10:2,11:15,12:5,13:16,14:11,15:3,16:17,17:18,18:19,19:20,20:12,21:23,22:21,23:24,24:25,25:22,26:26,30:27};`. Each pair is "wave cleared: tank number" (tank numbers are positions in the `TANKS` list, starting from 0 for the Panther). The garage lists tanks in unlock order automatically. Change the wave numbers to make unlocks come sooner or later. If you add a tank at a wave players have already passed, it is given to them automatically the next time they open the game. Tank stats are in the `TANKS` list just above it.
