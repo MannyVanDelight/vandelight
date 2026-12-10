@@ -9,13 +9,14 @@ import { FollowCam } from './camera.js';
 import { Input } from './input.js';
 import { Sfx } from './audio.js';
 import { Particles } from './particles.js';
-import { loadLevel, buildLevel, buildBackdrop } from './world/levelLoader.js';
+import { loadLevel, buildLevel, buildBackdrop, themeOf } from './world/levelLoader.js';
 import { buildEntities, stepEntities, animateEntities } from './world/entities.js';
 import { DynamicTiles } from './world/tiles.js';
 import { buildEnemies, stepEnemies, animateEnemies } from './world/enemies.js';
 import { buildCollectibles } from './world/collectibles.js';
-import { railData, buildRails } from './world/rails.js';
-import { recordRun, levelInfo } from './levels.js';
+import { railData, buildRails, buildCart } from './world/rails.js';
+import { buildMovers } from './world/movers.js';
+import { recordRun, worldOf } from './levels.js';
 import { initLevelSelect } from './ui/levelSelect.js';
 import { MathEngine, ALL_TABLES } from './math/mathEngine.js';
 import { RainbowGate } from './math/rainbowGate.js';
@@ -38,7 +39,8 @@ async function boot() {
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#a9dcff');
-  scene.add(new THREE.HemisphereLight('#fff6fb', '#9fc77f', 0.85));
+  const hemi = new THREE.HemisphereLight('#fff6fb', '#9fc77f', 0.85);
+  scene.add(hemi);
   const sun = new THREE.DirectionalLight('#fff1dc', 1.5);
   sun.position.set(-8, 14, 12);
   scene.add(sun);
@@ -48,9 +50,16 @@ async function boot() {
   const rim = new THREE.DirectionalLight('#c9b8ff', 1.1);   // cool back light outlines shapes
   rim.position.set(6, 6, -10);
   scene.add(rim);
+  // Dark caves: a warm glow around Sparklemane, and a few lights that hop to the nearest glowing mushrooms
+  const lantern = new THREE.PointLight('#fff0c8', 0, 11, 1.2);
+  scene.add(lantern);
+  const shroomLights = Array.from({ length: 5 }, () => { const l = new THREE.PointLight('#7fe8ff', 0, 8, 1.3); scene.add(l); return l; });
+  const cart = buildCart();
+  cart.visible = false;
+  scene.add(cart);
 
   // ---- Level: everything a level builds lives under levelRoot, so it can be thrown away ----
-  let levelId = null, level, world, levelRoot = null, backdrop, entities = [], spawn, gates = [], tiles, enemies, items;
+  let levelId = null, level, world, levelRoot = null, backdrop, entities = [], spawn, gates = [], tiles, enemies, items, moving;
   const disposeTree = (root) => root.traverse((o) => {
     o.geometry?.dispose();
     for (const m of [].concat(o.material || [])) { for (const v of Object.values(m)) if (v && v.isTexture) v.dispose(); m.dispose(); }
@@ -75,8 +84,17 @@ async function boot() {
     buildRails(rails, world, levelRoot);
     player = new Player(world, spawn, emit);
     player.rails = rails;
+    moving = buildMovers(level, world, levelRoot);
+    player.movers = moving.movers;
     document.body.classList.toggle('rhythm', !!level.rhythm);
-    window.sparkle = { player, toggles, cam, engine, gates, items, enemies, tiles, world };
+    // Light and abilities follow the world
+    const L = themeOf(level).light, dark = !!level.dark;
+    hemi.intensity = dark ? 0.07 : L.hemi; sun.intensity = dark ? 0 : L.sun; fill.intensity = dark ? 0.14 : L.fill; rim.intensity = dark ? 0.35 : L.rim;
+    hemi.groundColor.set(L.ground); scene.background.set(dark ? '#05030c' : L.bg);
+    lantern.intensity = dark ? 4 : level.theme === 'cave' ? 1.2 : 0;
+    shroomLights.forEach(l => (l.intensity = 0));
+    toggles.doubleJump = (level.world || 1) >= 2;
+    window.sparkle = { player, toggles, cam, engine, gates, items, enemies, tiles, world, moving };
   }
 
   // ---- Settings & progress ----
@@ -252,6 +270,16 @@ async function boot() {
         sfx.play('stomp'); addGems(1);
         sparks.burst(e.x, e.y, 18, { speed: 4, life: 0.6, size: 0.5, colors: ['#ffe066', '#ff9fd0', '#ffffff'] });
         break;
+      case 'icicleShake':
+        sfx.play('crumble');
+        break;
+      case 'icicleShatter':
+        sfx.play('shatter');
+        sparks.burst(e.x, e.y, 14, { speed: 4, life: 0.5, size: 0.45, g: 7, colors: ['#cdf6ff', '#ffffff', '#7ff0ff'] });
+        break;
+      case 'icicleBack':
+        sparks.burst(e.x, e.y - 0.5, 4, { speed: 1, life: 0.3, size: 0.3, colors: ['#cdf6ff'] });
+        break;
       case 'railOn':
         sfx.play('railOn');
         sparks.burst(e.x, e.y, 10, { speed: 3, life: 0.4, size: 0.45, colors: RAINBOW });
@@ -299,7 +327,7 @@ async function boot() {
     player.safeMode = mode === 'math';
     player.reset(spawn.x, spawn.y); cam.snap(player);
     for (const g of gates) g.reset(mode === 'math');
-    tiles.reset(); enemies.reset(); items.reset();
+    tiles.reset(); enemies.reset(); items.reset(); moving.reset();
     finishT = 0; finishRun = null;
     gems = 0; addGems(0); showFinds();
     badge.hidden = mode !== 'math';
@@ -319,6 +347,19 @@ async function boot() {
     resetLevel();
     setPaused('done', false); setPaused('title', false);
     document.body.classList.add('playing');
+    // A new world brings a new move: say so once
+    const w = worldOf(id);
+    if (w.ability && !settings.seen?.[w.n]) {
+      settings.seen = { ...settings.seen, [w.n]: true }; save('settings', settings);
+      toast(`New move: ${w.ability}!`, 'Press Jump again while you are in the air.');
+    } else if (level.rhythm) toast('Run to the music!', 'Sparklemane runs by herself. Jump where the gems arc.');
+    else if (level.dark) toast('It is dark in here', 'The glowing mushrooms show the way.');
+  };
+  const toastEl = document.getElementById('toast');
+  let toastTimer = null;
+  const toast = (big, small) => {
+    toastEl.innerHTML = `${big}<small>${small}</small>`; toastEl.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => (toastEl.hidden = true), 3800);
   };
   const levelSel = initLevelSelect({ settings, start, toTitle, click });
   initMenus({
@@ -366,6 +407,7 @@ async function boot() {
         player.step(STEP, inp);
         stepEntities(entities, player, STEP, emit);
         tiles.step(STEP, player, emit);
+        moving.step(STEP, player, emit);
         stepEnemies(enemies.list, player, STEP, enemyCtx);
         items.step(player, emit);
         gateCtx.now = now();
@@ -403,7 +445,7 @@ async function boot() {
     // Rhythm run: keep the music in step with where Sparklemane is on the beat grid
     if (level.rhythm) {
       const want = running && !items.goal?.reached && !player.dead;
-      if (want && !sfx.mus) { sfx.startMusic(level.rhythm.bpm); musicSync(); }
+      if (want && !sfx.mus) { sfx.startMusic(level.rhythm.bpm, level.rhythm.tune); musicSync(); }
       else if (!want && sfx.mus) sfx.stopMusic();
     } else if (sfx.mus) sfx.stopMusic();
     // Grinding: rainbow sparks off the rail and a soft hiss
@@ -437,6 +479,23 @@ async function boot() {
 
     animateEntities(entities, dt, time);
     tiles.animate(dt, time);
+    moving.animate(dt, time);
+    // Mine cart: under Sparklemane on a cart track, and while she jumps between tracks
+    cart.visible = !player.dead && (!!player.rail?.r.cart || player.cartAir);
+    if (cart.visible) {
+      cart.position.set(rx, ry, 0);
+      const d = player.rail ? Math.atan2(player.vy, player.vx) : Math.atan2(Math.max(-8, player.vy), 10) * 0.4;
+      cart.rotation.z += (d - cart.rotation.z) * Math.min(1, dt * 12);
+    }
+    if (lantern.intensity > 0) lantern.position.set(rx + player.facing * 0.6, ry + 1.6, 1.5);
+    if (moving.shrooms.length) {
+      const near = [...moving.shrooms].sort((a, b) => Math.abs(a.x - cam.x) - Math.abs(b.x - cam.x));
+      shroomLights.forEach((l, i) => {
+        const sh = near[i];
+        if (!sh || Math.abs(sh.x - cam.x) > 24) { l.intensity = 0; return; }
+        l.color.set(sh.color); l.intensity = 2.4; l.position.set(sh.x, sh.y + 0.6, 0.6);
+      });
+    }
     animateEnemies(enemies.list, dt, time);
     items.animate(dt, time);
     for (const g of gates) g.animate(dt, time);

@@ -18,6 +18,7 @@ export class Player {
     this.checkpoint = { x: spawn.x, y: spawn.y };
     this.safeMode = false;   // Rainbow Gates mode: the unicorn cannot be hurt
     this.rails = [];         // rainbow rails of the level (set by main.js)
+    this.movers = [];        // moving platforms (set by main.js; they move before the player)
     this.reset(spawn.x, spawn.y);
   }
 
@@ -42,7 +43,10 @@ export class Player {
     this.rescue = null;       // cloud ride back to safe ground (Rainbow Gates mode)
     this.safe = { x, y };     // last spot standing firmly on the ground
     this.bounceCount = 0;
+    this.bounceLate = 0;      // a moment after a low bounce when Jump still makes it high
     this.rail = null;         // { r, s, dir, speed } while grinding a rainbow rail
+    this.onMover = null;      // the moving platform being ridden
+    this.cartAir = false;     // flying with the mine cart between cart rails
     this.railCool = 0;
     this.lastJump = '';       // for the debug readout: normal / coyote / buffered / double / wall-kick
   }
@@ -118,6 +122,13 @@ export class Player {
     }
 
     if (this.railCool > 0) this.railCool -= dt;
+    // Ride a moving platform: move along with it
+    if (this.bounceLate > 0) this.bounceLate -= dt;
+    const ride = this.onMover;
+    if (ride) {
+      if (this.vy <= 0 && this.x + this.hw > ride.x0 && this.x - this.hw < ride.x1) { this.x += ride.dx; this.y = ride.top; }
+      else this.onMover = null;
+    }
     if (this.rail && this.grind(dt, input, d)) return;
 
     // ---- Timers ----
@@ -157,7 +168,13 @@ export class Player {
         this.dropThrough = 0.2; this.buffer = 0; this.grounded = false;
       } else {
         this.lastJump = !this.grounded ? 'coyote' : this.bufferAge > 0 ? 'buffered' : 'normal';
-        this.doJump(d.jumpVelocity, 'jump');
+        // Jump pressed on a bouncy cloud: the big bounce, not a small hop
+        const feet = this.grounded ? under(this.world, this) : [];
+        if (feet.some(t => t[2] === BOUNCY)) {
+          this.launch(d.bounceHighVelocity, 'bounce');
+          this.emit('bounce', { x: this.x, y: this.y, tiles: feet.filter(t => t[2] === BOUNCY) });
+          this.buffer = 0;
+        } else this.doJump(d.jumpVelocity, 'jump');
       }
     } else if (this.buffer > 0 && toggles.wallKick && !this.grounded && this.wallDir !== 0) {
       this.lastJump = 'wall-kick';
@@ -165,8 +182,11 @@ export class Player {
       this.vx = -this.wallDir * tuning.runSpeed;
       this.facing = -this.wallDir;
       this.kickLock = tuning.wallKickPush / tuning.runSpeed;
+    } else if (input.jumpPressed && this.bounceLate > 0) {
+      // Jump pressed a moment after a cloud boing: still the big bounce
+      this.vy = Math.max(this.vy, d.bounceHighVelocity); this.bounceLate = 0; this.buffer = 0;
     } else if (input.jumpPressed && toggles.doubleJump && !this.grounded &&
-               this.airJumps > 0 && !this.nearFloor()) {
+               this.airJumps > 0 && !this.nearFloor() && this.vy < d.doubleJumpVelocity) {
       // Close to the floor the buffered ground jump wins instead.
       this.airJumps--;
       this.lastJump = 'double';
@@ -193,6 +213,7 @@ export class Player {
         rate = (moveX !== 0 ? d.runAccel + d.runDecel : d.runDecel) * air;
       }
       this.vx = approach(this.vx, target, rate * dt);
+      if (this.cartAir) this.vx = tuning.cartSpeed;   // a jumping mine cart keeps rolling forward
 
       // ---- Variable jump height ----
       if (this.rising) {
@@ -231,6 +252,7 @@ export class Player {
 
     // ---- Move ----
     const wasGrounded = this.grounded;
+    const preY = this.y;
     const fallSpeed = -this.vy;
     const res = moveBody(this.world, this, dt, {
       corner: toggles.cornerCorrection ? tuning.cornerCorrection : 0,
@@ -242,6 +264,18 @@ export class Player {
     if (res.headBump) { this.rising = false; if (this.dashing) this.endDash(); }
 
     this.grounded = res.landed || (this.vy <= 0 && supported(this.world, this, this.dropThrough > 0));
+    // Moving platforms work like clouds: land on them from above
+    if (this.vy <= 0 && !this.dashing || this.dashing && this.dashDir.y < 0) {
+      for (const mv of this.movers) {
+        if (this.x + this.hw > mv.x0 + 0.05 && this.x - this.hw < mv.x1 - 0.05 && preY >= mv.top - Math.max(0, mv.dy) - 0.08 && this.y <= mv.top + 0.05 && this.dropThrough <= 0) {
+          if (this.dashing) this.endDash();
+          this.y = mv.top; this.vy = 0; this.grounded = true; this.onMover = mv;
+          break;
+        }
+      }
+    }
+    if (!this.grounded) this.onMover = null;
+    if (this.grounded) this.cartAir = false;
     if (this.grounded) {
       this.airJumps = 1;
       if (this.firmGround()) { this.safe = { x: this.x, y: this.y }; this.bounceCount = 0; }
@@ -255,6 +289,7 @@ export class Player {
         // Bouncy cloud: boing! Hold Jump for an extra-high bounce.
         const v = input.jumpHeld ? d.bounceHighVelocity : d.bounceVelocity;
         this.launch(v, 'bounce');
+        if (!input.jumpHeld) this.bounceLate = 0.15;
         this.emit('bounce', { x: this.x, y: this.y, tiles: feet.filter(t => t[2] === BOUNCY) });
       }
     }
@@ -283,13 +318,15 @@ export class Player {
   catchRail() {
     if (this.vy > 0 || this.railCool > 0) return;
     for (const r of this.rails) {
-      const now = railY(r, this.x), before = railY(r, this.px);
+      // (a jump that reaches the rail just as it starts or ends still counts)
+      const now = railY(r, this.x), before = railY(r, Math.min(r.x1, Math.max(r.x0, this.px)));
       if (now === null || before === null) continue;
       if (this.py >= before - 0.05 && this.y <= now + 0.05) {
-        const dir = Math.abs(this.vx) > 0.5 ? Math.sign(this.vx) : this.facing;
-        this.rail = { r, s: railS(r, this.x), dir, speed: Math.max(Math.abs(this.vx), tuning.railSpeed) };
+        const dir = r.cart ? 1 : Math.abs(this.vx) > 0.5 ? Math.sign(this.vx) : this.facing;
+        this.rail = { r, s: railS(r, this.x), dir, speed: r.cart ? tuning.cartSpeed : Math.max(Math.abs(this.vx), tuning.railSpeed) };
         this.y = now; this.vy = 0; this.facing = dir; this.rising = false;
         this.airJumps = 1; this.refillDash('rail');
+        this.safe = { x: this.x, y: this.y + 0.3 };   // Rainbow Gates mode: the rescue cloud brings you back here
         this.emit('railOn', { x: this.x, y: this.y });
         return;
       }
@@ -303,6 +340,7 @@ export class Player {
       this.rail = null; this.railCool = 0.25;
       this.emit('railOff', { x: this.x, y: this.y });
       // Jumping off: the normal step below does it, as a coyote jump.
+      this.cartAir = !!r.cart && jump;
       this.coyote = jump ? tuning.coyoteTime : 0;
     };
     if (input.dash) { leave(false); return false; }   // let the dash happen this step
@@ -312,7 +350,8 @@ export class Player {
     }
     // Downhill speeds up, uphill slows a little.
     const here = railAt(r, g.s);
-    g.speed = Math.min(tuning.railSpeed * 1.4, Math.max(tuning.railSpeed * 0.8, g.speed - here.dy * g.dir * 14 * dt));
+    if (r.cart) g.speed = tuning.cartSpeed;   // the mine cart rolls at a steady speed (it runs to the beat of the track)
+    else g.speed = Math.min(tuning.railSpeed * 1.4, Math.max(tuning.railSpeed * 0.8, g.speed - here.dy * g.dir * 14 * dt));
     g.s += g.dir * g.speed * dt;
     const p = railAt(r, g.s);
     this.x = p.x; this.y = p.y;
@@ -336,6 +375,7 @@ export class Player {
   }
 
   onOneWay() {
+    if (this.onMover) return true;    // moving platforms can be dropped through too
     const ty = Math.round(this.y) - 1;
     const x0 = Math.floor(this.x - this.hw), x1 = Math.floor(this.x + this.hw);
     let one = false;

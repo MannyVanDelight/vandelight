@@ -58,10 +58,11 @@ export class Sfx {
   // ---- Music for the rhythm run: a cheerful loop, scheduled a little ahead ----
   // Four bars of C – G – Am – F. Kick on the beat, hats between, bass and a
   // pentatonic tune in eighth notes, so gem chimes always fit.
-  startMusic(bpm) {
+  // tune 'cave' (Cave Beat): Am – F – G – Em with glassy bells and an echo.
+  startMusic(bpm, tune = 'meadow') {
     if (!this.ctx) return;
     this.stopMusic();
-    this.mus = { spb: 60 / bpm, t0: this.ctx.currentTime + 0.05, next: 0 };
+    this.mus = { spb: 60 / bpm, t0: this.ctx.currentTime + 0.05, next: 0, cave: tune === 'cave' };
     this.musTimer = setInterval(() => this.scheduleMusic(), 40);
   }
 
@@ -77,8 +78,9 @@ export class Sfx {
   scheduleMusic() {
     const m = this.mus, ctx = this.ctx;
     if (!m || !ctx) return;   // (muted: tone() and puff() stay silent, the clock runs on)
-    const ROOTS = [0, 7, 9, 5];
-    const TUNE = [0, 2, 4, 2, 7, 4, 2, 4, 9, 7, 4, 7, 5, 4, 2, 0];
+    const ROOTS = m.cave ? [9, 5, 7, 4] : [0, 7, 9, 5];
+    const TUNE = m.cave ? [4, 0, 2, 4, 7, 4, 2, 0, 9, 7, 4, 2, 4, 2, 0, -3]
+                        : [0, 2, 4, 2, 7, 4, 2, 4, 9, 7, 4, 7, 5, 4, 2, 0];
     while (m.t0 + m.next * m.spb / 2 < ctx.currentTime + 0.2) {
       const n = m.next++, delay = Math.max(0, m.t0 + n * m.spb / 2 - ctx.currentTime);
       const beat = n / 2, bar = Math.floor(beat / 4) % 4, root = ROOTS[bar];
@@ -90,7 +92,14 @@ export class Sfx {
       }
       if (beat % 4 === 2) this.puff(0.12, { freq: 1800, vol: 0.1, q: 0.6, sweep: 0.5, delay }); // clap
       const step = TUNE[n % 16] + (bar === 2 ? -2 : 0);
-      if (n % 4 !== 3) this.tone(this.note(Math.max(0, step / 2 | 0) + 5, 5) * Math.pow(2, (root % 12 === 9 ? -3 : 0) / 12), m.spb * 0.45,
+      if (m.cave) {
+        if (n % 4 !== 3) {
+          const f = 440 * Math.pow(2, (step + 3) / 12);
+          this.tone(f, m.spb * 0.6, { type: 'sine', vol: 0.06, delay });                          // bell
+          this.tone(f * 2, m.spb * 0.3, { type: 'sine', vol: 0.015, delay });
+          this.tone(f, m.spb * 0.5, { type: 'sine', vol: 0.02, delay: delay + m.spb * 0.75 });     // echo
+        }
+      } else if (n % 4 !== 3) this.tone(this.note(Math.max(0, step / 2 | 0) + 5, 5) * Math.pow(2, (root % 12 === 9 ? -3 : 0) / 12), m.spb * 0.45,
         { type: 'triangle', vol: 0.05, delay });
     }
   }
