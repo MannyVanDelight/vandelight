@@ -9,6 +9,8 @@ The unicorn is called **Sparklemane**.
 **Current stage:** all of World 1 (Sunny Meadow): five levels, each with a
 finish, 100 gems, 3 golden apples, a hidden moon shard, friendly opponents and
 four Rainbow Gates, plus the rhythm run **Meadow Beat** at the end. The movement sandbox stays in as the **Practice field**.
+Then all of **World 2 (Glimmer Caves)**: six cave levels that bring in the
+**double jump**, picked from a **world map**.
 
 ## Put it on your iPhone
 
@@ -135,6 +137,33 @@ one beat is 3 tiles and a full jump lasts about 2 beats. The music (drums, bass
 and a tune, all synthesized) follows Sparklemane's position, so after a poof it
 picks up in step again. It stops while paused.
 
+## The world map
+
+Levels are picked on a map: a path of numbered stops through the meadow (and
+through the caves for World 2). Tap a stop and Sparklemane trots there, then the
+level starts. Finishing a level opens the next stop; finishing 1-6 opens World 2
+(◀ ▶ at the top switch worlds). Apples and the moon shard you found show as dots
+under each stop. "Unlock all levels" on the Grown-ups screen opens everything.
+
+## World 2: Glimmer Caves
+
+A dark purple cave with glowing crystals and drifting light motes. From here on
+Sparklemane has the **double jump**: press Jump again in the air for a second
+jump (about 2.5 tiles more, so about 6 tiles high in total). The first time
+World 2 starts, a note explains it.
+
+| Level | New idea | Secrets |
+|---|---|---|
+| 2-1 Glow Grotto | **Double jump**: up ledges you can't reach with one jump, over wide gaps, then double jump plus **dash crystals** in the air. | An apple above the first high ledge, one on a high shelf, one above the victory hops; the moon shard behind a crystal wall (dash into it) |
+| 2-2 Drifting Crystals | **Floating crystal platforms** that glide sideways or up and down. Ride one up a cliff, hop between two over a pit, then a chain of three. The last one carries you across a long chasm; just stand on it and collect. | An apple off the top of the elevator, one above the first ledge, one above the long glide; the moon shard behind a crystal wall at the top of the cliff |
+| 2-3 Icicle Hall | **Icicles** wobble for half a second when you run under, then drop and grow back. Keep running and they miss. Then gaps under icicles, and grey crumble clouds over a pit. | An apple tucked under the ceiling, one above the crumble clouds, one above the victory hops; the moon shard behind a crystal door in the hall wall |
+| 2-4 Mushroom Dark | A **dark level**: Sparklemane carries a soft light and **glowing mushrooms** light the way. Steps, gaps and three floating platforms that move in step, so each one waits for you at the meeting point. | An apple above the steps, one above the floating platforms, one over the mushroom avenue; the moon shard behind a crystal wall |
+| 2-5 Crystal Mine | The World 2 set piece: a **mine cart** on rails. Land on the track to ride at a steady speed, jump over gaps and broken track, and the cart catches you on the next piece. | An apple over an upper track you jump up to, one above the last gap, one over the swoop to the station; the moon shard high above the hill (double jump off the cart) |
+| 2-6 Cave Beat | The second **rhythm run**, with a minor-key cave tune with bells. Double jumps on the beat up walls and over long gaps, big cloud bounces, sleeping bees and falling icicles. | An apple above the clouds (big bounce), two that need double jumps; the moon shard under the ceiling in the icicle hall |
+
+Pressing Jump while standing on a pink cloud now always gives the big bounce,
+and pressing it just after a small bounce still turns it into the big one.
+
 The level files are made by `tools/make_levels.py` (run it from the game folder).
 It also checks every level has exactly 100 gems.
 
@@ -191,7 +220,8 @@ icons/                   app icons (180, 192, 512, maskable, apple-touch-icon)
 lib/three.module.min.js  Three.js r187 + GLTFLoader, bundled locally (no CDN)
 levels/sandbox.json      the Practice field, in the level format from handover §8
 levels/w1-l1..l6.json    World 1 levels (made by tools/make_levels.py)
-tools/make_levels.py     builds the World 1 level files
+levels/w2-l1..l6.json    World 2 levels (made by tools/make_levels.py)
+tools/make_levels.py     builds the level files
 src/main.js              boot and game loop (fixed 60 Hz physics, interpolated drawing)
 src/tuning.js            every movement number, plus the debug panel slider ranges
 src/player.js            unicorn controller: run, jump, dash, coyote, buffer, abilities
@@ -205,14 +235,15 @@ src/save.js              localStorage, all wrapped in try/catch
 src/world/levelLoader.js builds the land, clouds, plants and the layered backdrop from a level file
 src/world/entities.js    wishing wells, springs, dash crystals
 src/world/tiles.js       bouncy clouds, crumble clouds, crystal walls
-src/world/rails.js       rainbow rails: shape, drawing, where the hooves slide
+src/world/rails.js       rainbow rails and mine-cart tracks: shape, drawing, where the hooves slide
+src/world/movers.js      floating crystal platforms, icicles, glowing mushrooms
 src/world/enemies.js     bees, puffballs, rain clouds
 src/world/collectibles.js gems, golden apples, moon shard, the finish
-src/levels.js            level list, unlocking, saved best gems / apples / moon
+src/levels.js            worlds and level list, map positions, unlocking, saved best gems / apples / moon
 src/math/mathEngine.js   fact choice, spaced repetition, mastery, near-miss answers
 src/math/rainbowGate.js  the gate, its sign and the answer bubbles
 src/math/hints.js        draws the question, dot-grid and counting-ladder hints
-src/ui/                  rotate overlay, tuning panel, menus, level select, grown-ups screen
+src/ui/                  rotate overlay, tuning panel, menus, world map, grown-ups screen
 ```
 
 ## What's next (handover milestones)
@@ -222,8 +253,8 @@ src/ui/                  rotate overlay, tuning panel, menus, level select, grow
 3. ~~2.5D dressing~~ first pass done: layered backdrop, soft land, sparkles. Still to come: foreground layer and wind-swept leaves
 4. ~~Math Mode~~ first pass done: Rainbow Gates with bubbles, hints, spaced repetition, grown-ups screen. Still to come: other gate types (stepping stones, missing factor, treasure chest, finale), number-pad answers, speedy star
 5. Offline packaging: manifest, service worker and icons are in; only the airplane-mode check on a phone is left
-6. ~~World 1 levels and rhythm run~~ done. Still to come: world map, save slots, wardrobe, level editor, Night versions (the moon shards)
-7. Worlds 2–4 + finale, abilities, Wish Stars, Night versions, Herd Replay
+6. ~~World 1 levels and rhythm run~~ done, ~~world map~~ done. Still to come: save slots, wardrobe, level editor, Night versions (the moon shards)
+7. ~~World 2 with the double jump~~ done. Still to come: Worlds 3–4 + finale (wall kick, glide), Wish Stars, Night versions, Herd Replay
 8. Polish: music, juice, performance pass on a real iPhone
 
 Still open from the handover: whether to add same-device co-op later.

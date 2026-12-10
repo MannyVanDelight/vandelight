@@ -14,6 +14,24 @@ export async function loadLevel(id) {
 }
 
 const FRONT = 0.9, BACK = -5;          // land depth (z)
+
+// Per-world colours. meadow = World 1, cave = World 2 (Glimmer Caves).
+// light: hemisphere, sun, fill, rim intensities and sky colour for main.js.
+export const THEMES = {
+  meadow: {
+    earth: { h: 0.03, hd: -0.06, s: 0.5, l: 0.64 }, grass: { h: 0.28, s: 0.62, l: 0.4 }, drip: '#7fcf5f', tuft: '#68c34f',
+    flowers: ['#ff8fc0', '#fff07a', '#ffffff', '#c7a6ff', '#ffb36b'], flowerGlow: 0, shroom: '#ff7f9e', shroomGlow: 0,
+    pebbles: ['#9fe8ff', '#ffc6e6', '#e9c9b5'], chasm: ['#7a5aa0', '#1d1233'], bramble: '#9b6bd6',
+    light: { hemi: 0.85, sun: 1.5, fill: 1.1, rim: 1.1, bg: '#a9dcff', ground: '#9fc77f' },
+  },
+  cave: {
+    earth: { h: 0.72, hd: 0.04, s: 0.28, l: 0.5 }, grass: { h: 0.47, s: 0.55, l: 0.42 }, drip: '#4fd1c5', tuft: '#3fb3a8',
+    flowers: ['#7ff0ff', '#c9a2ff', '#ff9fd6', '#9fffe0'], flowerGlow: 0.8, shroom: '#59e3ff', shroomGlow: 1.1,
+    pebbles: ['#7ff0ff', '#e0a6ff', '#9c8fc0'], chasm: ['#3a2a6a', '#06030f'], bramble: '#5b7bd6',
+    light: { hemi: 0.55, sun: 0.7, fill: 0.9, rim: 1.3, bg: '#1d1538', ground: '#3b2f66' },
+  },
+};
+export const themeOf = (level) => THEMES[level.theme] || THEMES.meadow;
 const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
 export const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0, ...o });
@@ -63,12 +81,13 @@ export function buildLevel(level) {
   const group = new THREE.Group();
   const W = world.w, H = world.h;
   const solid = (x, y) => world.get(x, y) === SOLID && x >= 0 && x < W;
+  const T = themeOf(level);
 
   // ---- Earth: one box per horizontal run, coloured by world height ----
   const earth = [];
   const earthCol = (c, x, y, z) => {
     const depth = Math.min(1.4, Math.max(0, 1 - y / 12));
-    c.setHSL(0.03 - depth * 0.06 + Math.sin(y * 1.7 + x * 0.15) * 0.006, 0.5 - depth * 0.12, 0.64 - depth * 0.2);
+    c.setHSL(T.earth.h + depth * T.earth.hd + Math.sin(y * 1.7 + x * 0.15) * 0.006, T.earth.s - depth * 0.12, T.earth.l - depth * 0.2);
     // soft strata bands
     c.offsetHSL(0, 0, Math.sin(y * 3.1 + Math.sin(x * 0.4)) * 0.018);
     if (z < FRONT - 0.01) c.offsetHSL(0, 0, -0.07);   // sides/top slightly darker than the face
@@ -109,7 +128,7 @@ export function buildLevel(level) {
       g.translate((x0 + x) / 2, (top + DEEP) / 2, BACK + 0.05);
       chasm.push(paint(g, (c, gx, gy) => {
         const k = Math.max(0, Math.min(1, (top - gy) / 7));
-        c.set('#7a5aa0').lerp(new THREE.Color('#1d1233'), k);
+        c.set(T.chasm[0]).lerp(new THREE.Color(T.chasm[1]), k);
       }));
     }
   }
@@ -130,7 +149,7 @@ export function buildLevel(level) {
       const g = slab(w, 0.42, FRONT - BACK + 0.1, 0.2);
       g.translate((x0 + x) / 2 + (overR - overL) / 2, y + 0.71, (FRONT + BACK) / 2);
       grass.push(paint(g, (c, gx, gy, gz) => {
-        c.setHSL(0.28 + Math.sin(gx * 0.3) * 0.015, 0.62, 0.4 + (gy - (y + 0.71)) * 0.22 + (gz > 0 ? 0.03 : -0.04));
+        c.setHSL(T.grass.h + Math.sin(gx * 0.3) * 0.015, T.grass.s, T.grass.l + (gy - (y + 0.71)) * 0.22 + (gz > 0 ? 0.03 : -0.04));
       }));
       for (let tx = x0; tx < x; tx++) tops.push([tx, y + 1]);
       // grass drips hanging over the front edge
@@ -146,7 +165,7 @@ export function buildLevel(level) {
     items.forEach((it, i) => { place(tmp, it, i); tmp.updateMatrix(); m.setMatrixAt(i, tmp.matrix); });
     group.add(m); return m;
   };
-  const dripMesh = inst(new THREE.SphereGeometry(1, 10, 8), mat('#7fcf5f', { roughness: 0.75 }), drips, (o, [x, y, z, r]) => {
+  const dripMesh = inst(new THREE.SphereGeometry(1, 10, 8), mat(T.drip, { roughness: 0.75, emissive: T.flowerGlow ? T.drip : '#000000', emissiveIntensity: T.flowerGlow * 0.3 }), drips, (o, [x, y, z, r]) => {
     o.position.set(x, y, z); o.scale.set(r * 1.2, r * 1.5, r); o.rotation.set(0, 0, 0);
   });
   void dripMesh;
@@ -160,7 +179,7 @@ export function buildLevel(level) {
   const peb = inst(new THREE.IcosahedronGeometry(1, 1), mat('#ffffff', { roughness: 0.6 }), pebbles, (o, [x, y, k]) => {
     o.position.set(x, y, FRONT); o.scale.set(0.16 + k * 0.12, 0.12 + k * 0.08, 0.08); o.rotation.set(0, 0, k * 3);
   });
-  if (peb) pebbles.forEach(([, , k], i) => peb.setColorAt(i, col.set(k < 0.2 ? '#9fe8ff' : k < 0.35 ? '#ffc6e6' : '#e9c9b5').offsetHSL(0, 0, (k - 0.5) * 0.08)));
+  if (peb) pebbles.forEach(([, , k], i) => peb.setColorAt(i, col.set(k < 0.2 ? T.pebbles[0] : k < 0.35 ? T.pebbles[1] : T.pebbles[2]).offsetHSL(0, 0, (k - 0.5) * 0.08)));
 
   // ---- Flowers, tufts and mushrooms on top surfaces (mostly behind the play plane) ----
   const flowers = [], tufts = [], shrooms = [];
@@ -171,16 +190,17 @@ export function buildLevel(level) {
     if (r < 0.5) flowers.push([x + rnd(x * 2 + y) , y + 0.1, zBack, i]);
     if (rnd(x * 9 + y) < 0.35) flowers.push([x + rnd(x * 4 + y), y + 0.1, FRONT - 0.15, i + 7]);
     if (r > 0.45) tufts.push([x + rnd(x + 1), y + 0.1, -0.6 - rnd(x * 7) * 4]);
-    if (r > 0.93) shrooms.push([x + 0.5, y + 0.1, -2.5 - rnd(x) * 2]);
+    if (r > (T.shroomGlow ? 0.8 : 0.93)) shrooms.push([x + 0.5, y + 0.1, -2.5 - rnd(x) * 2]);
   });
-  const petal = inst(new THREE.SphereGeometry(1, 8, 6), mat('#ffffff', { roughness: 0.6 }), flowers, (o, [x, y, z, k]) => {
+  const petal = inst(T.flowerGlow ? new THREE.OctahedronGeometry(1, 0) : new THREE.SphereGeometry(1, 8, 6),
+    mat('#ffffff', { roughness: 0.6, emissive: '#ffffff', emissiveIntensity: T.flowerGlow * 0.35, flatShading: !!T.flowerGlow }), flowers, (o, [x, y, z, k]) => {
     const s = 0.1 + rnd(k) * 0.07; o.position.set(x, y + 0.22 + rnd(k * 3) * 0.15, z); o.scale.set(s, s * 0.7, s);
   });
-  if (petal) flowers.forEach(([, , , k], i) => petal.setColorAt(i, col.set(['#ff8fc0', '#fff07a', '#ffffff', '#c7a6ff', '#ffb36b'][Math.floor(rnd(k * 5) * 5)])));
-  inst(new THREE.ConeGeometry(0.09, 0.5, 5), mat('#68c34f', { roughness: 0.8 }), tufts.flatMap(t => [[...t, -0.3], [...t, 0], [...t, 0.3]]), (o, [x, y, z, a]) => {
+  if (petal) flowers.forEach(([, , , k], i) => petal.setColorAt(i, col.set(T.flowers[Math.floor(rnd(k * 5) * T.flowers.length)])));
+  inst(new THREE.ConeGeometry(0.09, 0.5, 5), mat(T.tuft, { roughness: 0.8 }), tufts.flatMap(t => [[...t, -0.3], [...t, 0], [...t, 0.3]]), (o, [x, y, z, a]) => {
     o.position.set(x + a * 0.25, y + 0.2, z); o.rotation.set(0, 0, a * 0.8); o.scale.set(1, 0.7 + Math.abs(a), 1);
   });
-  inst(new THREE.SphereGeometry(0.35, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), mat('#ff7f9e', { roughness: 0.5 }), shrooms, (o, [x, y, z]) => {
+  inst(new THREE.SphereGeometry(0.35, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), mat(T.shroom, { roughness: 0.5, emissive: T.shroom, emissiveIntensity: T.shroomGlow }), shrooms, (o, [x, y, z]) => {
     o.position.set(x, y + 0.35, z); o.scale.set(1, 0.8, 1);
   });
   inst(new THREE.CylinderGeometry(0.1, 0.13, 0.4, 8), mat('#fff3e6'), shrooms, (o, [x, y, z]) => { o.position.set(x, y + 0.18, z); });
@@ -209,7 +229,7 @@ export function buildLevel(level) {
   // ---- Brambles: round purple thorn bushes ----
   const brambles = [];
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (world.get(x, y) === HAZARD) brambles.push([x, y]);
-  inst(new THREE.IcosahedronGeometry(0.42, 1), mat('#9b6bd6', { roughness: 0.7, flatShading: true }), brambles, (o, [x, y]) => {
+  inst(new THREE.IcosahedronGeometry(0.42, 1), mat(T.bramble, { roughness: 0.7, flatShading: true }), brambles, (o, [x, y]) => {
     o.position.set(x + 0.5, y + 0.35, -0.1); o.scale.set(1.1, 0.85, 1.4);
   });
   const thorns = brambles.flatMap(([x, y], i) => Array.from({ length: 6 }, (_, j) => [x, y, j, i]));
@@ -224,6 +244,7 @@ export function buildLevel(level) {
 
 // ---- Backdrop: sky, sun, far mountains, castle, rainbow, hills, trees, clouds ----
 export function buildBackdrop(scene, level) {
+  if (level.theme === 'cave') return buildCaveBackdrop(scene, level);
   const [W] = level.size;
   const group = new THREE.Group();
   const horizon = new THREE.Color('#ffe6f2');
@@ -332,6 +353,79 @@ export function buildBackdrop(scene, level) {
         c.position.x += c.userData.speed * dt;
         if (c.position.x > W + 50) c.position.x = -40;
       }
+    },
+  };
+}
+
+// ---- Glimmer Caves backdrop: a deep cavern with glowing crystals ----
+function buildCaveBackdrop(scene, level) {
+  const [W, H] = level.size;
+  const group = new THREE.Group();
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(400, 24, 12), new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: level.dark   // Mushroom Dark: a much darker cave
+      ? { top: { value: new THREE.Color('#030208') }, mid: { value: new THREE.Color('#0a0718') }, bot: { value: new THREE.Color('#141029') } }
+      : { top: { value: new THREE.Color('#0b0720') }, mid: { value: new THREE.Color('#231a4a') }, bot: { value: new THREE.Color('#3d2f6e') } },
+    vertexShader: 'varying vec3 v; void main(){ v = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+    fragmentShader: `uniform vec3 top, mid, bot; varying vec3 v;
+      void main(){ float h = v.y; vec3 c = mix(bot, mid, smoothstep(-0.1, 0.12, h)); c = mix(c, top, smoothstep(0.12, 0.5, h)); gl_FragColor = vec4(c, 1.); }`,
+  }));
+  sky.renderOrder = -10;
+  scene.add(sky);
+  scene.userData.sky = sky;
+  scene.fog = level.dark ? new THREE.Fog('#07051a', 22, 120) : new THREE.Fog('#2a2052', 40, 190);
+
+  // Cavern walls far back: big rock lumps, and a ceiling of hanging stalactites
+  const rock = new THREE.IcosahedronGeometry(1, 1);
+  const rockMat = (c) => mat(c, { flatShading: true, roughness: 0.9 });
+  for (let x = -60, i = 0; x < W + 80; x += 18 + rnd(i) * 14, i++) {
+    const r = 16 + rnd(i * 3) * 14;
+    const o = new THREE.Mesh(rock, rockMat(i % 2 ? '#4a3b80' : '#3f3270'));
+    o.scale.set(r * 1.3, r, r * 0.6); o.position.set(x, -6, -90 - rnd(i * 5) * 30); o.rotation.set(rnd(i), rnd(i * 2), 0);
+    group.add(o);
+  }
+  const cone = new THREE.ConeGeometry(1, 1, 6);
+  for (let x = -40, i = 0; x < W + 60; x += 3 + rnd(i * 7) * 5, i++) {
+    const z = -12 - rnd(i * 3) * 60, h = 4 + rnd(i) * 10;
+    const o = new THREE.Mesh(cone, rockMat(z < -40 ? '#3a2d68' : '#4d3f88'));
+    o.scale.set(1 + h * 0.18, h, 1 + h * 0.18); o.rotation.x = Math.PI;
+    o.position.set(x, H + 3 - h / 2 + rnd(i * 9) * 3 + (-z) * 0.05, z);
+    group.add(o);
+  }
+
+  // Glowing crystal clusters at several depths
+  const crystal = new THREE.OctahedronGeometry(1, 0);
+  const glow = ['#7ff0ff', '#c9a2ff', '#ff9fd6', '#9fffe0'];
+  for (let x = -20, i = 0; x < W + 40; x += 6 + rnd(i * 11) * 10, i++) {
+    const z = -8 - rnd(i * 13) * 45, c = glow[i % glow.length];
+    const cm = mat(c, { emissive: c, emissiveIntensity: level.dark ? 0.35 : 0.9, flatShading: true, roughness: 0.2 });
+    const n = 2 + Math.floor(rnd(i) * 3);
+    for (let j = 0; j < n; j++) {
+      const o = new THREE.Mesh(crystal, cm), s = 0.6 + rnd(i * 5 + j) * 1.4;
+      o.scale.set(s * 0.45, s * 1.4, s * 0.45);
+      o.position.set(x + j * 0.9 - n * 0.4, 1 + s * 0.8 + (-z) * 0.04, z);
+      o.rotation.z = (j - n / 2) * 0.35;
+      group.add(o);
+    }
+  }
+
+  // Floating light motes
+  const N = 220, pos = new Float32Array(N * 3), seeds = [];
+  for (let i = 0; i < N; i++) {
+    pos[i * 3] = rnd(i * 3) * (W + 40) - 20; pos[i * 3 + 1] = rnd(i * 5) * (H + 6); pos[i * 3 + 2] = -2 - rnd(i * 7) * 40;
+    seeds.push(rnd(i * 9) * 6.28);
+  }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const motes = new THREE.Points(geo, new THREE.PointsMaterial({ color: '#bff6ff', size: 0.25, transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending }));
+  group.add(motes);
+
+  scene.add(group);
+  let t = 0;
+  return {
+    update(dt, camX) {
+      sky.position.x = camX; t += dt;
+      for (let i = 0; i < N; i++) pos[i * 3 + 1] += Math.sin(t * 0.8 + seeds[i]) * dt * 0.25;
+      geo.attributes.position.needsUpdate = true;
     },
   };
 }

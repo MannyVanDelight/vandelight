@@ -1,37 +1,95 @@
-// Level select (after choosing a mode) and the level-complete card.
+// World map (after choosing a mode) and the level-complete card.
+// Each world is a map with a winding path between level spots. Tap a spot and
+// Sparklemane trots there, then the level starts. Locked spots are grey.
 
-import { ALL_LEVELS, WORLD1, progress, unlocked, nextLevel } from '../levels.js';
+import { WORLDS, progress, unlocked, worldUnlocked, nextLevel, worldOf } from '../levels.js';
 
 const apples = (list) => [0, 1, 2].map(i => `<i class="apl${list?.[i] ? ' on' : ''}"></i>`).join('');
+const SVG = 'http://www.w3.org/2000/svg';
+
+// Backgrounds drawn with simple SVG shapes
+const SCENERY = {
+  meadow: `<defs><linearGradient id="skyM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc8ff"/><stop offset=".6" stop-color="#c4e8ff"/><stop offset="1" stop-color="#ffe6f2"/></linearGradient></defs>
+    <rect width="1000" height="420" fill="url(#skyM)"/>
+    <g fill="#ffffff" opacity=".85"><ellipse cx="160" cy="70" rx="60" ry="18"/><ellipse cx="200" cy="58" rx="40" ry="20"/><ellipse cx="720" cy="60" rx="70" ry="18"/><ellipse cx="760" cy="48" rx="40" ry="20"/></g>
+    <g opacity=".45" fill="none" stroke-width="10"><path d="M640 300a220 220 0 0 1 440 0" stroke="#ff7aa2"/><path d="M650 300a210 210 0 0 1 420 0" stroke="#ffe066"/><path d="M660 300a200 200 0 0 1 400 0" stroke="#7fe08a"/><path d="M670 300a190 190 0 0 1 380 0" stroke="#6fd0ff"/></g>
+    <ellipse cx="200" cy="470" rx="420" ry="230" fill="#9fd889"/><ellipse cx="760" cy="480" rx="460" ry="240" fill="#8fd27a"/>
+    <ellipse cx="480" cy="520" rx="520" ry="230" fill="#7cc866"/>
+    <g fill="#ff9ccc"><circle cx="120" cy="230" r="16"/><circle cx="860" cy="250" r="18"/><circle cx="560" cy="250" r="14"/></g>
+    <g fill="#b98a64"><rect x="117" y="244" width="6" height="22"/><rect x="857" y="266" width="6" height="22"/><rect x="557" y="262" width="6" height="20"/></g>`,
+  cave: `<defs><radialGradient id="skyC" cx=".5" cy=".7" r=".8"><stop offset="0" stop-color="#3d2f6e"/><stop offset="1" stop-color="#0b0720"/></radialGradient></defs>
+    <rect width="1000" height="420" fill="url(#skyC)"/>
+    <g fill="#2a2052"><path d="M0 0h1000v40l-30 50-30-50-40 70-30-70-50 40-30-40-40 80-40-80-60 50-30-50-50 70-30-70-40 50-40-50-50 80-40-80-50 60-30-60-50 70-30-70-40 50-30-50-40 60-30-60z"/></g>
+    <ellipse cx="500" cy="500" rx="620" ry="190" fill="#2e2358"/>
+    <g opacity=".9"><path d="M60 380l14-60 14 60z" fill="#7ff0ff"/><path d="M80 380l10-40 10 40z" fill="#c9a2ff"/><path d="M640 390l16-70 16 70z" fill="#ff9fd6"/><path d="M660 390l10-44 10 44z" fill="#7ff0ff"/><path d="M960 380l12-56 12 56z" fill="#9fffe0"/><path d="M330 400l12-50 12 50z" fill="#c9a2ff"/></g>
+    <g fill="#bff6ff" opacity=".7"><circle cx="150" cy="150" r="2"/><circle cx="420" cy="110" r="2.5"/><circle cx="610" cy="130" r="2"/><circle cx="820" cy="210" r="2.5"/><circle cx="300" cy="250" r="2"/><circle cx="930" cy="90" r="2"/></g>`,
+};
 
 export function initLevelSelect(h) {
   const box = document.getElementById('levels');
   const done = document.getElementById('done');
-  let mode = 'adventure';
+  const svg = box.querySelector('svg.map');
+  let mode = 'adventure', wi = 0, here = null, busy = false;
+
+  const draw = () => {
+    const w = WORLDS[wi];
+    box.querySelector('.wname').textContent = `World ${w.n} · ${w.name}`;
+    box.querySelector('.sub').textContent = (mode === 'math' ? 'Rainbow Gates' : 'Adventure') + (w.ability ? ` · new: ${w.ability}` : '');
+    box.querySelector('.prev').disabled = wi === 0;
+    box.querySelector('.next').disabled = wi === WORLDS.length - 1;
+    const nodes = [...(w.practice ? [w.practice] : []), ...w.levels];
+    const pts = nodes.map(l => l.node);
+    let path = `M${pts[0][0]} ${pts[0][1]}`;
+    for (let i = 1; i < pts.length; i++) {
+      const [ax, ay] = pts[i - 1], [bx, by] = pts[i], mx = (ax + bx) / 2;
+      path += ` C${mx} ${ay} ${mx} ${by} ${bx} ${by}`;
+    }
+    let html = SCENERY[w.theme] + `<path d="${path}" fill="none" stroke="#fff6d8" stroke-width="16" stroke-linecap="round" opacity=".9"/>
+      <path d="${path}" fill="none" stroke="#e8b86b" stroke-width="4" stroke-dasharray="2 14" stroke-linecap="round"/>`;
+    const locked = !worldUnlocked(w, h.settings) && !w.practice;
+    nodes.forEach((l, i) => {
+      const open = unlocked(l.id, h.settings), p = progress[l.id];
+      const [x, y] = l.node, num = l === w.practice ? '★' : `${w.n}-${w.levels.indexOf(l) + 1}`;
+      const fill = !open ? '#b8b0c8' : p?.done ? '#7fd36a' : l.beat ? '#ff9fd6' : '#ffffff';
+      html += `<g class="node${open ? '' : ' locked'}" data-i="${i}" transform="translate(${x} ${y})">
+        <circle r="30" fill="${fill}" stroke="#7a4fb3" stroke-width="5"/>
+        <text y="9" text-anchor="middle" font-size="${num.length > 2 ? 22 : 26}" font-weight="900" fill="#4a2f73">${open ? num : '🔒'}</text>
+        <text y="-40" text-anchor="middle" font-size="17" font-weight="900" fill="${w.theme === 'cave' ? '#f3ecff' : '#3d2763'}" stroke="${w.theme === 'cave' ? '#1d1538' : '#ffffff'}" stroke-width="4" paint-order="stroke">${l.name}</text>
+        ${l === w.practice ? '' : [0, 1, 2].map(k => `<circle cx="${-22 + k * 15}" cy="44" r="6" fill="${p?.apples?.[k] ? '#ffcc33' : 'rgba(255,255,255,.45)'}" stroke="#7a4fb3" stroke-width="1.5"/>`).join('') +
+          `<circle cx="26" cy="44" r="6" fill="${p?.moon ? '#c9d6ff' : 'rgba(255,255,255,.3)'}" stroke="#7a4fb3" stroke-width="1.5"/>`}
+      </g>`;
+    });
+    // Sparklemane stands on the last level played in this world, or the first open one
+    const at = nodes.find(l => l.id === here) || [...nodes].reverse().find(l => unlocked(l.id, h.settings) && l !== w.practice) || nodes[0];
+    // (beside the stop, so the level name stays readable)
+    html += `<g class="me" style="transform: translate(${at.node[0] - 54}px, ${at.node[1] + 22}px)"><image href="icons/icon-192.png" x="-22" y="-44" width="44" height="44" clip-path="inset(0 round 12px)"/></g>`;
+    if (locked) html += `<rect width="1000" height="420" fill="rgba(20,10,40,.45)"/><text x="500" y="215" text-anchor="middle" font-size="34" font-weight="900" fill="#fff">Finish World ${w.n - 1} to open</text>`;
+    svg.innerHTML = html;
+    svg.querySelectorAll('.node').forEach(g => {
+      g.onclick = () => {
+        if (busy || g.classList.contains('locked') || locked) return;
+        const l = nodes[+g.dataset.i];
+        h.click(); busy = true;
+        const me = svg.querySelector('.me');
+        me.style.transform = `translate(${l.node[0] - 54}px, ${l.node[1] + 22}px)`;
+        setTimeout(() => { busy = false; here = l.id; box.hidden = true; h.start(mode, l.id); }, 550);
+      };
+    });
+  };
 
   const show = (m) => {
     if (m) mode = m;
-    box.querySelector('.sub').textContent = mode === 'math' ? 'Rainbow Gates: times tables, no falling' : 'Adventure';
-    const list = box.querySelector('.list');
-    list.innerHTML = '';
-    for (const l of ALL_LEVELS) {
-      const open = unlocked(l.id, h.settings);
-      const p = progress[l.id];
-      const b = document.createElement('button');
-      b.className = 'lvl' + (open ? '' : ' locked') + (l.id === 'sandbox' ? ' practice' : '');
-      const num = WORLD1.indexOf(l) + 1;
-      b.innerHTML = `<span class="n">${num ? '1-' + num : '★'}</span><span class="t">${l.name}</span><span class="s">${open ? l.blurb : 'Finish the level before'}</span>` +
-        (num ? `<span class="p">${apples(p?.apples)}${p?.moon ? '<i class="mn on"></i>' : '<i class="mn"></i>'}${p?.done ? '<b>✓</b>' : ''}</span>` : '');
-      b.disabled = !open;
-      b.onclick = () => { h.click(); box.hidden = true; h.start(mode, l.id); };
-      list.appendChild(b);
-    }
+    if (here) wi = WORLDS.indexOf(worldOf(here));
+    draw();
     box.hidden = false;
   };
   box.querySelector('.back').onclick = () => { h.click(); box.hidden = true; document.getElementById('title').hidden = false; };
+  box.querySelector('.prev').onclick = () => { if (wi > 0) { h.click(); wi--; draw(); } };
+  box.querySelector('.next').onclick = () => { if (wi < WORLDS.length - 1) { h.click(); wi++; draw(); } };
 
-  // run: { id, gems, apples[], moon, total }
+  // run: { id, gems, apples[], moon }
   const complete = (run) => {
+    here = run.id;
     const nxt = nextLevel(run.id);
     done.querySelector('.stats').innerHTML =
       `<div class="pill big-pill"><span class="gem"></span>${run.gems}</div>` +
@@ -39,11 +97,11 @@ export function initLevelSelect(h) {
       `<div class="pill big-pill"><i class="mn${run.moon ? ' on' : ''}"></i>${run.moon ? 'Moon shard!' : ''}</div>`;
     const nb = done.querySelector('.next');
     nb.hidden = !nxt || run.id === 'sandbox';
-    nb.onclick = () => { h.click(); done.hidden = true; h.start(mode, nxt.id); };
+    nb.onclick = () => { h.click(); done.hidden = true; here = nxt.id; h.start(mode, nxt.id); };
     done.querySelector('.replay').onclick = () => { h.click(); done.hidden = true; h.start(mode, run.id); };
     done.querySelector('.levels').onclick = () => { h.click(); done.hidden = true; h.toTitle(); show(); };
     done.hidden = false;
   };
 
-  return { show, complete };
+  return { show, complete, setHere: (id) => { here = id; } };
 }

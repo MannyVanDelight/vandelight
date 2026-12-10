@@ -146,17 +146,20 @@
 
   #levels, #done { background: rgba(120, 90, 170, .35); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
   #levels .card, #done .card { max-width: 760px; }
-  #levels .list { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 10px 0; }
-  .lvl { border: 0; border-radius: 20px; padding: 12px 10px; background: #f6f0ff; color: #4a2f73; font: inherit; text-align: center; box-shadow: 0 4px 0 rgba(90,50,140,.18); }
-  .lvl:active { transform: translateY(3px); }
-  .lvl .n { display: block; font-size: 26px; font-weight: 900; background: linear-gradient(90deg, #ff5c8a, #b98cff, #4fc3f7); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .lvl .t { display: block; font-size: 17px; font-weight: 900; }
-  .lvl .s { display: block; font-size: 13px; font-weight: 700; color: #7a6a95; margin: 2px 0 4px; }
-  .lvl .p b { color: #3faa5c; margin-left: 6px; }
-  .lvl.practice { background: #eef9ea; }
-  .lvl.locked { opacity: .45; }
-  .lvl.locked .n { filter: grayscale(1); }
-  #levels .sub { margin: 0; color: #7a6a95; font-weight: 800; }
+  #levels { padding: calc(var(--st) + 6px) calc(var(--sr) + 10px) calc(var(--sb) + 6px) calc(var(--sl) + 10px); }
+  #levels .mapwrap { width: 100%; height: 100%; display: flex; flex-direction: column; background: rgba(255,255,255,.96); border-radius: 22px; overflow: hidden; box-shadow: 0 10px 40px rgba(90,50,140,.25); }
+  #levels .maphead { display: flex; align-items: center; gap: 6px; padding: 6px 10px; }
+  #levels .titles { flex: 1; text-align: center; }
+  #levels .wname { margin: 0; font-size: 20px; }
+  #levels .sub { margin: 0; color: #7a6a95; font-weight: 800; font-size: 13px; }
+  #levels .arrow:disabled { opacity: .3; }
+  #levels svg.map { flex: 1; width: 100%; min-height: 0; display: block; }
+  #levels .node { cursor: pointer; }
+  #levels .node.locked { cursor: default; }
+  #levels .me { transition: transform .5s ease-in-out; }
+  #toast { position: fixed; left: 50%; top: calc(var(--st) + 60px); transform: translateX(-50%); z-index: 20; background: rgba(255,255,255,.96); color: #4a2f73;
+    padding: 12px 22px; border-radius: 999px; font-size: 20px; font-weight: 900; box-shadow: 0 6px 24px rgba(90,50,140,.3); pointer-events: none; text-align: center; }
+  #toast small { display: block; font-size: 14px; color: #7a6a95; font-weight: 800; }
   #done h2 { font-size: 34px; margin: 0; background: linear-gradient(90deg, #ff5c8a, #ffb35c, #6bdc6b, #4fc3f7, #9b7bff); -webkit-background-clip: text; background-clip: text; color: transparent; }
   #done .stats { display: flex; gap: 10px; justify-content: center; margin: 12px 0; flex-wrap: wrap; }
   #done .big-pill { font-size: 20px; padding: 8px 16px; background: #f6f0ff; }
@@ -255,12 +258,18 @@
 </div>
 
 <div id="levels" class="overlay" hidden>
-  <div class="card">
-    <div style="display:flex;align-items:center;gap:10px"><button class="soft back">‹ Back</button><h2 style="flex:1;margin:0">World 1 · Sunny Meadow</h2><span style="width:80px"></span></div>
-    <p class="sub"></p>
-    <div class="list"></div>
+  <div class="mapwrap">
+    <div class="maphead">
+      <button class="soft back">‹ Back</button>
+      <button class="soft arrow prev" aria-label="Previous world">◀</button>
+      <div class="titles"><h2 class="wname"></h2><p class="sub"></p></div>
+      <button class="soft arrow next" aria-label="Next world">▶</button>
+    </div>
+    <svg class="map" viewBox="0 0 1000 420" preserveAspectRatio="xMidYMid meet"></svg>
   </div>
 </div>
+
+<div id="toast" hidden></div>
 
 <div id="done" class="overlay" hidden>
   <div class="card">
@@ -288,7 +297,12 @@
       <div class="tile"><b>Cracked crystal</b> breaks when you Rainbow Dash into it. There is always something behind it.</div>
       <div class="tile">Grumpy <b>bees, puffballs and rain clouds</b>: hop on them or dash through them to cheer them up. Stay out of the rain!</div>
       <div class="tile"><b>Rainbow rails:</b> land on one to slide along it. Press Jump to hop off.</div>
-      <div class="tile"><b>Meadow Beat</b> runs by itself. Jump on the music! The gems show where.</div>
+      <div class="tile"><b>Meadow Beat</b> and <b>Cave Beat</b> run by themselves. Jump on the music! The gems show where.</div>
+      <div class="tile"><b>World map:</b> tap a level to trot there. Finish a level to open the next. Finish a world to open the next world.</div>
+      <div class="tile"><b>Double jump</b> (World 2): press Jump again in the air for a second jump.</div>
+      <div class="tile"><b>Floating crystals</b> glide back and forth. Ride them! Wait for one to come close, then hop on.</div>
+      <div class="tile"><b>Icicles</b> wobble when you run under them, then drop. Keep running and they miss you.</div>
+      <div class="tile"><b>Mine cart:</b> land on the track to ride. Jump over the gaps, the cart catches you on the next track.</div>
       <div class="tile">Find <b>3 golden apples</b> and the hidden <b>moon shard</b> in every level.</div>
     </div>
     <p class="keys">Keyboard: ← → or A D to run · Space to jump · Shift or X to dash (hold ↑ ↓ to aim) · ↓ + Space drops through clouds · ` opens the tuning panel</p>
