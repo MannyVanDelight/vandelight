@@ -6,9 +6,9 @@ fully offline on iPhone in landscape once it has been opened once.
 
 The unicorn is called **Sparklemane**.
 
-**Current stage:** the first three levels of World 1 (Sunny Meadow), each with a
+**Current stage:** all of World 1 (Sunny Meadow): five levels, each with a
 finish, 100 gems, 3 golden apples, a hidden moon shard, friendly opponents and
-four Rainbow Gates. The movement sandbox stays in as the **Practice field**.
+four Rainbow Gates, plus the rhythm run **Meadow Beat** at the end. The movement sandbox stays in as the **Practice field**.
 
 ## Put it on your iPhone
 
@@ -114,6 +114,9 @@ ring with a star). Wishing wells save your spot about every 20 seconds.
 |---|---|---|
 | 1-1 Puffcloud Meadow | **Pink bouncy clouds** launch you 5 tiles up; hold Jump as you land on one for 8. A tall wall can only be bounced over. | An apple above the first wall, one on a sky shelf in the long cloud chain, one above the victory lap; the moon shard is up from a cloud on top of the tall wall |
 | 1-2 Crumble Clouds | **Grey clouds** wobble when you land and drop 0.45 s later, then puff back after 3 s. A crumbling staircase up a cliff. | Apples on high clouds; the moon shard is two crumble-cloud hops above the cliff |
+| 1-4 Rainbow Rails | The World 1 set piece. Land on a **rainbow rail** to slide along it (faster downhill); press Jump to hop off, or ↓ + Jump to drop off. Rail to rail over a pit, a rail climbing over brambles. | An apple above the first pit rail, the moon shard and an apple on a sky rail you reach with the spring, an apple above the long victory rail |
+| 1-5 Springtop Hills | **Springs** everywhere: up ledges, from a pillar in a pit, up a cliff, onto a row of crumble clouds. | An apple on a cloud shelf left of the cliff spring, one above the crumble clouds, one between the victory springs; the moon shard is in a cave behind a crystal face in the cliff |
+| 1-6 Meadow Beat | The **rhythm run**. Sparklemane runs by herself, the music plays, and every bramble, gap, cloud, bee and step sits on the beat. The gem arcs show when to jump. No Rainbow Gates in this one. | Apples and the moon shard need a jump plus an upward dash |
 | 1-3 Crystal Hollow | **Cracked crystal** breaks when you Rainbow Dash into it (any direction, down too), plus **springs**. | An apple in a room under a crystal floor (dash down), one on a shelf above a spring, one behind a crystal block; the moon shard sits in a crystal block on a high ledge |
 
 **Opponents** (never scary, nothing to lose):
@@ -126,6 +129,11 @@ ring with a star). Wishing wells save your spot about every 20 seconds.
 Touching a bee or puffball, or standing in the rain, poofs you back to the last
 wishing well (in Rainbow Gates mode it just bounces you back). Hop on any of
 them, or Rainbow Dash through them, and they cheer up, float away and give a gem.
+
+**The rhythm run:** at running speed 7 tiles a second and 140 beats a minute,
+one beat is 3 tiles and a full jump lasts about 2 beats. The music (drums, bass
+and a tune, all synthesized) follows Sparklemane's position, so after a poof it
+picks up in step again. It stops while paused.
 
 The level files are made by `tools/make_levels.py` (run it from the game folder).
 It also checks every level has exactly 100 gems.
@@ -182,7 +190,7 @@ sw.js                    offline cache
 icons/                   app icons (180, 192, 512, maskable, apple-touch-icon)
 lib/three.module.min.js  Three.js r187 + GLTFLoader, bundled locally (no CDN)
 levels/sandbox.json      the Practice field, in the level format from handover §8
-levels/w1-l1..l3.json    World 1 levels (made by tools/make_levels.py)
+levels/w1-l1..l6.json    World 1 levels (made by tools/make_levels.py)
 tools/make_levels.py     builds the World 1 level files
 src/main.js              boot and game loop (fixed 60 Hz physics, interpolated drawing)
 src/tuning.js            every movement number, plus the debug panel slider ranges
@@ -191,12 +199,13 @@ src/physics.js           tile collision, one-way platforms, corner correction, l
 src/camera.js            follow camera: look-ahead, dead-zone, dash push-in, landing bob
 src/unicorn.js           primitive unicorn rig, rainbow mane, GLB swap slot
 src/input.js             touch pad, jump button, swipe-to-dash, keyboard
-src/audio.js             synthesized sound effects (no audio files)
+src/audio.js             synthesized sound effects and the rhythm-run music (no audio files)
 src/particles.js         glowing star sparkles and soft dust
 src/save.js              localStorage, all wrapped in try/catch
 src/world/levelLoader.js builds the land, clouds, plants and the layered backdrop from a level file
 src/world/entities.js    wishing wells, springs, dash crystals
 src/world/tiles.js       bouncy clouds, crumble clouds, crystal walls
+src/world/rails.js       rainbow rails: shape, drawing, where the hooves slide
 src/world/enemies.js     bees, puffballs, rain clouds
 src/world/collectibles.js gems, golden apples, moon shard, the finish
 src/levels.js            level list, unlocking, saved best gems / apples / moon
@@ -209,11 +218,11 @@ src/ui/                  rotate overlay, tuning panel, menus, level select, grow
 ## What's next (handover milestones)
 
 1. ~~Movement sandbox~~ done
-2. ~~Level loader + World 1 level 1~~ done, with levels 1-2 and 1-3 too
+2. ~~Level loader + World 1 level 1~~ done
 3. ~~2.5D dressing~~ first pass done: layered backdrop, soft land, sparkles. Still to come: foreground layer and wind-swept leaves
 4. ~~Math Mode~~ first pass done: Rainbow Gates with bubbles, hints, spaced repetition, grown-ups screen. Still to come: other gate types (stepping stones, missing factor, treasure chest, finale), number-pad answers, speedy star
 5. Offline packaging: manifest, service worker and icons are in; only the airplane-mode check on a phone is left
-6. Rest of World 1 (levels 1-4 to 1-6 and the castle), world map, save slots, wardrobe, level editor
+6. ~~World 1 levels and rhythm run~~ done. Still to come: world map, save slots, wardrobe, level editor, Night versions (the moon shards)
 7. Worlds 2–4 + finale, abilities, Wish Stars, Night versions, Herd Replay
 8. Polish: music, juice, performance pass on a real iPhone
 

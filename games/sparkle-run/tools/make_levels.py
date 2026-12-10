@@ -18,6 +18,7 @@ class Level:
         self.id, self.name, self.gimmick, self.W, self.H = lid, name, gimmick, W, H
         self.g = [['.'] * W for _ in range(H)]
         self.ents = []
+        self.extra = {}
         self.gems = []
         self.fill(0, W - 1, 0, 2, '#')                 # base ground, top at y = 3
         self.fill(0, 0, 0, H - 1, '#')                 # left edge wall
@@ -57,13 +58,29 @@ class Level:
         while y <= y1 + 1e-6:
             self.gems.append((x + 0.5, round(y, 2))); y += 1
 
+    def rail(self, pts, gems=0):
+        """Rainbow rail through points (x, feet-y); optional gems spread along it."""
+        self.e("rail", pts[0][0], pts[0][1], points=[list(p) for p in pts])
+        if gems:
+            segs = list(zip(pts, pts[1:]))
+            lens = [math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in segs]
+            total = sum(lens)
+            for i in range(gems):
+                d = total * (i + 0.5) / gems
+                for (a, b), l in zip(segs, lens):
+                    if d <= l:
+                        k = d / l
+                        self.gems.append((round(a[0] + (b[0] - a[0]) * k, 2), round(a[1] + (b[1] - a[1]) * k + 0.8, 2)))
+                        break
+                    d -= l
+
     def save(self, theme="meadow"):
         assert len(self.gems) == 100, f"{self.id}: {len(self.gems)} gems (want 100)"
         rows = [''.join(self.g[y]) for y in range(self.H - 1, -1, -1)]
         ents = self.ents + [{"type": "gem", "x": x, "y": y} for x, y in self.gems]
         data = {"id": self.id, "name": self.name, "world": 1, "theme": theme, "music": "meadow_a",
                 "gimmick": self.gimmick, "size": [self.W, self.H], "tiles": rows,
-                "legend": {k: v for k, v in LEGEND.items()}, "entities": ents}
+                "legend": {k: v for k, v in LEGEND.items()}, "entities": ents, **self.extra}
         out = os.path.join(os.path.dirname(__file__), '..', 'levels', f'{self.id}.json')
         with open(out, 'w') as f: json.dump(data, f, separators=(',', ':'))
         print(f"{self.id}: {self.W} wide, {len(ents)} entities")
@@ -258,4 +275,164 @@ L.gem_row(211, 216, 4.2, 1)                                # 6
 L.gem_row(45, 53, 4.2, 2)                                  # 5
 L.gem_arc(170, 180, 8, 2, 7)                               # 7
 L.e("goal", 290, 3)
+L.save()
+
+# ---------------------------------------------------------------- Level 4
+# Rainbow Rails: the World 1 set piece. Land on a rail to grind; Jump to hop off.
+L = Level("w1-l4", "Rainbow Rails", "rail", 300)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 12, 4.2, 2)                                   # 4
+# Introduce: a low rail over safe ground
+L.rail([(16, 5), (28, 5.5), (40, 4.2)], gems=8)            # 8
+L.e("checkpoint", 44, 3)
+L.gem_row(45, 49, 4.2, 2)                                  # 3
+L.e("rainbowGate", 60, 3)                                  # bubbles at 52-56
+# Develop: rails over a pit, jump from one to the next
+L.gap(64, 100)
+L.rail([(62, 5.5), (80, 4.5)], gems=6)                     # 6
+L.gem_arc(79, 85, 5.5, 3, 4)                               # 4 (jump here!)
+L.rail([(84, 6.5), (101, 5)], gems=6)                      # 6
+L.e("goldenApple", 71, 9.6, index=0)                       # jump up from the first rail
+L.e("checkpoint", 104, 3)
+L.e("bee", 112, 6.3, range=2, axis="x")
+L.gem_row(106, 116, 4.2, 2.5)                              # 5
+L.e("rainbowGate", 128, 3)                                 # bubbles at 120-124
+# Twist: a rail climbs over a bramble field; a bee hovers above it
+L.fill(133, 159, 3, 3, 'x')
+L.rail([(131, 5.5), (146, 9), (161, 9)], gems=10)          # 10
+L.e("bee", 151, 12.2, range=1.2, axis="y", speed=1.2)
+L.ground(161, 178, 9)
+L.e("checkpoint", 164, 9)
+L.e("spring", 170, 9)                                      # optional: up to the sky rail
+L.rail([(166, 17), (184, 16.5), (198, 14)], gems=6)          # 6
+L.e("moonShard", 186, 19.2)                                # hop up from the sky rail
+L.e("goldenApple", 194, 16.4, index=1)
+L.ground(179, 190, 6); L.ground(191, 231, 3)
+L.gem_row(171, 177, 9.8, 2)                                # 4
+L.e("rainCloud", 204, 10.5, range=2)
+L.e("puffball", 212, 3)
+L.gem_row(193, 212, 4.2, 3)                                # 7
+L.e("checkpoint", 194, 3)
+L.e("rainbowGate", 229, 3)                                 # bubbles at 221-225
+# Victory lap: one long swooping rail over the meadow to the finish
+L.rail([(233, 5.5), (245, 8.5), (258, 4.8), (270, 7.5), (284, 5)], gems=20)   # 20
+L.e("goldenApple", 245, 12.4, index=2)
+L.gem_row(286, 291, 4.2, 1)                                # 6
+L.e("goal", 294, 3)
+L.gem_arc(41, 44, 4.5, 1, 3)                               # 3
+L.gem_col(170.5, 13, 20)                                   # 8 up the spring shaft
+L.save()
+
+# ---------------------------------------------------------------- Level 5
+# Springtop Hills: springs everywhere, mixed with the clouds from before.
+L = Level("w1-l5", "Springtop Hills", "spring", 300)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 11, 4.2, 2)                                   # 4
+# Introduce: a spring up to a ledge on safe ground
+L.e("spring", 14, 3)
+L.gem_col(14.5, 6, 11)                                     # 6
+L.ground(17, 29, 9)
+L.gem_row(18, 28, 9.8, 2.5)                                # 5
+L.e("checkpoint", 33, 3)
+L.e("rainbowGate", 52, 3)                                  # bubbles at 44-48
+L.gem_row(34, 40, 4.2, 2)                                  # 4
+# Develop: a spring on a pillar in a pit, then up a cliff
+L.gap(56, 64); L.ground(60, 61, 3)
+L.e("spring", 60.5, 3)
+L.gem_arc(55, 60, 4.5, 2, 4)                               # 4
+L.gem_col(60.5, 6, 10)                                     # 5
+L.ground(65, 88, 8)
+L.fill(75, 79, 12, 12, '='); L.e("goldenApple", 77, 13.8, index=0)
+L.e("puffball", 80, 8)
+L.e("spring", 85, 8)
+L.gem_col(85.5, 11, 15)                                    # 5
+L.ground(89, 110, 15)
+L.fill(89, 89, 8, 10, '*'); L.fill(90, 95, 8, 10, '.')     # crystal face hides a cave...
+L.e("moonShard", 93, 8.8)                                  # ...with the moon shard
+L.e("checkpoint", 95, 15)
+L.gem_row(96, 108, 15.8, 3)                                # 5
+L.ground(111, 124, 10); L.ground(125, 150, 3)
+L.gem_row(111, 123, 10.8, 3)                               # 5
+L.e("checkpoint", 128, 3)
+L.e("bee", 136, 6.3, range=2.5, axis="x")
+L.gem_row(130, 138, 4.2, 2)                                # 5
+L.e("rainbowGate", 148, 3)                                 # bubbles at 140-144
+# Twist: a spring up to a row of crumble clouds over a pit. Keep running!
+L.gap(152, 182); L.ground(152, 155, 3)
+L.e("spring", 154, 3)
+L.fill(158, 161, 10, 10, 'c'); L.gem_row(159, 160, 11.8, 1)   # 2: the spring lands you here
+for x in (164, 168, 172):
+    L.fill(x, x + 1, 10, 10, 'c'); L.gem_row(x, x + 1, 11.8, 1)   # 6
+L.gem_row(162, 162, 12.6, 1); L.gem_row(166, 166, 12.6, 1)     # 2 over the gaps
+L.e("goldenApple", 167, 15.4, index=1)
+L.ground(176, 186, 11)
+L.e("checkpoint", 180, 11)
+L.ground(187, 230, 3)
+L.e("rainCloud", 202, 10.5, range=2)
+L.gem_row(189, 199, 4.2, 2.5)                              # 5
+L.e("checkpoint", 192, 3)
+L.e("rainbowGate", 228, 3)                                 # bubbles at 220-224
+# Victory lap: spring after spring over the meadow
+for x in (236, 247, 258, 269):
+    L.e("spring", x, 3); L.gem_arc(x, x + 8, 5, 6, 6)      # 24
+L.e("goldenApple", 253, 12.8, index=2)
+L.gem_row(280, 288, 4.2, 2)                                # 5
+L.e("goal", 292, 3)
+L.gem_row(212, 216, 4.2, 1)                                # 5
+L.gem_row(41, 41, 4.2, 1)                                  # 1
+L.gem_row(178, 184, 11.8, 6)                               # 2
+L.save()
+
+# ---------------------------------------------------------------- Level 6
+# Meadow Beat: the World 1 rhythm run (handover §9). Sparklemane runs by herself
+# to the music; every obstacle sits on the beat grid. At run speed 7 tiles/s and
+# 140 beats a minute, one beat is 3 tiles and a full jump lasts about 2 beats.
+B = 3; X0 = 6
+bx = lambda k: X0 + B * k                                  # tile where beat k starts
+L = Level("w1-l6", "Meadow Beat", "rhythm", 345)
+L.extra = {"rhythm": {"bpm": 140, "x0": X0, "tilesPerBeat": B}}
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(bx(0), bx(3), 4.2, 3)                            # 4 count-in
+def hop(k, top=3, h=3.2, n=4):
+    """Gems for a jump that takes off on beat k and lands on beat k + 2."""
+    L.gem_arc(bx(k), bx(k + 2), top + 0.9, h, n)
+# A: single brambles every 4 beats
+for k in (4, 8, 12, 16):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop(k)       # 16
+L.e("checkpoint", bx(19), 3)
+# B: small gaps
+for k in (22, 26, 30, 34):
+    L.gap(bx(k) + 2, bx(k) + 4); hop(k)                    # 16
+# C: hop-hop-hop: brambles every 2 beats
+for k in (38, 40, 42, 44):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop(k, n=3)  # 12
+L.e("checkpoint", bx(49), 3)
+# D: bouncy clouds in the grass, each before a pit
+for k in (52, 56, 60):
+    L.fill(bx(k), bx(k) + 1, 2, 2, '~'); L.gap(bx(k) + 2, bx(k) + 5); hop(k, h=4.8, n=4)   # 12
+L.e("goldenApple", bx(56) + 3, 10.4, index=0)              # hold Jump on the cloud
+# E: sleepy bees at head height: hop over them (or on them)
+for k in (66, 70, 74):
+    L.e("bee", bx(k) + 3, 4.0, range=0.01, axis="y", speed=0.1); hop(k, n=3)   # 9
+L.e("checkpoint", bx(79), 3)
+# F: steps up on the beat, then down
+for i, k in enumerate((82, 84, 86)):
+    L.ground(bx(k) + 3, bx(k) + 9 if i < 2 else bx(k) + 14, 5 + 2 * i)
+    for j in range(3):                                     # 9: a hop up one step
+        t = (j + 0.5) / 3
+        L.gems.append((round(bx(k) + 6 * t + 0.5, 2), round(3.9 + 2 * i + 2 * t + 4 * 2.2 * t * (1 - t), 2)))
+L.ground(bx(91) + 2, bx(95), 3)
+L.e("moonShard", bx(88) + 4, 15)                           # high above the top step: dash up!
+L.gems += [(276.5, 10.2), (278, 9), (279.5, 7), (281, 4.6)]   # 4 down the far side
+# G: finale, brambles and gaps mixed, then a gem fountain to the finish
+L.e("checkpoint", bx(96), 3)
+for k, kind in ((98, 'x'), (100, 'g'), (102, 'x'), (104, 'g')):
+    if kind == 'x': L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x')
+    else: L.gap(bx(k) + 2, bx(k) + 4)
+    hop(k, n=3)                                            # 12
+L.e("goldenApple", bx(101), 9, index=1)                    # a dash up from a hop
+L.e("goldenApple", bx(42) + 4, 8.6, index=2)               # a big hop in section C
+L.gem_row(bx(107), bx(109), 4.2, 3)                        # 3
+L.e("goal", bx(110), 3)
+L.gem_row(bx(18), bx(18) + 2, 4.2, 1)                      # 3
 L.save()

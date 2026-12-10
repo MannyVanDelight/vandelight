@@ -14,6 +14,7 @@ import { buildEntities, stepEntities, animateEntities } from './world/entities.j
 import { DynamicTiles } from './world/tiles.js';
 import { buildEnemies, stepEnemies, animateEnemies } from './world/enemies.js';
 import { buildCollectibles } from './world/collectibles.js';
+import { railData, buildRails } from './world/rails.js';
 import { recordRun, levelInfo } from './levels.js';
 import { initLevelSelect } from './ui/levelSelect.js';
 import { MathEngine, ALL_TABLES } from './math/mathEngine.js';
@@ -70,7 +71,11 @@ async function boot() {
     enemies = buildEnemies(level, world, levelRoot);
     items = buildCollectibles(level, levelRoot);
     cam.w = level.size[0]; cam.h = level.size[1];
+    const rails = railData(level);
+    buildRails(rails, world, levelRoot);
     player = new Player(world, spawn, emit);
+    player.rails = rails;
+    document.body.classList.toggle('rhythm', !!level.rhythm);
     window.sparkle = { player, toggles, cam, engine, gates, items, enemies, tiles, world };
   }
 
@@ -182,7 +187,7 @@ async function boot() {
         sparks.burst(e.x, e.y, 24, { speed: 5, life: 0.6, size: 0.6, drag: 4, colors: RAINBOW.concat(['#ffffff']) });
         break;
       case 'respawn':
-        sfx.play('respawn');
+        sfx.play('respawn'); musicSync();
         if (Math.abs(cam.x - player.x) > 18) cam.snap(player);
         sparks.burst(e.x, e.y, 16, { speed: 3.5, life: 0.5, size: 0.5, colors: RAINBOW.concat(['#ffffff']) });
         break;
@@ -246,6 +251,10 @@ async function boot() {
       case 'enemyHappy':
         sfx.play('stomp'); addGems(1);
         sparks.burst(e.x, e.y, 18, { speed: 4, life: 0.6, size: 0.5, colors: ['#ffe066', '#ff9fd0', '#ffffff'] });
+        break;
+      case 'railOn':
+        sfx.play('railOn');
+        sparks.burst(e.x, e.y, 10, { speed: 3, life: 0.4, size: 0.45, colors: RAINBOW });
         break;
       case 'gem':
         gemCombo = gemComboT > 0 ? gemCombo + 1 : 0; gemComboT = 0.5;
@@ -334,7 +343,8 @@ async function boot() {
   resize();
 
   // ---- Loop ----
-  let last = now(), acc = 0, fps = 60, time = 0, dustT = 0;
+  let last = now(), acc = 0, fps = 60, time = 0, dustT = 0, grindT = 0;
+  const musicSync = () => { if (level.rhythm) sfx.syncMusic((player.x - level.rhythm.x0) / level.rhythm.tilesPerBeat); };
   const gateCtx = { engine, emit, now: 0 };
   const enemyCtx = {
     get world() { return world; }, emit, jumpHeld: false,
@@ -351,6 +361,7 @@ async function boot() {
       acc += dt;
       while (acc >= STEP) {
         const inp = input.read();
+        if (level.rhythm && !items.goal?.reached) inp.moveX = 1;   // the rhythm run runs by itself
         enemyCtx.jumpHeld = inp.jumpHeld;
         player.step(STEP, inp);
         stepEntities(entities, player, STEP, emit);
@@ -388,6 +399,19 @@ async function boot() {
         vx: (Math.random() - 0.5), vy: (Math.random() - 0.5), life: 0.45, size: 0.5, drag: 3,
         color: RAINBOW[(Math.random() * RAINBOW.length) | 0],
       });
+    }
+    // Rhythm run: keep the music in step with where Sparklemane is on the beat grid
+    if (level.rhythm) {
+      const want = running && !items.goal?.reached && !player.dead;
+      if (want && !sfx.mus) { sfx.startMusic(level.rhythm.bpm); musicSync(); }
+      else if (!want && sfx.mus) sfx.stopMusic();
+    } else if (sfx.mus) sfx.stopMusic();
+    // Grinding: rainbow sparks off the rail and a soft hiss
+    grindT -= dt;
+    if (running && player.rail && grindT <= 0) {
+      grindT = 0.08; sfx.play('grind');
+      sparks.spawn({ x: rx - player.facing * 0.3, y: ry, z: 0.3, vx: -player.vx * 0.2 + (Math.random() - 0.5), vy: 1 + Math.random() * 1.5, g: 6, life: 0.4, size: 0.35,
+        color: RAINBOW[(Math.random() * RAINBOW.length) | 0] });
     }
     dustT -= dt;
     if (running && player.grounded && Math.abs(player.vx) > 5 && dustT <= 0) {
