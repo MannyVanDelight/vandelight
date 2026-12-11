@@ -1,6 +1,6 @@
 // Sparkle Run offline cache. Bump VERSION whenever you upload a changed file,
 // and add any new file to FILES.
-const VERSION = 'sparkle-run-v5';
+const VERSION = 'sparkle-run-v6';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
   './lib/three.module.min.js',
@@ -23,7 +23,8 @@ const FILES = [
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(VERSION);
-    await cache.addAll(FILES);
+    // (cache: 'reload' skips the browser's own cache, so a fresh upload is never stored stale)
+    await cache.addAll(FILES.map(f => new Request(f, { cache: 'reload' })));
     self.skipWaiting();
   })());
 });
