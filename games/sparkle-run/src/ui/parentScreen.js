@@ -68,9 +68,6 @@ export function initParentScreen(h) {
       `<p>Tricky today: ${d.tricky.length ? d.tricky.map(k => `<span class="chip">${nice(k)}</span>`).join(' ') : '<i>none</i>'}</p>`;
 
     // Settings
-    const dashBtn = el.querySelector('.opt-dash');
-    dashBtn.textContent = settings.dashButton ? 'Dash button: shown' : 'Dash button: hidden';
-    dashBtn.onclick = () => { settings.dashButton = !settings.dashButton; h.saveSettings(); render(); };
     const snd = el.querySelector('.opt-sound');
     snd.textContent = settings.muted ? 'Sound: off' : 'Sound: on';
     snd.onclick = () => { settings.muted = !settings.muted; h.saveSettings(); render(); };

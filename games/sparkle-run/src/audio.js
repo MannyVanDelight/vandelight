@@ -107,10 +107,9 @@ export class Sfx {
   play(name, arg = {}) {
     switch (name) {
       case 'jump': this.tone(420, 0.16, { type: 'triangle', vol: 0.18, slide: 1.9 }); break;
-      case 'doublejump': this.tone(620, 0.14, { type: 'triangle', vol: 0.16, slide: 1.6 }); this.puff(0.15, { freq: 1600, vol: 0.12 }); break;
+      case 'flap': this.puff(0.22, { freq: 700, vol: 0.2, q: 0.6, sweep: 1.8 }); this.tone(760, 0.1, { type: 'triangle', vol: 0.06, slide: 1.4 }); break;   // a soft whoosh
       case 'wallkick': this.tone(500, 0.12, { type: 'square', vol: 0.07, slide: 1.5 }); this.puff(0.08, { freq: 900, vol: 0.15 }); break;
       case 'land': this.puff(0.12, { freq: 380, vol: Math.min(0.3, 0.06 + (arg.speed || 0) * 0.015), sweep: 0.4 }); break;
-      case 'dash': this.puff(0.25, { freq: 2600, vol: 0.22, q: 0.7, sweep: 0.25 }); this.tone(880, 0.12, { vol: 0.05, slide: 1.5 }); break;
       case 'refill':
         [0, 2, 4].forEach((s, i) => this.tone(this.note(s + 5, 5), 0.18, { vol: 0.09, delay: i * 0.05 })); break;
       case 'spring': this.tone(220, 0.35, { type: 'sine', vol: 0.3, slide: 3.2 }); break;

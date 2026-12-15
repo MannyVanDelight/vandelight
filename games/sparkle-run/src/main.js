@@ -16,8 +16,10 @@ import { buildEnemies, stepEnemies, animateEnemies } from './world/enemies.js';
 import { buildCollectibles } from './world/collectibles.js';
 import { railData, buildRails, buildCart } from './world/rails.js';
 import { buildMovers } from './world/movers.js';
+import { buildBoss, HITS } from './world/boss.js';
 import { recordRun, worldOf } from './levels.js';
 import { initLevelSelect } from './ui/levelSelect.js';
+import { initStory, INTRO, BOSS_STORY } from './ui/story.js';
 import { MathEngine, ALL_TABLES } from './math/mathEngine.js';
 import { RainbowGate } from './math/rainbowGate.js';
 import { watchOrientation, tryLockLandscape } from './ui/rotateOverlay.js';
@@ -59,7 +61,7 @@ async function boot() {
   scene.add(cart);
 
   // ---- Level: everything a level builds lives under levelRoot, so it can be thrown away ----
-  let levelId = null, level, world, levelRoot = null, backdrop, entities = [], spawn, gates = [], tiles, enemies, items, moving;
+  let levelId = null, level, world, levelRoot = null, backdrop, entities = [], spawn, gates = [], tiles, enemies, items, moving, boss = null;
   const disposeTree = (root) => root.traverse((o) => {
     o.geometry?.dispose();
     for (const m of [].concat(o.material || [])) { for (const v of Object.values(m)) if (v && v.isTexture) v.dispose(); m.dispose(); }
@@ -85,27 +87,31 @@ async function boot() {
     player = new Player(world, spawn, emit);
     player.rails = rails;
     moving = buildMovers(level, world, levelRoot);
+    boss = buildBoss(level, world, levelRoot);
+    cam.setView(level.flight || boss ? 15 : 11.5);
     player.movers = moving.movers;
-    document.body.classList.toggle('rhythm', !!level.rhythm);
+    document.body.classList.toggle('rhythm', !!level.rhythm || !!level.flight);   // (hides the ◀ ▶ pad)
+    // Wings grow with each world: one flap per jump in World 1, two in World 2, …
+    player.maxFlaps = level.id === 'sandbox' ? 2 : Math.max(1, level.world || 1);
+    player.flying = !!level.flight;
+    player.reset(spawn.x, spawn.y);
     // Light and abilities follow the world
     const L = themeOf(level).light, dark = !!level.dark;
     hemi.intensity = dark ? 0.07 : L.hemi; sun.intensity = dark ? 0 : L.sun; fill.intensity = dark ? 0.14 : L.fill; rim.intensity = dark ? 0.35 : L.rim;
     hemi.groundColor.set(L.ground); scene.background.set(dark ? '#05030c' : L.bg);
     lantern.intensity = dark ? 4 : level.theme === 'cave' ? 1.2 : 0;
     shroomLights.forEach(l => (l.intensity = 0));
-    toggles.doubleJump = (level.world || 1) >= 2;
-    window.sparkle = { player, toggles, cam, engine, gates, items, enemies, tiles, world, moving };
+    window.sparkle = { player, toggles, cam, engine, gates, items, enemies, tiles, world, moving, boss };
   }
 
   // ---- Settings & progress ----
-  const settings = load('settings', { muted: false, dashButton: false, tables: [...ALL_TABLES], unlockAll: false, v: 3 });
+  const settings = load('settings', { muted: false, tables: [...ALL_TABLES], unlockAll: false, v: 3 });
   if ((settings.v || 0) < 3) { settings.tables = [...ALL_TABLES]; settings.v = 3; save('settings', settings); }   // new default: all tables
   const engine = new MathEngine();
   const sfx = new Sfx();
   const input = new Input(document.body);
   const applySettings = () => {
     sfx.setMuted(settings.muted);
-    input.setDashButton(settings.dashButton);
     engine.setTables(settings.tables);
   };
   const saveSettings = () => { save('settings', settings); applySettings(); };
@@ -122,6 +128,13 @@ async function boot() {
     appleEls.forEach((el, i) => el.classList.toggle('on', !!items?.apples.find(a => a.i === i)?.got));
     moonEl.hidden = !items?.moon; moonEl.classList.toggle('on', !!items?.moon?.got);
     document.getElementById('applepill').hidden = !items?.apples.length;
+  };
+  // Boss: a heart fills for every hop
+  const bossEl = document.getElementById('bosspill');
+  const showBoss = () => {
+    bossEl.hidden = !boss;
+    if (!boss) return;
+    bossEl.innerHTML = `${boss.name} ` + Array.from({ length: HITS }, (_, i) => `<i class="bh${i < boss.hits ? ' on' : ''}"></i>`).join('');
   };
   let gemCombo = 0, gemComboT = 0;
 
@@ -175,9 +188,10 @@ async function boot() {
         if (e.how === 'coyote') debug.flash('coyote jump!');
         if (e.how === 'buffered') debug.flash('buffered jump!');
         break;
-      case 'doublejump':
-        sfx.play('doublejump'); unicorn.jumped();
-        dust.burst(player.x, player.y, 12, { speed: 3, angle: -Math.PI / 2, spread: Math.PI * 1.2, life: 0.5, size: 0.5, g: -1, colors: DUST });
+      case 'flap':
+        sfx.play('flap');
+        if (!player.flying) unicorn.jumped();
+        dust.burst(player.x - player.facing * 0.2, player.y + 0.6, player.flying ? 4 : 9, { speed: 2.5, angle: -Math.PI / 2, spread: Math.PI * 0.9, life: 0.5, size: 0.45, g: -0.5, colors: ['#ffffff', '#ffe3f1', '#e8dcff'] });
         break;
       case 'wallkick':
         sfx.play('wallkick'); unicorn.jumped();
@@ -191,10 +205,6 @@ async function boot() {
           dust.burst(e.x - 0.3, e.y + 0.1, n / 2, { speed: 2.2, angle: Math.PI * 0.92, spread: 0.5, life: 0.4, size: 0.35, colors: DUST });
           dust.burst(e.x + 0.3, e.y + 0.1, n / 2, { speed: 2.2, angle: Math.PI * 0.08, spread: 0.5, life: 0.4, size: 0.35, colors: DUST });
         }
-        break;
-      case 'dash':
-        sfx.play('dash');
-        sparks.burst(player.x, player.y + 0.6, 12, { speed: 4, life: 0.4, size: 0.5, colors: RAINBOW });
         break;
       case 'refill':
         unicorn.refilled(); sfx.play('refill');
@@ -308,6 +318,30 @@ async function boot() {
         finishT = 1.4; finishRun = run;
         break;
       }
+      case 'bossRain':
+        sfx.play('crumble'); cam.shake = Math.max(cam.shake || 0, 0.15);
+        break;
+      case 'bossTired':
+        sfx.play('whee');
+        break;
+      case 'bossStamp':
+        sfx.play('land', { speed: 14 }); cam.shake = Math.max(cam.shake || 0, 0.2);
+        break;
+      case 'bossBonk':
+        sfx.play('shatter'); cam.shake = Math.max(cam.shake || 0, 0.4);
+        dust.burst(e.x, e.y, 14, { speed: 4, life: 0.6, size: 0.5, colors: ['#c9b8f0', '#ffffff'] });
+        break;
+      case 'bossHit':
+        sfx.play('stomp'); sfx.play('bounce', { high: true }); unicorn.jumped(); showBoss();
+        sparks.burst(e.x, e.y, 30, { speed: 5, life: 0.8, size: 0.6, drag: 2, colors: RAINBOW.concat(['#ffffff']) });
+        if (e.hits < HITS) toast(['Hooray!', 'Again!', 'One more!'][e.hits - 1] || 'Hooray!', `${HITS - e.hits} more hop${HITS - e.hits > 1 ? 's' : ''} to cheer up ${boss.name}`);
+        break;
+      case 'bossHappy':
+        sfx.play('fanfare'); showBoss();
+        for (let i = 0; i < 5; i++) sparks.burst(e.x + (i - 2) * 1.2, e.y + 1 + (i % 2), 26, { speed: 6, life: 1.2, size: 0.7, g: 3, colors: RAINBOW.concat(['#ffffff']) });
+        items.goal?.unlock();
+        toast(`${e.name} is happy!`, 'A rainbow piece shines where the finish is. Go and get it!');
+        break;
       case 'corner': debug.flash('corner correction'); break;
       case 'ledge': debug.flash('ledge assist'); break;
     }
@@ -327,7 +361,7 @@ async function boot() {
     player.safeMode = mode === 'math';
     player.reset(spawn.x, spawn.y); cam.snap(player);
     for (const g of gates) g.reset(mode === 'math');
-    tiles.reset(); enemies.reset(); items.reset(); moving.reset();
+    tiles.reset(); enemies.reset(); items.reset(); moving.reset(); boss?.reset(); showBoss();
     finishT = 0; finishRun = null;
     gems = 0; addGems(0); showFinds();
     badge.hidden = mode !== 'math';
@@ -351,9 +385,13 @@ async function boot() {
     const w = worldOf(id);
     if (w.ability && !settings.seen?.[w.n]) {
       settings.seen = { ...settings.seen, [w.n]: true }; save('settings', settings);
-      toast(`New move: ${w.ability}!`, 'Press Jump again while you are in the air.');
-    } else if (level.rhythm) toast('Run to the music!', 'Sparklemane runs by herself. Jump where the gems arc.');
+      toast(`${w.ability}!`, w.abilityHint);
+    } else if (level.flight) toast('Fly, Sparklemane!', 'Tap anywhere to flap up. Let go to float down.');
+    else if (level.rhythm) toast('Run to the music!', 'Sparklemane runs by herself. Jump where the gems arc.');
     else if (level.dark) toast('It is dark in here', 'The glowing mushrooms show the way.');
+    else if (boss) toast(`${boss.name}!`, boss.kind === 'rumblestone'
+      ? 'Jump over it when it charges. When it is dizzy, hop on its head. 3 hops!'
+      : 'Stay out of the rain. When it is tired and low, hop on top. 3 hops!');
   };
   const toastEl = document.getElementById('toast');
   let toastTimer = null;
@@ -362,9 +400,16 @@ async function boot() {
     clearTimeout(toastTimer); toastTimer = setTimeout(() => (toastEl.hidden = true), 3800);
   };
   const levelSel = initLevelSelect({ settings, start, toTitle, click });
+  const story = initStory({ click });
+  document.getElementById('btn-story').onclick = () => { click(); story.show(INTRO); };
   initMenus({
     settings, saveSettings,
-    chooseMode: (m) => levelSel.show(m),
+    // The very first time: the story, then the map
+    chooseMode: (m) => {
+      if (settings.storySeen || m === undefined) return levelSel.show(m);
+      settings.storySeen = true; save('settings', settings);
+      story.show(INTRO, () => levelSel.show(m));
+    },
     toTitle, setPaused,
     restart: resetLevel,
     click,
@@ -409,6 +454,7 @@ async function boot() {
         tiles.step(STEP, player, emit);
         moving.step(STEP, player, emit);
         stepEnemies(enemies.list, player, STEP, enemyCtx);
+        boss?.step(STEP, player, enemyCtx);
         items.step(player, emit);
         gateCtx.now = now();
         if (!player.rescue && !player.dead) for (const g of gates) g.step(STEP, player, gateCtx);
@@ -420,7 +466,13 @@ async function boot() {
     // A short victory moment at the finish, then the level-complete card
     if (finishT > 0 && running) {
       finishT -= dt;
-      if (finishT <= 0 && finishRun) { setPaused('done', true); levelSel.complete(finishRun); finishRun = null; }
+      if (finishT <= 0 && finishRun) {
+        const run = finishRun; finishRun = null;
+        setPaused('done', true);
+        // After a boss: the story goes on, then the level-complete card
+        if (BOSS_STORY[run.id]) story.show(BOSS_STORY[run.id], () => levelSel.complete(run));
+        else levelSel.complete(run);
+      }
     }
 
     // Interpolated render position
@@ -434,13 +486,10 @@ async function boot() {
     rescueCloud.visible = !!player.rescue;
     if (player.rescue) rescueCloud.position.set(rx, ry - 0.05 + Math.sin(time * 8) * 0.03, 0.1);
 
-    // Rainbow trail while dashing, a little dust while running
-    if (running && player.dashing) {
-      for (let i = 0; i < 2; i++) sparks.spawn({
-        x: rx - player.dashDir.x * 0.4, y: ry + 0.7 - player.dashDir.y * 0.4, z: 0.2 + (Math.random() - 0.5) * 0.4,
-        vx: (Math.random() - 0.5), vy: (Math.random() - 0.5), life: 0.45, size: 0.5, drag: 3,
-        color: RAINBOW[(Math.random() * RAINBOW.length) | 0],
-      });
+    // Sky flight: a rainbow trail behind Sparklemane
+    if (running && player.flying && !player.grounded && !player.dead && !player.hover && Math.random() < 0.6) {
+      sparks.spawn({ x: rx - 0.7, y: ry + 0.7, z: (Math.random() - 0.5) * 0.3, vx: -1.5, vy: (Math.random() - 0.5) * 0.4, life: 0.5, size: 0.4, drag: 2,
+        color: RAINBOW[(Math.random() * RAINBOW.length) | 0] });
     }
     // Rhythm run: keep the music in step with where Sparklemane is on the beat grid
     if (level.rhythm) {
@@ -497,6 +546,7 @@ async function boot() {
       });
     }
     animateEnemies(enemies.list, dt, time);
+    boss?.animate(dt, time);
     items.animate(dt, time);
     for (const g of gates) g.animate(dt, time);
     sparks.update(dt); dust.update(dt);

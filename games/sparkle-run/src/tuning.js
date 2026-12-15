@@ -28,15 +28,19 @@ export const DEFAULT_TUNING = {
   cornerCorrection: 6,    // px sideways nudge when the head clips a corner
   ledgeAssist: 4,         // px; feet this close below a ledge top pop up onto it
 
-  // Rainbow Charge (dash)
-  dashTime: 0.15,         // s
-  dashSpeed: 20,          // tiles/s during the burst (≈3 tiles)
-  dashCarry: 0.6,         // share of dash speed kept as momentum afterwards
-  overspeedAirDrag: 14,   // tiles/s² that extra speed bleeds off in the air
-  dashCharges: 1,
+  // Unicorn wings: press Jump in the air to flap. The wings grow each world
+  // (World 1: one flap per jump, World 2: two); landing rests them.
+  flapHeight: 2.5,        // tiles one flap lifts you
+  flaps: 1,               // flaps per jump (main.js sets it from the world)
+  overspeedAirDrag: 14,   // tiles/s² that extra speed (rails, springs) bleeds off in the air
+
+  // Sky flight levels: fly the whole way. Tap to rise, let go to sink.
+  flightSpeed: 6.5,       // tiles/s forward
+  flightGravity: 0.45,    // share of normal gravity
+  flightFlapHeight: 1.6,  // tiles one tap lifts you
+  flightMaxFall: 7,       // tiles/s
 
   // Unlockable abilities
-  doubleJumpHeight: 2.5,  // tiles
   wallSlide: 0.3,         // fall speed share while sliding on a wall
   wallKickHeight: 2.8,    // tiles
   wallKickPush: 1,        // tiles pushed away before steering returns
@@ -62,10 +66,9 @@ export const DEFAULT_TOGGLES = {
   buffer: true,
   cornerCorrection: true,
   ledgeAssist: true,
-  doubleJump: false,
   glide: false,
   wallKick: false,
-  infiniteDash: false,
+  infiniteFlaps: false,
   slowMotion: false,
   showHitbox: false,
 };
@@ -94,14 +97,16 @@ export const TUNING_UI = [
   ['jumpBuffer', 0, 0.3, 0.01],
   ['cornerCorrection', 0, 16, 1],
   ['ledgeAssist', 0, 16, 1],
-  ['Dash'],
-  ['dashTime', 0.05, 0.4, 0.01],
-  ['dashSpeed', 8, 40, 0.5],
-  ['dashCarry', 0, 1, 0.05],
+  ['Wings'],
+  ['flapHeight', 0.5, 5, 0.1],
+  ['flaps', 0, 5, 1],
   ['overspeedAirDrag', 2, 60, 1],
-  ['dashCharges', 1, 3, 1],
+  ['Sky flight'],
+  ['flightSpeed', 3, 12, 0.5],
+  ['flightGravity', 0.1, 1, 0.05],
+  ['flightFlapHeight', 0.5, 4, 0.1],
+  ['flightMaxFall', 2, 14, 0.5],
   ['Abilities'],
-  ['doubleJumpHeight', 0.5, 5, 0.1],
   ['wallSlide', 0.05, 1, 0.05],
   ['wallKickHeight', 0.5, 5, 0.1],
   ['wallKickPush', 0.2, 3, 0.1],
@@ -127,7 +132,9 @@ export function derived() {
     jumpVelocity: (2 * tuning.jumpHeight) / tuning.jumpTimeToApex + fix,
     runAccel: tuning.runSpeed / Math.max(0.001, tuning.runAccelTime),
     runDecel: tuning.runSpeed / Math.max(0.001, tuning.runDecelTime),
-    doubleJumpVelocity: Math.sqrt(2 * g * tuning.doubleJumpHeight) + fix,
+    flapVelocity: Math.sqrt(2 * g * tuning.flapHeight) + fix,
+    flightGravity: g * tuning.flightGravity,
+    flightFlapVelocity: Math.sqrt(2 * g * tuning.flightGravity * tuning.flightFlapHeight),
     wallKickVelocity: Math.sqrt(2 * g * tuning.wallKickHeight) + fix,
     springVelocity: Math.sqrt(2 * g * tuning.springHeight) + fix,
     bounceVelocity: Math.sqrt(2 * g * tuning.bounceHeight) + fix,

@@ -1,0 +1,59 @@
+// The story, told in short picture cards: the intro (first time you play, and
+// from the Story button on the title screen) and a card after each boss.
+// The rainbow over the castle lights up one piece for every boss cheered up.
+
+const BANDS = [['#ff5c8a', '#ffb35c'], ['#ffe066', '#7fe08a'], ['#6fc8ff', '#4f8bff'], ['#b98cff', '#ff9fd6']];
+
+// A rainbow (pieces lit = `lit`, cracked = broken) over the Rainbow Castle
+function art({ lit = 4, broken = false, storm = false, unicorn = false }) {
+  let bands = '';
+  BANDS.forEach(([a, b], i) => {
+    const r = 150 - i * 22, on = i < lit;
+    const cut = broken && !on ? ' stroke-dasharray="40 26"' : '';
+    bands += `<path d="M${200 - r} 190a${r} ${r} 0 0 1 ${2 * r} 0" fill="none" stroke="${on ? a : '#ddd6ea'}" stroke-width="20"${cut}/>`;
+    if (on) bands += `<path d="M${200 - r} 190a${r} ${r} 0 0 1 ${2 * r} 0" fill="none" stroke="${b}" stroke-width="8" opacity=".6"/>`;
+  });
+  const castle = `<g fill="#f4ecff" stroke="#7a4fb3" stroke-width="3">
+    <rect x="150" y="120" width="100" height="70"/><rect x="138" y="96" width="26" height="94"/><rect x="236" y="96" width="26" height="94"/><rect x="186" y="84" width="28" height="56"/>
+    <path d="M138 96l13-22 13 22zM236 96l13-22 13 22zM186 84l14-26 14 26z" fill="#ff9fd6"/><path d="M188 190v-26a12 12 0 0 1 24 0v26z" fill="#b98cff"/></g>`;
+  const cloud = storm ? `<g fill="#7d74a3"><ellipse cx="90" cy="60" rx="60" ry="26"/><ellipse cx="130" cy="44" rx="40" ry="26"/><ellipse cx="60" cy="48" rx="30" ry="20"/>
+    <path d="M110 80l-14 24h12l-10 22 26-32h-13l10-14z" fill="#ffe066"/></g>` : '';
+  const uni = unicorn ? `<image href="icons/icon-192.png" x="290" y="110" width="80" height="80" clip-path="inset(0 round 18px)"/>` : '';
+  return `<svg viewBox="0 0 400 200" class="art"><ellipse cx="200" cy="196" rx="190" ry="16" fill="#9fd889"/>${bands}${castle}${cloud}${uni}</svg>`;
+}
+
+export const INTRO = [
+  { title: 'The Rainbow Castle', text: 'High above the clouds stands the Rainbow Castle. Its rainbow keeps every land bright and happy.', art: { lit: 4 } },
+  { title: 'The Grumble Storm', text: 'One night a big Grumble Storm crashed into the rainbow and broke it into four pieces. They fell far, far away.', art: { lit: 0, broken: true, storm: true } },
+  { title: 'Everyone got grumpy', text: 'Without the rainbow, the bees got grumpy. The clouds got grumpy. Even the rocks got grumpy!', art: { lit: 0, broken: true } },
+  { title: 'Sparklemane’s wings', text: 'But that morning, Sparklemane woke up with brand-new wings. “I will find every piece and bring the rainbow home!”', art: { lit: 0, broken: true, unicorn: true } },
+];
+
+export const BOSS_STORY = {
+  'w1-boss': [
+    { title: 'King Grumblecloud smiles!', text: '“Thank you! The storm made me so grumpy. I kept this safe for you.” You found the first rainbow piece: red and orange!', art: { lit: 1, broken: true } },
+    { title: 'Your wings grew!', text: 'The next piece fell deep into the Glimmer Caves. Down there, Sparklemane can flap twice in the air.', art: { lit: 1, broken: true, unicorn: true } },
+  ],
+  'w2-boss': [
+    { title: 'Rumblestone giggles!', text: '“The storm shook my cave all night. I found this shining in the dark.” The second rainbow piece: yellow and green!', art: { lit: 2, broken: true } },
+    { title: 'Two pieces to go', text: 'The Rainbow Castle is starting to glow again. Two more pieces are still out there. More worlds are on the way!', art: { lit: 2, broken: true, unicorn: true } },
+  ],
+};
+
+export function initStory(h) {
+  const box = document.getElementById('story');
+  const body = box.querySelector('.page'), next = box.querySelector('.next'), skip = box.querySelector('.skip');
+  let pages = [], i = 0, done = null;
+  const draw = () => {
+    const p = pages[i];
+    body.innerHTML = `${art(p.art || {})}<h2>${p.title}</h2><p>${p.text}</p>`;
+    next.textContent = i < pages.length - 1 ? 'Next ▶' : 'Let’s go!';
+    skip.hidden = i >= pages.length - 1;
+  };
+  const close = () => { box.hidden = true; const d = done; done = null; d?.(); };
+  next.onclick = () => { h.click(); if (++i >= pages.length) close(); else draw(); };
+  skip.onclick = () => { h.click(); close(); };
+  return {
+    show(list, then) { pages = list; i = 0; done = then; draw(); box.hidden = false; },
+  };
+}

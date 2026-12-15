@@ -21,6 +21,9 @@ export class FollowCam {
     this.reducedMotion = false;
   }
 
+  // Sky levels and boss arenas show more of the sky (taller view)
+  setView(tiles) { this.baseDist = tiles / (2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2))); this.dist = this.baseDist; }
+
   snap(p) { this.x = p.x; this.y = p.y + 1.3; this.look = 0; this.apply(); }
 
   setAspect(a) { this.cam.aspect = a; this.cam.updateProjectionMatrix(); }
@@ -46,7 +49,7 @@ export class FollowCam {
     this.y += (ty - this.y) * Math.min(1, dt * rate);
 
     // Dash push-in (+5%)
-    const pushWant = p.dashing && !this.reducedMotion ? 1 : 0;
+    const pushWant = 0;   // (the dash push-in; the dash became wings)
     this.push += (pushWant - this.push) * Math.min(1, dt * (pushWant ? 14 : 4));
     this.dist = this.baseDist * (1 - 0.05 * this.push);
 

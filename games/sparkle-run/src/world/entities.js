@@ -1,5 +1,5 @@
 // Interactive objects for the sandbox: wishing-well checkpoints, springs and
-// dash-refill crystals. More types arrive with milestone 2.
+// feather crystals (wing refills). More types arrive with milestone 2.
 
 import * as THREE from '../../lib/three.module.min.js';
 import { tuning, derived } from '../tuning.js';
@@ -33,6 +33,14 @@ export function buildEntities(level, gradient, scene) {
       g.add(stone, water, roof, star);
       ent.star = star; ent.water = water; ent.active = false;
       ent.box = [e.x, e.y, e.x + 1, e.y + 3];
+      if (e.float) {
+        // Sky levels: the well rides on a little cloud, and flying past it at any height counts
+        for (const [x, y, r] of [[-0.5, -0.1, 0.42], [0, -0.2, 0.55], [0.5, -0.1, 0.42]]) {
+          const c = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 9), toon('#ffffff', { emissive: '#efe6ff', emissiveIntensity: 0.3 }));
+          c.scale.set(r * 1.3, r * 0.75, r); c.position.set(x, y, 0); g.add(c);
+        }
+        ent.box = [e.x - 0.5, -20, e.x + 1.5, 200];
+      }
     } else if (e.type === 'spring') {
       const base = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.16, 0.9), toon('#8fb8d9'));
       base.position.y = 0.08;
@@ -43,14 +51,14 @@ export function buildEntities(level, gradient, scene) {
       g.add(base, coil, pad);
       ent.coil = coil; ent.pad = pad; ent.squish = 0;
       ent.box = [e.x + 0.05, e.y, e.x + 0.95, e.y + 0.6];
-    } else if (e.type === 'dashCrystal') {
+    } else if (e.type === 'dashCrystal') {      // a feather crystal: touch it to rest your wings
       g.position.x = e.x;
       const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.3), toon('#7ff0ff', { emissive: '#1b6c7a' }));
       gem.scale.y = 1.4;
       const halo = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.5, 24), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.6 }));
       g.add(gem, halo);
       ent.x = e.x; ent.gem = gem; ent.halo = halo; ent.cooldown = 0;
-      ent.box = [e.x - 0.45, e.y - 0.45, e.x + 0.45, e.y + 0.45];
+      ent.box = [e.x - 0.7, e.y - 0.7, e.x + 0.7, e.y + 0.7];   // (generous: easy to touch in flight)
     } else continue;
 
     scene.add(g);
@@ -83,8 +91,8 @@ export function stepEntities(list, p, dt, emit) {
       if (e.cooldown > 0) {
         e.cooldown -= dt;
         if (e.cooldown <= 0) emit('crystalBack', { x: e.x, y: e.y });
-      } else if (overlap(p, e.box) && p.dashCharges < tuning.dashCharges) {
-        p.refillDash('crystal');
+      } else if (overlap(p, e.box) && p.flaps < p.maxFlaps) {
+        p.refillWings('crystal');
         e.cooldown = tuning.crystalRespawn;
         emit('crystal', { x: e.x, y: e.y });
       }

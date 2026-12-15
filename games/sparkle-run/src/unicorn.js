@@ -2,7 +2,7 @@
 // shading. The group's origin is at the feet, facing +x.
 //
 // GLB swap slot (handover §3): drop a model at assets/models/unicorn.glb with
-// animation clips named run, jump, fall, dash, idle, cheer and it replaces the
+// animation clips named run, jump, fall, flap, idle, cheer and it replaces the
 // primitive rig automatically. Scale it so the unicorn is about 1.5 units long,
 // feet at y = 0, facing +x. Then add the file to FILES in sw.js.
 
@@ -66,8 +66,29 @@ export class Unicorn {
     this.neck.add(this.head);
     this.body.add(this.neck);
 
+    // Wings: feathers fanned from a shoulder pivot. Folded on the ground,
+    // open in the air, a quick beat on every flap.
+    this.wings = [];
+    const feather = new THREE.SphereGeometry(1, 12, 8);
+    this.featherMats = ['#ffffff', '#ffe3f1', '#e8dcff', '#d7f1ff', '#fff2c9'].map(c => toon(c, { roughness: 0.6 }));
+    for (const side of [1, -1]) {
+      const pivot = new THREE.Group(); pivot.position.set(0.02, 1.02, 0.2 * side);
+      for (let i = 0; i < 5; i++) {
+        const f = new THREE.Mesh(feather, this.featherMats[i]);
+        const len = 0.42 - i * 0.04;
+        f.scale.set(0.09, len, 0.03);
+        const a = 0.15 + i * 0.28;                       // fan backwards
+        f.position.set(-Math.sin(a) * len * 0.9, Math.cos(a) * len * 0.9, 0);
+        f.rotation.z = a;
+        pivot.add(f);
+      }
+      pivot.userData.side = side;
+      this.body.add(pivot); this.wings.push(pivot);
+    }
+    this.wingOpen = 0; this.wingBeat = 0;
+
     // Mane and tail: rainbow segments that wave procedurally.
-    // Full rainbow = dash ready, soft grey = dash spent.
+    // Full rainbow = wings rested, soft grey = all flaps used.
     this.maneMats = RAINBOW.map(c => toon(c));
     this.mane = []; this.tail = [];
     const seg = new THREE.SphereGeometry(1, 10, 8);
@@ -127,7 +148,6 @@ export class Unicorn {
     this.squashV *= Math.exp(-14 * dt);
     this.squash += this.squashV * dt;
     let sx = 1 / Math.sqrt(Math.max(0.5, this.squash)), sy = this.squash;
-    if (state === 'dash') { sx *= 1.25; sy *= 0.82; }
     if (state === 'jump') { sy *= 1.06; sx *= 0.96; }
     this.body.scale.set(sx, sy, 1);
 
@@ -135,7 +155,7 @@ export class Unicorn {
     let tilt = 0;
     if (state === 'jump') tilt = 0.18;
     else if (state === 'fall') tilt = -0.15;
-    else if (state === 'dash') tilt = Math.atan2(p.dashDir.y, Math.abs(p.dashDir.x) || 0.001) * 0.6;
+    if (p.flying && !p.grounded) tilt = Math.max(-0.35, Math.min(0.3, p.vy * 0.05));
     else if (state === 'glide') tilt = -0.05;
     this.body.rotation.z += (tilt - this.body.rotation.z) * Math.min(1, dt * 12);
 
@@ -146,7 +166,7 @@ export class Unicorn {
     this.legs.forEach((leg, i) => {
       let a;
       if (state === 'run') a = Math.sin(this.runPhase + (i === 0 || i === 3 ? 0 : Math.PI)) * legSwing;
-      else if (state === 'jump' || state === 'dash') a = i < 2 ? -0.9 : 0.9;      // tucked
+      else if (state === 'jump') a = i < 2 ? -0.9 : 0.9;      // tucked
       else if (state === 'fall' || state === 'glide') a = i < 2 ? -0.35 : 0.5;
       else if (state === 'slide') a = 0.5;
       else a = 0;
@@ -157,8 +177,22 @@ export class Unicorn {
     this.body.position.y = bob;
     this.neck.rotation.z = state === 'idle' ? Math.sin(t * 1.3) * 0.05 : state === 'run' ? -0.12 : 0;
 
-    // Mane colour: rainbow when the dash is ready, grey when spent, flash on refill.
-    const ready = p.dashCharges > 0 || p.dashing;
+    // Wings: folded on the ground, open in the air, a beat after each flap
+    const air = !p.grounded && !p.rail && !p.dead;
+    this.wingOpen += ((air ? 1 : 0) - this.wingOpen) * Math.min(1, dt * (air ? 10 : 6));
+    const beat = p.flapTime < 0.3 ? Math.sin(p.flapTime / 0.3 * Math.PI) : 0;        // 0 → 1 → 0 downstroke
+    const idleFlap = air ? Math.sin(t * (p.flying ? 9 : 5)) * (p.flying ? 0.35 : 0.15) : 0;
+    this.wings.forEach(w => {
+      const side = w.userData.side;
+      // rotation.x: 0 = wing straight up, larger = swept out and down
+      const open = 0.35 + beat * 1.9 + idleFlap;
+      w.rotation.x = side * (this.wingOpen * open + (1 - this.wingOpen) * 1.35);
+      w.rotation.z = (1 - this.wingOpen) * 1.25;          // folded back along the body
+      w.scale.setScalar(0.85 + this.wingOpen * 0.25);
+    });
+
+    // Mane colour: rainbow while flaps are left, grey when all are used, flash on refill.
+    const ready = p.flaps > 0 || p.flying || p.grounded;
     this.charged += ((ready ? 1 : 0) - this.charged) * Math.min(1, dt * (ready ? 12 : 8));
     this.flash = Math.max(0, this.flash - dt * 3);
     this.maneMats.forEach((m, i) => {
@@ -167,7 +201,7 @@ export class Unicorn {
     });
 
     // Mane wave
-    const wind = Math.min(1, speed / 7) + (state === 'dash' ? 0.8 : 0) + (p.vy < -2 ? 0.4 : 0);
+    const wind = Math.min(1, speed / 7) + (p.vy < -2 ? 0.4 : 0);
     this.mane.forEach((m, i) => {
       const b = m.userData.base;
       m.position.set(b.x - wind * 0.06 * i, b.y + Math.sin(t * 9 - i * 0.8) * 0.03 * (1 + wind), Math.sin(t * 7 - i) * 0.03);
@@ -183,7 +217,7 @@ export class Unicorn {
 
     // GLB model animation
     if (this.mixer) {
-      const clip = { run: 'run', idle: 'idle', jump: 'jump', fall: 'fall', glide: 'fall', slide: 'fall', dash: 'dash' }[state] || 'idle';
+      const clip = { run: 'run', idle: 'idle', jump: p.flapTime < 0.3 ? 'flap' : 'jump', fall: 'fall', glide: 'fall', slide: 'fall' }[state] || 'idle';
       const a = this.actions[clip];
       if (a && this.current !== a) {
         if (this.current) this.current.fadeOut(0.12);

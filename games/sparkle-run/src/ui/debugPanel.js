@@ -8,8 +8,8 @@ import { load, save, remove } from '../save.js';
 
 const TOGGLE_LABELS = {
   coyote: 'Coyote time', buffer: 'Jump buffer', cornerCorrection: 'Corner correction',
-  ledgeAssist: 'Ledge assist', doubleJump: 'Double jump (World 2)', glide: 'Wing glide (World 3)',
-  wallKick: 'Wall-kick (World 4)', infiniteDash: 'Infinite dash', slowMotion: 'Slow motion 70%',
+  ledgeAssist: 'Ledge assist', glide: 'Wing glide (hold Jump while falling)',
+  wallKick: 'Wall-kick', infiniteFlaps: 'Endless flaps', slowMotion: 'Slow motion 70%',
   showHitbox: 'Show hitbox',
 };
 
@@ -84,7 +84,7 @@ export function initDebugPanel({ onChange, onOpen }) {
         `<b>${fps.toFixed(0)} fps</b> · ${p.state}<br>` +
         `vx ${p.vx.toFixed(1)} · vy ${p.vy.toFixed(1)}<br>` +
         `coyote ${(p.coyote * 1000).toFixed(0)} ms · buffer ${(Math.max(0, p.buffer) * 1000).toFixed(0)} ms<br>` +
-        `dash ${toggles.infiniteDash ? '∞' : p.dashCharges} · last jump: <b>${p.lastJump || '–'}</b>` +
+        `flaps ${toggles.infiniteFlaps || p.flying ? '∞' : p.flaps + '/' + p.maxFlaps} · last jump: <b>${p.lastJump || '–'}</b>` +
         (flashT > 0 ? `<div class="flash" style="opacity:${Math.min(1, flashT * 2)}">${flashText}</div>` : '');
     },
   };

@@ -5,11 +5,9 @@ export function initMenus(h) {
   const pause = document.getElementById('pause');
   const how = document.getElementById('how');
   const soundBtn = document.getElementById('btn-sound');
-  const dashBtn = document.getElementById('btn-dashmode');
 
   const refresh = () => {
     soundBtn.textContent = h.settings.muted ? 'Sound off' : 'Sound on';
-    dashBtn.textContent = h.settings.dashButton ? 'Dash button: shown' : 'Dash button: hidden';
   };
   refresh();
 
@@ -25,6 +23,5 @@ export function initMenus(h) {
   document.getElementById('btn-how').onclick = () => { h.click(); how.hidden = false; };
   document.getElementById('btn-how-close').onclick = () => { how.hidden = true; };
   soundBtn.onclick = () => { h.settings.muted = !h.settings.muted; h.saveSettings(); refresh(); h.click(); };
-  dashBtn.onclick = () => { h.settings.dashButton = !h.settings.dashButton; h.saveSettings(); refresh(); h.click(); };
   return { refresh };
 }
