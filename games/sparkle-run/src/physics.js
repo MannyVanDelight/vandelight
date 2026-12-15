@@ -6,7 +6,7 @@ import { PX } from './tuning.js';
 
 export const EMPTY = 0, SOLID = 1, ONEWAY = 2, HAZARD = 3, BOUNCY = 4, CRUMBLE = 5, CRYSTAL = 6;
 const KIND = { ground: SOLID, oneway: ONEWAY, bramble: HAZARD, bouncyCloud: BOUNCY, crumbleCloud: CRUMBLE, crystalWall: CRYSTAL };
-// Walls you bump into (cracked crystal is solid until a dash breaks it)
+// Walls you bump into (cracked crystal is solid until you bump it in the air)
 export const isSolid = (k) => k === SOLID || k === CRYSTAL;
 // Platforms that only catch you from above
 export const isPlatform = (k) => k === ONEWAY || k === BOUNCY || k === CRUMBLE;

@@ -4,28 +4,34 @@
 
 import { load, save } from './save.js';
 
-export const PRACTICE = { id: 'sandbox', name: 'Practice field', blurb: 'Try every move', node: [70, 330] };
+export const PRACTICE = { id: 'sandbox', name: 'Practice field', blurb: 'Try every move', node: [55, 335] };
+// (`was`: the level that used to come before this one, so levels opened before
+// the sky levels and bosses were added stay open)
 export const WORLDS = [
   {
-    n: 1, name: 'Sunny Meadow', theme: 'meadow', practice: PRACTICE,
+    n: 1, name: 'Sunny Meadow', theme: 'meadow', practice: PRACTICE, piece: 'red and orange',
     levels: [
-      { id: 'w1-l1', name: 'Puffcloud Meadow', blurb: 'Bouncy clouds', node: [200, 300] },
-      { id: 'w1-l2', name: 'Crumble Clouds', blurb: 'Clouds that drop', node: [330, 200] },
-      { id: 'w1-l3', name: 'Crystal Hollow', blurb: 'Dash through crystal', node: [470, 290] },
-      { id: 'w1-l4', name: 'Rainbow Rails', blurb: 'Slide along rainbows', node: [610, 170] },
-      { id: 'w1-l5', name: 'Springtop Hills', blurb: 'Springs everywhere', node: [750, 270] },
-      { id: 'w1-l6', name: 'Meadow Beat', blurb: 'Run to the music', node: [900, 150], beat: true },
+      { id: 'w1-l1', name: 'Puffcloud Meadow', blurb: 'Bouncy clouds', node: [160, 300] },
+      { id: 'w1-l2', name: 'Crumble Clouds', blurb: 'Clouds that drop', node: [265, 185] },
+      { id: 'w1-l3', name: 'Crystal Hollow', blurb: 'Bump the crystal', node: [375, 300] },
+      { id: 'w1-l4', name: 'Rainbow Rails', blurb: 'Slide along rainbows', node: [485, 185] },
+      { id: 'w1-l5', name: 'Springtop Hills', blurb: 'Springs everywhere', node: [595, 300] },
+      { id: 'w1-sky', name: 'Rainbow Skies', blurb: 'Fly!', node: [705, 185], sky: true },
+      { id: 'w1-l6', name: 'Meadow Beat', blurb: 'Run to the music', node: [815, 300], beat: true, was: 'w1-l5' },
+      { id: 'w1-boss', name: 'King Grumblecloud', blurb: 'Cheer up the king', node: [920, 175], boss: true },
     ],
   },
   {
-    n: 2, name: 'Glimmer Caves', theme: 'cave', ability: 'Double jump',
+    n: 2, name: 'Glimmer Caves', theme: 'cave', ability: 'Bigger wings', abilityHint: 'Now you can flap twice in the air.', piece: 'yellow and green',
     levels: [
-      { id: 'w2-l1', name: 'Glow Grotto', blurb: 'Double jump!', node: [90, 300] },
-      { id: 'w2-l2', name: 'Drifting Crystals', blurb: 'Moving platforms', node: [240, 190] },
-      { id: 'w2-l3', name: 'Icicle Hall', blurb: 'Watch the ceiling', node: [400, 290] },
-      { id: 'w2-l4', name: 'Mushroom Dark', blurb: 'Glowing mushrooms', node: [560, 170] },
-      { id: 'w2-l5', name: 'Crystal Mine', blurb: 'Mine-cart ride', node: [720, 280] },
-      { id: 'w2-l6', name: 'Cave Beat', blurb: 'Run to the music', node: [890, 160], beat: true },
+      { id: 'w2-l1', name: 'Glow Grotto', blurb: 'Two flaps!', node: [75, 300], was: 'w1-l6' },
+      { id: 'w2-l2', name: 'Drifting Crystals', blurb: 'Moving platforms', node: [195, 185] },
+      { id: 'w2-l3', name: 'Icicle Hall', blurb: 'Watch the ceiling', node: [315, 300] },
+      { id: 'w2-l4', name: 'Mushroom Dark', blurb: 'Glowing mushrooms', node: [435, 185] },
+      { id: 'w2-l5', name: 'Crystal Mine', blurb: 'Mine-cart ride', node: [555, 300] },
+      { id: 'w2-sky', name: 'Crystal Updraft', blurb: 'Fly through the cave', node: [675, 185], sky: true },
+      { id: 'w2-l6', name: 'Cave Beat', blurb: 'Run to the music', node: [795, 300], beat: true, was: 'w2-l5' },
+      { id: 'w2-boss', name: 'Rumblestone', blurb: 'Cheer up the rock', node: [915, 175], boss: true },
     ],
   },
 ];
@@ -40,9 +46,12 @@ export const nextLevel = (id) => { const i = CHAIN.findIndex(l => l.id === id); 
 export function unlocked(id, settings) {
   if (id === PRACTICE.id || settings.unlockAll) return true;
   const i = CHAIN.findIndex(l => l.id === id);
-  return i <= 0 || !!progress[CHAIN[i - 1].id]?.done;
+  const l = CHAIN[i];
+  return i <= 0 || !!progress[id]?.done || !!progress[CHAIN[i - 1].id]?.done || !!(l.was && progress[l.was]?.done);
 }
 export const worldUnlocked = (w, settings) => unlocked(w.levels[0].id, settings);
+// Rainbow pieces: one for every boss cheered up
+export const rainbowPieces = () => WORLDS.filter(w => w.levels.some(l => l.boss && progress[l.id]?.done)).length;
 
 // Keep the best of each: gems, every apple ever found, the moon shard.
 export function recordRun(id, run) {

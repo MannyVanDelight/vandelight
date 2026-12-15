@@ -76,8 +76,25 @@ class Level:
                         break
                     d -= l
 
+    def storm(self, x, y, w=2.4, h=1.4, **k):
+        """A storm cloud (sky levels): centre x, y and size in tiles. Fly around it."""
+        self.e("stormCloud", x, y, w=w, h=h, **k)
+
+    def gem_ring(self, cx, cy, r, n):
+        for i in range(n):
+            a = 2 * math.pi * i / n
+            self.gems.append((round(cx + r * math.cos(a), 2), round(cy + r * math.sin(a), 2)))
+
+    def top_up(self, spots):
+        """Add gems at these spots, in order, until the level has 100."""
+        for x, y in spots:
+            if len(self.gems) >= self.want: break
+            self.gems.append((round(x, 2), round(y, 2)))
+
+    want = 100
+
     def save(self):
-        assert len(self.gems) == 100, f"{self.id}: {len(self.gems)} gems (want 100)"
+        assert len(self.gems) == self.want, f"{self.id}: {len(self.gems)} gems (want {self.want})"
         rows = [''.join(self.g[y]) for y in range(self.H - 1, -1, -1)]
         ents = self.ents + [{"type": "gem", "x": x, "y": y} for x, y in self.gems]
         data = {"id": self.id, "name": self.name, "world": self.world, "theme": self.theme, "music": self.theme,
@@ -468,11 +485,11 @@ L.e("bee", 113, 6.5, range=2.5, axis="x")
 L.fill(117, 120, 8, 8, '='); L.e("goldenApple", 118.5, 11.2, index=1)   # a high shelf: jump + double jump
 L.gem_row(108, 116, 4.2, 2)                                # 5
 L.e("rainbowGate", 138, 3)                                 # bubbles at 130-134
-# Twist: a big chasm crossed with dash crystals
-L.gap(142, 154); L.ground(155, 157, 3); L.gap(158, 170)
-L.e("dashCrystal", 148, 9.2); L.e("dashCrystal", 164, 9.2)
-L.gem_arc(141, 147, 4.5, 4.5, 4); L.gem_row(149, 154, 9.3, 1.5)   # 4 + 4
-L.gem_arc(157, 163, 4.5, 4.5, 4); L.gem_row(165, 170, 9.3, 1.5)   # 4 + 4
+# Twist: a big chasm crossed with flaps and feather crystals (each one rests the wings)
+L.gap(142, 153); L.ground(154, 158, 3); L.gap(159, 170)
+L.e("dashCrystal", 147.5, 7.5); L.e("dashCrystal", 164.5, 7.5)
+L.gem_arc(141, 147, 4.5, 4, 4); L.gem_row(149, 153, 8, 1.3)   # 4 + 4
+L.gem_arc(158, 164, 4.5, 4, 4); L.gem_row(166, 170, 8, 1.3)   # 4 + 4
 L.e("checkpoint", 173, 3)
 L.e("rainCloud", 182, 10.5, range=2)
 # A block with a crystal door at its foot: the moon shard waits inside
@@ -729,4 +746,141 @@ L.e("goldenApple", bx(100) + 3, 9.4, index=2)
 L.gem_row(bx(102), bx(108), 4.2, 3)                        # 7
 L.e("goal", bx(110), 3)
 L.gem_row(80, 89, 4.2, 1)                                    # 10
+L.save()
+
+
+# ================================================================ Sky flight levels
+# Sparklemane flies the whole way: tap to flap up, let go to float down. She flies
+# forward by herself at 6.5 tiles a second. One tap lifts her about 1.6 tiles.
+# The floor is a sea of bouncy clouds, so nobody falls: obstacles are what you
+# fly around. Checkpoints are wishing wells on little clouds ("float").
+# Levels are 20 high: the soft ceiling is at 19.
+
+def pipe(L, x, gc, gap=6, top=19, w=2.4):
+    """A pair of storm clouds, one on the cloud sea and one from the sky, with a gap centred at gc."""
+    a, b = gc - gap / 2, gc + gap / 2
+    L.storm(x, (3 + a) / 2, w=w, h=a - 3)
+    L.storm(x, (b + top) / 2, w=w, h=top - b)
+
+# ---------------------------------------------------------------- 1-6 Rainbow Skies
+L = Level("w1-sky", "Rainbow Skies", "flight", 330, H=20)
+L.extra = {"flight": True, "noGates": True}
+L.fill(1, 12, 3, 7, '#')                                   # take-off hill, top 8
+L.fill(13, 313, 2, 2, '~')                                 # the cloud sea
+L.fill(314, 328, 3, 5, '#')                                # landing hill, top 6
+L.e("spawn", 4, 8); L.e("checkpoint", 4, 8)
+# Introduce: open sky, gems that rise and dip, one low and one high storm cloud
+L.gem_arc(14, 40, 8, 3, 10)                                # 10
+L.storm(48, 4.6, w=3, h=3.2); L.gem_arc(44, 52, 9, 2, 5)   # 5 over it
+L.storm(62, 14.5, w=3, h=3); L.gem_row(58, 66, 8, 2)       # 5 under it
+L.e("checkpoint", 72, 9, float=True)
+# Develop: gaps between storm clouds, high and low
+for x, gc in ((84, 10), (98, 7.5), (112, 12), (126, 8), (140, 11), (154, 9)):
+    pipe(L, x, gc)
+    L.gem_row(x - 1, x + 1, gc, 1)                         # 3 each = 18
+L.e("checkpoint", 119, 10, float=True)
+L.e("goldenApple", 147, 13.6, index=0)                     # high up between two clouds
+# Twist: storm clouds that drift up and down, and a sleepy bee
+L.e("checkpoint", 166, 10, float=True)
+L.storm(178, 6, w=2.6, h=3, range=2, axis="y", speed=2.2)            # bobs low: fly over
+L.gem_row(174, 182, 12, 2)                                             # 5
+L.storm(192, 14, w=2.6, h=3, range=2, axis="y", speed=2.2, phase=1.5)  # bobs high: fly under
+L.gem_row(188, 196, 7.5, 2)                                            # 5
+L.e("bee", 204, 12, range=2, axis="y", speed=1.6)
+L.storm(216, 10, w=2.6, h=2.4, range=2.5, axis="y", speed=2)           # go round whichever side is open
+L.storm(230, 6, w=3, h=3, range=2, axis="y", speed=2.5)                # two clouds bob together:
+L.storm(230, 15, w=3, h=3, range=2, axis="y", speed=2.5)               # ride the gap between them
+L.gem_row(226, 234, 10.5, 2)                                           # 5
+L.e("goldenApple", 205, 5.6, index=1)                      # low over the cloud sea, under the bee
+L.e("checkpoint", 240, 10, float=True)
+L.e("moonShard", 256, 17)                                  # right up at the top of the sky
+L.storm(252, 14.5, w=3, h=1.6); L.storm(260, 14.5, w=3, h=1.6)
+# Victory lap: fly through rings of gems, then land on the hill
+L.gem_ring(266, 10, 2.2, 8); L.gem_ring(280, 8, 2.2, 8); L.gem_ring(294, 11, 2.2, 8)   # 24
+L.e("goldenApple", 287, 14.4, index=2)
+L.e("goal", 322, 6)
+L.top_up([(300 + i * 1.2, 9 - i * 0.25) for i in range(12)] + [(16 + i * 2, 5) for i in range(20)])
+L.save()
+
+# ---------------------------------------------------------------- 2-6 Crystal Updraft
+# The same idea in the caves: crystal thorns grow from the floor and ceiling
+# (brambles in cave colours), icicles wobble and drop as you pass, glowing
+# mushrooms light the way.
+L = Level("w2-sky", "Crystal Updraft", "flight", 330, H=20, world=2, theme="cave")
+L.extra = {"flight": True, "noGates": True}
+C = 17                                                     # cave ceiling underside
+L.fill(0, L.W - 1, C, L.H - 1, '#')
+L.fill(1, 12, 3, 7, '#')                                   # take-off ledge, top 8
+L.fill(13, 313, 2, 2, '~')                                 # a bed of bouncy moss clouds
+L.fill(314, 328, 3, 5, '#')
+L.e("spawn", 4, 8); L.e("checkpoint", 4, 8)
+def thorns(x, gc, gap=5.5, w=2):
+    a, b = int(round(gc - gap / 2)), int(round(gc + gap / 2))
+    L.fill(x, x + w - 1, 3, a - 1, 'x')                   # from the floor up to a
+    L.fill(x, x + w - 1, b, C - 1, 'x')                   # from the ceiling down to b
+# Introduce
+L.gem_arc(14, 40, 7.5, 2.5, 10)                            # 10
+L.fill(46, 47, 3, 5, 'x'); L.gem_arc(42, 51, 8.5, 2, 5)    # 5
+L.fill(60, 61, 12, C - 1, 'x'); L.gem_row(56, 65, 7.5, 2)  # 5
+for x in (36, 54):
+    L.e("glowShroom", x, 3, h=1.4)
+L.e("checkpoint", 72, 9, float=True)
+# Develop: thorn gates
+for x, gc in ((84, 9), (97, 7), (110, 11), (123, 8), (136, 10.5), (149, 8)):
+    thorns(x, gc); L.gem_row(x - 1, x + 1, gc, 1)          # 18
+L.e("checkpoint", 117, 9.5, float=True)
+L.e("goldenApple", 129.5, 12.6, index=0)                   # high between two gates
+# Twist: icicles drop as you fly under them; drifting storm clouds
+L.e("checkpoint", 162, 9, float=True)
+for x in (172, 180, 188, 196):
+    L.e("icicle", x, C)
+L.gem_row(170, 198, 6, 2)                                  # 15
+L.storm(212, 6, w=2.6, h=3, range=2, axis="y", speed=2.2)             # bobs low: fly over
+L.storm(226, 12, w=2.6, h=3, range=2, axis="y", speed=2.2, phase=1.5)  # bobs high: fly under
+L.e("goldenApple", 219, 9.4, index=1)
+L.e("checkpoint", 238, 9, float=True)
+L.fill(246, 255, 3, 12, "#"); L.fill(247, 254, 4, 11, "."); L.fill(246, 246, 4, 11, "*"); L.fill(255, 255, 4, 11, "*")   # a crystal room: fly through both doors, or over the top
+L.e("moonShard", 250, 7.6)
+# Victory lap
+L.gem_ring(270, 9, 2.2, 8); L.gem_ring(284, 7.5, 2.2, 8); L.gem_ring(298, 10, 2.2, 8)   # 24
+L.e("goldenApple", 291, 13.8, index=2)
+for x in range(264, 312, 8):
+    L.e("glowShroom", x, 3, h=1.2 + (x % 16) / 10)
+L.e("goal", 322, 6)
+L.top_up([(300 + i * 1.2, 9 - i * 0.25) for i in range(12)] + [(16 + i * 2, 5) for i in range(20)])
+L.save()
+
+# ================================================================ Boss arenas
+# A short walk-in, then an arena with walls at both ends. The finish is hidden
+# ("locked") until the boss has been cheered up with three hops.
+
+# ---------------------------------------------------------------- 1-8 King Grumblecloud
+L = Level("w1-boss", "King Grumblecloud", "boss", 48, H=20)
+L.want = 40
+L.extra = {"noGates": True, "boss": "grumblecloud"}
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.e("boss", 30, 3, kind="grumblecloud", x0=7, x1=47)
+L.fill(12, 15, 7, 7, '='); L.fill(39, 42, 7, 7, '=')      # two cloud ledges to hop from
+L.gem_arc(8, 18, 4, 4, 8); L.gem_arc(22, 32, 4, 4, 8); L.gem_arc(36, 46, 4, 4, 8)   # 24
+L.gem_row(12, 15, 8.2, 1); L.gem_row(39, 42, 8.2, 1)       # 8
+L.gem_row(24, 31, 11, 1)                                   # 8 high up: hop off the king
+L.e("goldenApple", 13.5, 11, index=0); L.e("goldenApple", 40.5, 11, index=1); L.e("goldenApple", 27.5, 12, index=2)
+L.e("goal", 27, 3, locked=True)
+L.save()
+
+# ---------------------------------------------------------------- 2-8 Rumblestone
+L = Level("w2-boss", "Rumblestone", "boss", 36, H=20, world=2, theme="cave")
+L.want = 40
+C = 14
+L.fill(0, L.W - 1, C, L.H - 1, '#')
+L.extra = {"noGates": True, "boss": "rumblestone"}
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.e("boss", 27, 3, kind="rumblestone", x0=7, x1=35, ceil=C)
+L.fill(10, 12, 7, 7, '='); L.fill(29, 31, 7, 7, '=')
+for x in (8, 17, 25, 33): L.e("glowShroom", x, 3, h=1.3)
+L.gem_arc(8, 16, 4, 4, 8); L.gem_arc(17, 25, 4, 4, 8); L.gem_arc(26, 34, 4, 4, 8)   # 24
+L.gem_row(10, 12, 8.2, 1); L.gem_row(29, 31, 8.2, 1)       # 6
+L.gem_row(17, 26, 10.5, 1)                                 # 10
+L.e("goldenApple", 11, 11, index=0); L.e("goldenApple", 30, 11, index=1); L.e("goldenApple", 21.5, 12, index=2)
+L.e("goal", 21, 3, locked=True)
 L.save()

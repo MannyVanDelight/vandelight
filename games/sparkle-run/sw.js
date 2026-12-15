@@ -1,21 +1,22 @@
 // Sparkle Run offline cache. Bump VERSION whenever you upload a changed file,
 // and add any new file to FILES.
-const VERSION = 'sparkle-run-v6';
+const VERSION = 'sparkle-run-v7';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
   './lib/three.module.min.js',
   './src/main.js', './src/tuning.js', './src/input.js', './src/player.js', './src/physics.js',
   './src/camera.js', './src/unicorn.js', './src/particles.js', './src/audio.js', './src/save.js', './src/levels.js',
   './src/world/levelLoader.js', './src/world/entities.js', './src/world/tiles.js', './src/world/enemies.js', './src/world/rails.js',
-  './src/world/movers.js',
+  './src/world/movers.js', './src/world/boss.js',
   './src/world/collectibles.js',
   './src/math/mathEngine.js', './src/math/rainbowGate.js', './src/math/hints.js',
   './src/ui/rotateOverlay.js', './src/ui/debugPanel.js', './src/ui/menus.js', './src/ui/parentScreen.js',
-  './src/ui/levelSelect.js',
+  './src/ui/levelSelect.js', './src/ui/story.js',
   './levels/sandbox.json', './levels/w1-l1.json', './levels/w1-l2.json', './levels/w1-l3.json',
   './levels/w1-l4.json', './levels/w1-l5.json', './levels/w1-l6.json',
   './levels/w2-l1.json', './levels/w2-l2.json', './levels/w2-l3.json',
   './levels/w2-l4.json', './levels/w2-l5.json', './levels/w2-l6.json',
+  './levels/w1-sky.json', './levels/w1-boss.json', './levels/w2-sky.json', './levels/w2-boss.json',
   './icons/apple-touch-icon.png', './icons/icon-180.png', './icons/icon-192.png',
   './icons/icon-512.png', './icons/icon-maskable-512.png',
 ];

@@ -1,6 +1,6 @@
 // Rainbow Gate (handover §7). In Rainbow Gates mode a glowing arch blocks the
 // path with a times-table question, and three answer bubbles float before it.
-// Jump into the right bubble: rainbow burst, gate opens, dash refills, gems.
+// Jump into the right bubble: rainbow burst, gate opens, wings rest, gems.
 // Wrong bubble: soft pop, a gentle push back, a hint appears, bubbles shuffle.
 // The child always finishes the gate. In Adventure mode the arch stays open.
 
@@ -108,7 +108,6 @@ export class RainbowGate {
     if (p.x + p.hw > wall && p.x < this.x + BARRIER) {
       p.x = wall - p.hw;
       if (p.vx > 0) p.vx = 0;
-      if (p.dashing) p.dashing = false;
     }
 
     if (this.reshuffle > 0) {
@@ -131,14 +130,14 @@ export class RainbowGate {
         for (const o of this.bubbles) { if (o !== b && o.alive) { o.alive = false; o.pop = 1; } }
         b.alive = false; b.pop = 1;
         drawSign(this.signCanvas, this.q, 0, true); this.signTex.needsUpdate = true;
-        p.refillDash('gate');
+        p.refillWings('gate');
         p.vy = Math.max(p.vy, 6);
         ctx.emit('gateRight', { x: bx, y: by, gems: this.misses === 0 ? 5 : 3, gx: this.x, gy: this.y + SIGN_SIZE / 2 });
       } else {
         this.misses++;
         b.alive = false; b.pop = 1;
         // Gentle push back toward the start, never a fall
-        p.vx = -6; p.vy = Math.max(p.vy, 4); p.dashing = false;
+        p.vx = -6; p.vy = Math.max(p.vy, 4);
         drawSign(this.signCanvas, this.q, Math.min(2, this.misses), false); this.signTex.needsUpdate = true;
         this.reshuffle = 0.8;
         ctx.emit('gateWrong', { x: bx, y: by });

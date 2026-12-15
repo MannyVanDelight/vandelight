@@ -1,5 +1,5 @@
 // The unicorn's controller (handover §5). Runs at a fixed 60 Hz step.
-// It knows nothing about rendering: it sends events (jump, land, dash, …)
+// It knows nothing about rendering: it sends events (jump, land, flap, …)
 // that main.js turns into sound, particles and camera moves.
 
 import { tuning, toggles, derived } from './tuning.js';
@@ -19,6 +19,8 @@ export class Player {
     this.safeMode = false;   // Rainbow Gates mode: the unicorn cannot be hurt
     this.rails = [];         // rainbow rails of the level (set by main.js)
     this.movers = [];        // moving platforms (set by main.js; they move before the player)
+    this.maxFlaps = tuning.flaps;   // wing flaps per jump (main.js sets it from the world)
+    this.flying = false;     // sky flight level: always in the air, tap to rise
     this.reset(spawn.x, spawn.y);
   }
 
@@ -33,9 +35,9 @@ export class Player {
     this.jumpHeldTime = 0;
     this.rising = false;      // in a jump that can still be cut short
     this.pendingCut = false;
-    this.dashCharges = tuning.dashCharges;
-    this.dashing = false; this.dashTimer = 0; this.dashDir = { x: 1, y: 0 };
-    this.airJumps = 1;
+    this.flaps = this.maxFlaps ?? tuning.flaps;   // wing flaps left in this jump
+    this.flapTime = 0;        // time since the last flap (wings animation)
+    this.hover = !!this.flying;   // sky flight: wait in the air for the first tap
     this.kickLock = 0;        // steering locked briefly after a wall-kick
     this.wallDir = 0; this.sliding = false; this.gliding = false;
     this.dropThrough = 0;
@@ -48,50 +50,48 @@ export class Player {
     this.onMover = null;      // the moving platform being ridden
     this.cartAir = false;     // flying with the mine cart between cart rails
     this.railCool = 0;
-    this.lastJump = '';       // for the debug readout: normal / coyote / buffered / double / wall-kick
+    this.lastJump = '';       // for the debug readout: normal / coyote / buffered / flap / wall-kick
   }
 
   get state() {
     if (this.dead) return 'poof';
     if (this.rescue) return 'fall';
     if (this.rail) return 'run';
-    if (this.dashing) return 'dash';
     if (this.grounded) return Math.abs(this.vx) > 0.3 ? 'run' : 'idle';
     if (this.sliding) return 'slide';
     if (this.gliding) return 'glide';
     return this.vy > 0 ? 'jump' : 'fall';
   }
 
-  refillDash(source) {
-    const max = tuning.dashCharges;
-    if (this.dashCharges < max) {
-      this.dashCharges = max;
+  // Rest the wings: all flaps back.
+  refillWings(source) {
+    if (this.flaps < this.maxFlaps) {
+      this.flaps = this.maxFlaps;
       this.emit('refill', { source });
     }
   }
 
   kill(cause) {
     if (this.dead || this.rescue) return;
-    if (this.safeMode) {
+    if (this.safeMode && !this.flying) {   // (in the sky, a poof back to the last well is kinder than bouncing)
       // Hazards just bounce you back with a boing; pits send a cloud.
       if (cause === 'hazard' && this.bounceCount < 3) {
         this.bounceCount++;
-        this.vy = 9; this.vx = -this.facing * 6; this.dashing = false;
+        this.vy = 9; this.vx = -this.facing * 6;
         this.kickLock = 0.25; this.rising = false;
         this.emit('boing', { x: this.x, y: this.y });
         return;
       }
       this.rescue = { t: 0, fx: this.x, fy: this.y, tx: this.safe.x, ty: this.safe.y };
-      this.dashing = false; this.vx = 0; this.vy = 0;
+      this.vx = 0; this.vy = 0;
       this.emit('rescue', { x: this.x, y: this.y });
       return;
     }
     this.dead = true; this.deadTimer = tuning.respawnDelay;
-    this.dashing = false;
     this.emit('poof', { x: this.x, y: this.y + this.h / 2 });
   }
 
-  // input: { moveX, down, jumpHeld, jumpPressed, dash: {x, y} | null }
+  // input: { moveX, down, jumpHeld, jumpPressed }
   step(dt, input) {
     this.px = this.x; this.py = this.y;
     const d = derived();
@@ -115,13 +115,20 @@ export class Player {
       this.y = r.fy + (r.ty - r.fy) * e + Math.sin(Math.PI * k) * 2.5;
       if (k >= 1) {
         this.rescue = null; this.x = r.tx; this.y = r.ty; this.vx = 0; this.vy = 0;
-        this.refillDash('cloud');
+        this.refillWings('cloud');
         this.emit('rescued', { x: this.x, y: this.y });
       }
       return;
     }
 
     if (this.railCool > 0) this.railCool -= dt;
+    this.flapTime += dt;
+    if (this.flying && this.hover) {
+      // Sky flight, after a start or a poof: float in place until the first tap
+      this.vx = 0; this.vy = 0; this.y = this.py + Math.sin(this.flapTime * 3) * 0.004;
+      if (!input.jumpPressed) return;
+      this.hover = false;
+    }
     // Ride a moving platform: move along with it
     if (this.bounceLate > 0) this.bounceLate -= dt;
     const ride = this.onMover;
@@ -144,20 +151,7 @@ export class Player {
     if (this.dropThrough > 0) this.dropThrough -= dt;
 
     const moveX = this.kickLock > 0 ? 0 : input.moveX;
-    if (moveX !== 0 && !this.dashing) this.facing = moveX;
-
-    // ---- Dash (Rainbow Charge) ----
-    if (input.dash && !this.dashing && (this.dashCharges > 0 || toggles.infiniteDash)) {
-      let { x, y } = input.dash;
-      if (x === 0 && y === 0) x = this.facing;
-      const len = Math.hypot(x, y);
-      this.dashDir = { x: x / len, y: y / len };
-      if (this.dashDir.x !== 0) this.facing = Math.sign(this.dashDir.x);
-      this.dashing = true; this.dashTimer = tuning.dashTime;
-      if (!toggles.infiniteDash) this.dashCharges--;
-      this.rising = false; this.kickLock = 0;
-      this.emit('dash', { dir: this.dashDir });
-    }
+    if (moveX !== 0) this.facing = moveX;
 
     // ---- Jumps ----
     const canGroundJump = this.grounded || this.coyote > 0;
@@ -185,27 +179,28 @@ export class Player {
     } else if (input.jumpPressed && this.bounceLate > 0) {
       // Jump pressed a moment after a cloud boing: still the big bounce
       this.vy = Math.max(this.vy, d.bounceHighVelocity); this.bounceLate = 0; this.buffer = 0;
-    } else if (input.jumpPressed && toggles.doubleJump && !this.grounded &&
-               this.airJumps > 0 && !this.nearFloor() && this.vy < d.doubleJumpVelocity) {
-      // Close to the floor the buffered ground jump wins instead.
-      this.airJumps--;
-      this.lastJump = 'double';
-      this.doJump(d.doubleJumpVelocity, 'doublejump');
+    } else if (input.jumpPressed && !this.grounded && this.flying) {
+      // Sky flight: every tap is a flap, as many as you like
+      this.vy = d.flightFlapVelocity; this.rising = false; this.flapTime = 0;
+      this.lastJump = 'flap';
+      this.emit('flap', { x: this.x, y: this.y, left: -1 });
+    } else if (input.jumpPressed && !this.grounded && (this.flaps > 0 || toggles.infiniteFlaps) &&
+               !this.nearFloor() && this.vy < d.flapVelocity) {
+      // Wings: a flap lifts you again. Close to the floor the buffered ground jump wins instead.
+      if (!toggles.infiniteFlaps) this.flaps--;
+      this.vy = d.flapVelocity; this.rising = false; this.buffer = 0; this.flapTime = 0;
+      this.lastJump = 'flap';
+      this.emit('flap', { x: this.x, y: this.y, left: this.flaps });
     }
 
-    if (this.dashing) {
-      this.vx = this.dashDir.x * tuning.dashSpeed;
-      this.vy = this.dashDir.y * tuning.dashSpeed;
-      this.dashTimer -= dt;
-      if (this.dashTimer <= 0) this.endDash();
-    } else {
+    {
       // ---- Horizontal ----
       const air = this.grounded ? 1 : tuning.airControl;
-      const target = moveX * tuning.runSpeed;
+      const target = this.flying ? tuning.flightSpeed : moveX * tuning.runSpeed;
       const over = Math.abs(this.vx) > tuning.runSpeed + 0.01;
       let rate;
       if (over && (moveX === 0 || Math.sign(moveX) === Math.sign(this.vx))) {
-        // Dash momentum carries, then bleeds off gently.
+        // Extra speed (rails, carts) carries, then bleeds off gently.
         rate = this.grounded ? d.runDecel * 0.5 : tuning.overspeedAirDrag;
       } else if (moveX !== 0 && (Math.sign(moveX) === Math.sign(this.vx) || this.vx === 0)) {
         rate = d.runAccel * air;
@@ -230,24 +225,17 @@ export class Player {
       let g = d.gravity;
       if (this.vy <= 0) g *= tuning.fallGravity;
       if (input.jumpHeld && Math.abs(this.vy) < tuning.apexThreshold) g = d.gravity * tuning.apexHang;
+      if (this.flying && !this.grounded) g = d.flightGravity;
       this.vy -= g * dt;
 
       // ---- Fall caps: wall slide, glide ----
-      let maxFall = tuning.maxFallSpeed;
+      let maxFall = this.flying ? tuning.flightMaxFall : tuning.maxFallSpeed;
       this.sliding = toggles.wallKick && !this.grounded && this.vy < 0 &&
                      this.wallDir !== 0 && moveX === this.wallDir;
       if (this.sliding) maxFall = tuning.maxFallSpeed * tuning.wallSlide;
       this.gliding = toggles.glide && !this.grounded && this.vy < 0 && input.jumpHeld && !this.sliding;
       if (this.gliding) maxFall = Math.min(maxFall, tuning.glideFallSpeed);
       if (this.vy < -maxFall) this.vy = -maxFall;
-    }
-
-    // Rainbow Charge breaks cracked crystal walls ahead of it.
-    if (this.dashing) {
-      const r = tuning.dashSpeed * dt + 0.1, dx = this.dashDir.x * r, dy = this.dashDir.y * r;   // a full step ahead
-      const hits = this.world.tilesIn(this.x - this.hw + Math.min(0, dx), this.y + Math.min(0, dy),
-        this.x + this.hw + Math.max(0, dx), this.y + this.h + Math.max(0, dy), CRYSTAL);
-      if (hits.length) this.emit('breakCrystal', { tiles: hits });
     }
 
     // ---- Move ----
@@ -261,14 +249,15 @@ export class Player {
     });
     if (res.corrected) this.emit('corner', {});
     if (res.ledge) this.emit('ledge', {});
-    if (res.headBump) { this.rising = false; if (this.dashing) this.endDash(); }
+    if (res.headBump) this.rising = false;
+    // Sky flight: the top of the level is a soft ceiling
+    if (this.flying && this.y + this.h > this.world.h - 1) { this.y = this.world.h - 1 - this.h; this.vy = Math.min(0, this.vy); }
 
     this.grounded = res.landed || (this.vy <= 0 && supported(this.world, this, this.dropThrough > 0));
     // Moving platforms work like clouds: land on them from above
-    if (this.vy <= 0 && !this.dashing || this.dashing && this.dashDir.y < 0) {
+    if (this.vy <= 0) {
       for (const mv of this.movers) {
         if (this.x + this.hw > mv.x0 + 0.05 && this.x - this.hw < mv.x1 - 0.05 && preY >= mv.top - Math.max(0, mv.dy) - 0.08 && this.y <= mv.top + 0.05 && this.dropThrough <= 0) {
-          if (this.dashing) this.endDash();
           this.y = mv.top; this.vy = 0; this.grounded = true; this.onMover = mv;
           break;
         }
@@ -276,10 +265,16 @@ export class Player {
     }
     if (!this.grounded) this.onMover = null;
     if (this.grounded) this.cartAir = false;
+    // Cracked crystal breaks when Sparklemane bumps into it in the air
+    // (flying into a wall, or landing on it from a jump).
+    if (!wasGrounded) {
+      const e = 0.08;
+      const hits = this.world.tilesIn(this.x - this.hw - e, this.y - e, this.x + this.hw + e, this.y + this.h + e, CRYSTAL);
+      if (hits.length) this.emit('breakCrystal', { tiles: hits });
+    }
     if (this.grounded) {
-      this.airJumps = 1;
       if (this.firmGround()) { this.safe = { x: this.x, y: this.y }; this.bounceCount = 0; }
-      if (!this.dashing) this.refillDash('ground');
+      this.refillWings('ground');
       if (!wasGrounded) this.emit('land', { speed: fallSpeed, x: this.x, y: this.y });
       const feet = under(this.world, this);
       const crumble = feet.filter(t => t[2] === CRUMBLE);
@@ -287,14 +282,15 @@ export class Player {
       if (this.vy <= 0 && feet.some(t => t[2] === BOUNCY) && !feet.some(t => isSolid(t[2]))) {
         // (also when walking onto a cloud, not only when landing on it)
         // Bouncy cloud: boing! Hold Jump for an extra-high bounce.
-        const v = input.jumpHeld ? d.bounceHighVelocity : d.bounceVelocity;
+        const v = this.flying ? d.flightFlapVelocity * 1.5   // (in the sky a cloud just bumps you back up)
+          : input.jumpHeld ? d.bounceHighVelocity : d.bounceVelocity;
         this.launch(v, 'bounce');
-        if (!input.jumpHeld) this.bounceLate = 0.15;
+        if (!input.jumpHeld && !this.flying) this.bounceLate = 0.15;
         this.emit('bounce', { x: this.x, y: this.y, tiles: feet.filter(t => t[2] === BOUNCY) });
       }
     }
 
-    if (!this.grounded && !this.dashing) this.catchRail();
+    if (!this.grounded) this.catchRail();
 
     // ---- Hazards & pits ----
     const m = 0.15; // forgiving hazard box
@@ -303,11 +299,6 @@ export class Player {
   }
 
   doJump(v, kind) {
-    if (this.dashing) {
-      // Dash-jump: keep the dash's sideways speed for a long leap.
-      this.vx = this.dashDir.x * tuning.dashSpeed * tuning.dashCarry;
-      this.dashing = false;
-    }
     this.vy = v;
     this.grounded = false; this.coyote = 0; this.buffer = 0;
     this.rising = true; this.pendingCut = false; this.jumpHeldTime = 0;
@@ -325,7 +316,7 @@ export class Player {
         const dir = r.cart ? 1 : Math.abs(this.vx) > 0.5 ? Math.sign(this.vx) : this.facing;
         this.rail = { r, s: railS(r, this.x), dir, speed: r.cart ? tuning.cartSpeed : Math.max(Math.abs(this.vx), tuning.railSpeed) };
         this.y = now; this.vy = 0; this.facing = dir; this.rising = false;
-        this.airJumps = 1; this.refillDash('rail');
+        this.refillWings('rail');
         this.safe = { x: this.x, y: this.y + 0.3 };   // Rainbow Gates mode: the rescue cloud brings you back here
         this.emit('railOn', { x: this.x, y: this.y });
         return;
@@ -343,7 +334,6 @@ export class Player {
       this.cartAir = !!r.cart && jump;
       this.coyote = jump ? tuning.coyoteTime : 0;
     };
-    if (input.dash) { leave(false); return false; }   // let the dash happen this step
     if (input.jumpPressed) {
       if (input.down) { leave(false); this.vy = -2; return false; }   // ↓ + Jump: drop off
       leave(true); return false;
@@ -361,17 +351,10 @@ export class Player {
     return true;
   }
 
-  endDash() {
-    this.dashing = false;
-    this.vx = this.dashDir.x * tuning.dashSpeed * tuning.dashCarry;
-    this.vy = this.dashDir.y * tuning.dashSpeed * (this.dashDir.y > 0 ? tuning.dashCarry : 0.3);
-  }
-
   launch(v, source) {          // springs, cannons
-    this.vy = v; this.dashing = false;
+    this.vy = v;
     this.grounded = false; this.coyote = 0; this.rising = false;
-    this.airJumps = 1;
-    this.refillDash(source);
+    this.refillWings(source);
   }
 
   onOneWay() {
@@ -400,7 +383,8 @@ export class Player {
 
   nearFloor() {
     if (this.vy > 0) return false;
+    // (close enough that a remembered Jump press lands as a real jump)
     const f = this.world.floorBelow(this.x, this.y);
-    return f !== null && this.y - f < 0.6;
+    return f !== null && this.y - f < Math.max(0.6, -this.vy * tuning.jumpBuffer);
   }
 }

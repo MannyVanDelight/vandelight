@@ -2,7 +2,7 @@
 // Each world is a map with a winding path between level spots. Tap a spot and
 // Sparklemane trots there, then the level starts. Locked spots are grey.
 
-import { WORLDS, progress, unlocked, worldUnlocked, nextLevel, worldOf } from '../levels.js';
+import { WORLDS, progress, unlocked, worldUnlocked, nextLevel, worldOf, rainbowPieces } from '../levels.js';
 
 const apples = (list) => [0, 1, 2].map(i => `<i class="apl${list?.[i] ? ' on' : ''}"></i>`).join('');
 const SVG = 'http://www.w3.org/2000/svg';
@@ -34,7 +34,7 @@ export function initLevelSelect(h) {
   const draw = () => {
     const w = WORLDS[wi];
     box.querySelector('.wname').textContent = `World ${w.n} · ${w.name}`;
-    box.querySelector('.sub').textContent = (mode === 'math' ? 'Rainbow Gates' : 'Adventure') + (w.ability ? ` · new: ${w.ability}` : '');
+    box.querySelector('.sub').textContent = (mode === 'math' ? 'Rainbow Gates' : 'Adventure') + (w.ability ? ` · new: ${w.ability}` : '') + ` · rainbow pieces ${rainbowPieces()} of 4`;
     box.querySelector('.prev').disabled = wi === 0;
     box.querySelector('.next').disabled = wi === WORLDS.length - 1;
     const nodes = [...(w.practice ? [w.practice] : []), ...w.levels];
@@ -49,10 +49,10 @@ export function initLevelSelect(h) {
     const locked = !worldUnlocked(w, h.settings) && !w.practice;
     nodes.forEach((l, i) => {
       const open = unlocked(l.id, h.settings), p = progress[l.id];
-      const [x, y] = l.node, num = l === w.practice ? '★' : `${w.n}-${w.levels.indexOf(l) + 1}`;
-      const fill = !open ? '#b8b0c8' : p?.done ? '#7fd36a' : l.beat ? '#ff9fd6' : '#ffffff';
+      const [x, y] = l.node, num = l === w.practice ? '★' : l.boss ? '♛' : `${w.n}-${w.levels.indexOf(l) + 1}`;
+      const fill = !open ? '#b8b0c8' : p?.done ? '#7fd36a' : l.boss ? '#ffd54a' : l.beat ? '#ff9fd6' : l.sky ? '#9fdcff' : '#ffffff';
       html += `<g class="node${open ? '' : ' locked'}" data-i="${i}" transform="translate(${x} ${y})">
-        <circle r="30" fill="${fill}" stroke="#7a4fb3" stroke-width="5"/>
+        <circle r="${l.boss ? 34 : 30}" fill="${fill}" stroke="#7a4fb3" stroke-width="5"/>
         <text y="9" text-anchor="middle" font-size="${num.length > 2 ? 22 : 26}" font-weight="900" fill="#4a2f73">${open ? num : '🔒'}</text>
         <text y="-40" text-anchor="middle" font-size="17" font-weight="900" fill="${w.theme === 'cave' ? '#f3ecff' : '#3d2763'}" stroke="${w.theme === 'cave' ? '#1d1538' : '#ffffff'}" stroke-width="4" paint-order="stroke">${l.name}</text>
         ${l === w.practice ? '' : [0, 1, 2].map(k => `<circle cx="${-22 + k * 15}" cy="44" r="6" fill="${p?.apples?.[k] ? '#ffcc33' : 'rgba(255,255,255,.45)'}" stroke="#7a4fb3" stroke-width="1.5"/>`).join('') +
@@ -61,8 +61,8 @@ export function initLevelSelect(h) {
     });
     // Sparklemane stands on the last level played in this world, or the first open one
     const at = nodes.find(l => l.id === here) || [...nodes].reverse().find(l => unlocked(l.id, h.settings) && l !== w.practice) || nodes[0];
-    // (beside the stop, so the level name stays readable)
-    html += `<g class="me" style="transform: translate(${at.node[0] - 54}px, ${at.node[1] + 22}px)"><image href="icons/icon-192.png" x="-22" y="-44" width="44" height="44" clip-path="inset(0 round 12px)"/></g>`;
+    // (to the right of the stop, so the level names stay readable)
+    html += `<g class="me" style="transform: translate(${at.node[0] + 50}px, ${at.node[1] + 22}px)"><image href="icons/icon-192.png" x="-22" y="-44" width="44" height="44" clip-path="inset(0 round 12px)"/></g>`;
     if (locked) html += `<rect width="1000" height="420" fill="rgba(20,10,40,.45)"/><text x="500" y="215" text-anchor="middle" font-size="34" font-weight="900" fill="#fff">Finish World ${w.n - 1} to open</text>`;
     svg.innerHTML = html;
     svg.querySelectorAll('.node').forEach(g => {
@@ -71,7 +71,7 @@ export function initLevelSelect(h) {
         const l = nodes[+g.dataset.i];
         h.click(); busy = true;
         const me = svg.querySelector('.me');
-        me.style.transform = `translate(${l.node[0] - 54}px, ${l.node[1] + 22}px)`;
+        me.style.transform = `translate(${l.node[0] + 50}px, ${l.node[1] + 22}px)`;
         setTimeout(() => { busy = false; here = l.id; box.hidden = true; h.start(mode, l.id); }, 550);
       };
     });

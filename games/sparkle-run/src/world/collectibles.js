@@ -54,7 +54,10 @@ export function buildCollectibles(level, scene) {
     g.add(star);
     g.position.set(goalE.x + 0.5, goalE.y + 2.1, -0.3);
     scene.add(g);
-    goal = { x: goalE.x + 0.5, y: goalE.y, mesh: g, star, reached: false };
+    goal = { x: goalE.x + 0.5, y: goalE.y, mesh: g, star, reached: false, locked: !!goalE.locked, popT: 1 };
+    // (a locked finish stays hidden until the boss is cheered up)
+    goal.unlock = () => { goal.locked = false; goal.popT = 0; g.visible = true; };
+    g.visible = !goal.locked;
   }
 
   return {
@@ -63,7 +66,7 @@ export function buildCollectibles(level, scene) {
       gems.forEach(g => (g.got = false));
       apples.forEach(a => { a.got = false; a.mesh.visible = true; });
       if (moon) { moon.got = false; moon.mesh.visible = true; }
-      if (goal) goal.reached = false;
+      if (goal) { goal.reached = false; goal.locked = !!goalE.locked; goal.mesh.visible = !goal.locked; goal.popT = 1; goal.mesh.scale.setScalar(1); }
     },
     // Fixed step
     step(p, emit) {
@@ -79,7 +82,7 @@ export function buildCollectibles(level, scene) {
       if (moon && !moon.got && Math.abs(moon.x - cx) < p.hw + 0.35 && Math.abs(moon.y - cy) < p.h / 2 + 0.35) {
         moon.got = true; moon.mesh.visible = false; emit('moon', moon);
       }
-      if (goal && !goal.reached && Math.abs(goal.x - p.x) < 1.2 && p.y < goal.y + 4 && p.y + p.h > goal.y) {
+      if (goal && !goal.reached && !goal.locked && Math.abs(goal.x - p.x) < 1.2 && p.y < goal.y + 4 && p.y + p.h > goal.y) {
         goal.reached = true; emit('goal', goal);
       }
     },
@@ -94,6 +97,7 @@ export function buildCollectibles(level, scene) {
       gemMesh.instanceMatrix.needsUpdate = true;
       for (const a of apples) { a.mesh.rotation.y = time * 1.5; a.mesh.position.y = a.y + Math.sin(time * 2.5 + a.x) * 0.1; }
       if (moon) { moon.mesh.rotation.y = Math.sin(time * 1.5) * 0.6; moon.mesh.position.y = moon.y + Math.sin(time * 2) * 0.12; }
+      if (goal && goal.popT < 1) { goal.popT = Math.min(1, goal.popT + dt * 1.5); const k = goal.popT; goal.mesh.scale.setScalar(k < 0.7 ? k / 0.7 * 1.15 : 1.15 - (k - 0.7) / 0.3 * 0.15); }
       if (goal) { goal.star.rotation.y = time * 1.6; goal.mesh.children.forEach((r, i) => { if (r !== goal.star) r.rotation.z = time * (0.3 + i * 0.05) * (i % 2 ? 1 : -1); }); }
     },
   };
