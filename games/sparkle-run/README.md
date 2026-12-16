@@ -6,14 +6,16 @@ fully offline on iPhone in landscape once it has been opened once.
 
 The unicorn is called **Sparklemane**.
 
-**Current stage:** two worlds of eight stops each, picked from a **world map**,
-with a story that runs through them.
+**Current stage:** two worlds of eight stops each and the first four levels of
+World 3, picked from a **world map**, with a story that runs through them.
 
 - **World 1 (Sunny Meadow):** five levels, each with a finish, 100 gems, 3 golden
   apples, a hidden moon shard, friendly opponents and four Rainbow Gates. Then the
   sky level **Rainbow Skies**, the rhythm run **Meadow Beat** and the boss **King Grumblecloud**.
 - **World 2 (Glimmer Caves):** five cave levels, the sky level **Crystal Updraft**,
   the rhythm run **Cave Beat** and the boss **Rumblestone**.
+- **World 3 (Candy Cliffs), started:** four levels with the new **glide** and
+  pink candy **updrafts**. Opens after Rumblestone.
 - **Wings** instead of the old Rainbow Dash: press Jump in the air to flap
   (once in World 1, twice in World 2).
 - The movement sandbox stays in as the **Practice field**.
@@ -114,6 +116,7 @@ Hold the phone sideways. If it's upright, the game pauses and asks you to turn i
 | Run | Left thumb on **‹ ›** (slide between them) | ← → or A D |
 | Jump | Round button bottom right. Tap for a hop, hold for a big jump | Space |
 | Flap (wings) | Press Jump again in the air. Tapping anywhere on the right half works too | Space, ↑ or W in the air |
+| Glide (World 3 on) | Keep holding Jump while falling. Let go to drop | hold Space |
 | Drop through a cloud | – | ↓ + Space |
 | Pause, levels | ❚❚ button, top right | – |
 | Tuning panel | ⚙ button, top right | ` key |
@@ -189,6 +192,28 @@ and pressing it just after a small bounce still turns it into the big one.
 The level files are made by `tools/make_levels.py` (run it from the game folder).
 It also checks every level has exactly 100 gems (40 in the boss arenas).
 
+## World 3: Candy Cliffs
+
+Cake cliffs with white icing, sprinkles in the rock, ice-cream mountains, candy
+canes and gumdrop trees. From here on Sparklemane can **glide**: keep holding
+Jump while falling and she sinks only 2 tiles a second while running 7 a second.
+A held jump on flat ground crosses about 14 tiles; from a high cliff she glides
+much further. Let go of Jump to drop down onto something. She still has two
+flaps per jump. The first time World 3 starts, a note explains the glide.
+
+**Candy updrafts** are columns of warm pink air with rings rising through them.
+In the air inside one, Sparklemane slows down sideways and floats up; holding
+Jump makes her rise fast (7 tiles a second). At the top she glides out.
+
+| Level | New idea | Secrets |
+|---|---|---|
+| 3-1 Sugar Slopes | **Glide**: down a cake hill over safe ground along a gem trail, then gaps that need a glide, then a spring up a tower and a stair of long glides from cliff to cliff. Ends with one long glide to the finish. | An apple over the first gap (jump + flap), one high above the tower, one above the last hill; the moon shard behind a crystal door low in a pillar (drop onto the little porch, jump into the door, then jump and flap back up) |
+| 3-2 Cotton Candy Drafts | **Updrafts**: one beside a tall wall, one in the middle of a pit, a chain of two over a long gap, then up onto a plateau and a glide under a rain cloud. Ends with three updrafts over the last gap. | An apple at the top of a taller updraft in the chain, one above the ledge after the rainy glide, one above the last updraft; the moon shard at the top of an updraft on the plateau |
+| 3-3 Gumdrop Bounce | **Bounce, then glide**: a big bounce (hold Jump as you land on a pink cloud) up a wall, then across a pit, then bounce + flap onto a high ledge and a long glide under a rain cloud (wait on the ledge for the rain to stop). | An apple above the first cloud island, one above the high ledge, one above the last bounce; the moon shard behind a crystal door at the foot of a cake block |
+| 3-4 Wafer Bridges | **Wafers** (crumbly clouds) that drop a moment after you land: hop wafer to wafer over a pit, up a wafer staircase and glide off the top, then glide from wafer to wafer over a long gap (cotton candy at the bottom bounces you back up if you miss). Ends with a wafer staircase down and a glide to the finish. | An apple above the top of the staircase, one above the long gap, one above the last staircase; the moon shard behind a crystal door under a wafer |
+
+Still to come in World 3: the sky level, the rhythm run and the boss.
+
 **Bosses** never scare or hurt: the dangerous part (rain, a charging rock, a
 falling shard) poofs Sparklemane back to the wishing well, and hops already made
 stay counted. A row of hearts at the top shows the hops. In Rainbow Gates mode
@@ -250,10 +275,11 @@ levels/sandbox.json      the Practice field, in the level format from handover �
 levels/w1-l1..l6.json    World 1 levels (made by tools/make_levels.py)
 levels/w2-l1..l6.json    World 2 levels (made by tools/make_levels.py)
 levels/w1-sky, w2-sky    sky levels; w1-boss, w2-boss: boss arenas
+levels/w3-l1..l4.json    World 3 levels so far
 tools/make_levels.py     builds the level files
 src/main.js              boot and game loop (fixed 60 Hz physics, interpolated drawing)
 src/tuning.js            every movement number, plus the debug panel slider ranges
-src/player.js            unicorn controller: run, jump, wings, sky flight, coyote, buffer
+src/player.js            unicorn controller: run, jump, wings, glide, updrafts, sky flight, coyote, buffer
 src/physics.js           tile collision, one-way platforms, corner correction, ledge assist
 src/camera.js            follow camera: look-ahead, dead-zone, landing bob, taller view in the sky and boss levels
 src/unicorn.js           primitive unicorn rig, rainbow mane, GLB swap slot
@@ -262,7 +288,7 @@ src/audio.js             synthesized sound effects and the rhythm-run music (no 
 src/particles.js         glowing star sparkles and soft dust
 src/save.js              localStorage, all wrapped in try/catch
 src/world/levelLoader.js builds the land, clouds, plants and the layered backdrop from a level file
-src/world/entities.js    wishing wells (also floating ones), springs, feather crystals
+src/world/entities.js    wishing wells (also floating ones), springs, feather crystals, candy updrafts
 src/world/tiles.js       bouncy clouds, crumble clouds, crystal walls
 src/world/rails.js       rainbow rails and mine-cart tracks: shape, drawing, where the hooves slide
 src/world/movers.js      floating crystal platforms, icicles, glowing mushrooms
@@ -284,7 +310,7 @@ src/ui/                  rotate overlay, tuning panel, menus, world map, story c
 4. ~~Math Mode~~ first pass done: Rainbow Gates with bubbles, hints, spaced repetition, grown-ups screen. Still to come: other gate types (stepping stones, missing factor, treasure chest, finale), number-pad answers, speedy star
 5. Offline packaging: manifest, service worker and icons are in; only the airplane-mode check on a phone is left
 6. ~~World 1 levels and rhythm run~~ done, ~~world map~~ done. Still to come: save slots, wardrobe, level editor, Night versions (the moon shards)
-7. ~~World 2~~ done, with wings instead of the dash, a sky level and a boss in each world, and the story. Still to come: Worlds 3–4 (the last two rainbow pieces) and the Rainbow Castle finale, Wish Stars, Night versions, Herd Replay
+7. ~~World 2~~ done, with wings instead of the dash, a sky level and a boss in each world, and the story. World 3 started (4 levels, glide, updrafts). Still to come: the rest of World 3, World 4 (the last two rainbow pieces) and the Rainbow Castle finale, Wish Stars, Night versions, Herd Replay
 8. Polish: music, juice, performance pass on a real iPhone
 
 Still open from the handover: whether to add same-device co-op later.

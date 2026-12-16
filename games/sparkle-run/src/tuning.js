@@ -44,7 +44,10 @@ export const DEFAULT_TUNING = {
   wallSlide: 0.3,         // fall speed share while sliding on a wall
   wallKickHeight: 2.8,    // tiles
   wallKickPush: 1,        // tiles pushed away before steering returns
-  glideFallSpeed: 2,      // tiles/s
+  glideFallSpeed: 2,      // tiles/s (World 3: hold Jump while falling)
+  draftLift: 7,           // tiles/s up in a candy updraft while holding Jump
+  draftDrift: 1.5,        // tiles/s up in an updraft without holding Jump
+  draftSlow: 0.3,         // share of running speed while inside an updraft
 
   // Objects
   springHeight: 9,        // tiles
@@ -111,6 +114,9 @@ export const TUNING_UI = [
   ['wallKickHeight', 0.5, 5, 0.1],
   ['wallKickPush', 0.2, 3, 0.1],
   ['glideFallSpeed', 0.5, 6, 0.1],
+  ['draftLift', 2, 14, 0.5],
+  ['draftDrift', -3, 6, 0.5],
+  ['draftSlow', 0.1, 1, 0.05],
   ['Objects'],
   ['springHeight', 3, 14, 0.5],
   ['bounceHeight', 2, 10, 0.5],

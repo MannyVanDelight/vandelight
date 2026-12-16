@@ -91,8 +91,10 @@ async function boot() {
     cam.setView(level.flight || boss ? 15 : 11.5);
     player.movers = moving.movers;
     document.body.classList.toggle('rhythm', !!level.rhythm || !!level.flight);   // (hides the ◀ ▶ pad)
-    // Wings grow with each world: one flap per jump in World 1, two in World 2, …
-    player.maxFlaps = level.id === 'sandbox' ? 2 : Math.max(1, level.world || 1);
+    // Wings grow with each world: one flap per jump in World 1, two from World 2 on,
+    // and from World 3 on, holding Jump while falling glides
+    player.maxFlaps = level.id === 'sandbox' ? 2 : Math.min(2, Math.max(1, level.world || 1));
+    player.canGlide = (level.world || 1) >= 3;
     player.flying = !!level.flight;
     player.reset(spawn.x, spawn.y);
     // Light and abilities follow the world
@@ -389,6 +391,7 @@ async function boot() {
     } else if (level.flight) toast('Fly, Sparklemane!', 'Tap anywhere to flap up. Let go to float down.');
     else if (level.rhythm) toast('Run to the music!', 'Sparklemane runs by herself. Jump where the gems arc.');
     else if (level.dark) toast('It is dark in here', 'The glowing mushrooms show the way.');
+    else if (level.gimmick === 'updraft') toast('Warm candy air!', 'Jump into a pink updraft and hold Jump to float up.');
     else if (boss) toast(`${boss.name}!`, boss.kind === 'rumblestone'
       ? 'Jump over it when it charges. When it is dizzy, hop on its head. 3 hops!'
       : 'Stay out of the rain. When it is tired and low, hop on top. 3 hops!');
@@ -486,6 +489,11 @@ async function boot() {
     rescueCloud.visible = !!player.rescue;
     if (player.rescue) rescueCloud.position.set(rx, ry - 0.05 + Math.sin(time * 8) * 0.03, 0.1);
 
+    // Gliding: a soft trail of sugar sparkles
+    if (running && player.gliding && !player.dead && Math.random() < 0.35) {
+      sparks.spawn({ x: rx - player.facing * 0.6, y: ry + 0.8, z: (Math.random() - 0.5) * 0.3, vx: -player.vx * 0.15, vy: 0.4, life: 0.6, size: 0.3, drag: 2,
+        color: ['#ffffff', '#ffd1ea', '#c9e8ff'][(Math.random() * 3) | 0] });
+    }
     // Sky flight: a rainbow trail behind Sparklemane
     if (running && player.flying && !player.grounded && !player.dead && !player.hover && Math.random() < 0.6) {
       sparks.spawn({ x: rx - 0.7, y: ry + 0.7, z: (Math.random() - 0.5) * 0.3, vx: -1.5, vy: (Math.random() - 0.5) * 0.4, life: 0.5, size: 0.4, drag: 2,

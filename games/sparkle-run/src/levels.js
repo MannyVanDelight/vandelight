@@ -34,6 +34,16 @@ export const WORLDS = [
       { id: 'w2-boss', name: 'Rumblestone', blurb: 'Cheer up the rock', node: [915, 175], boss: true },
     ],
   },
+  {
+    n: 3, name: 'Candy Cliffs', theme: 'candy', ability: 'Glide', abilityHint: 'Hold Jump while falling to glide far.', piece: 'blue',
+    more: 'More Candy Cliffs levels are on the way',
+    levels: [
+      { id: 'w3-l1', name: 'Sugar Slopes', blurb: 'Glide!', node: [110, 300] },
+      { id: 'w3-l2', name: 'Cotton Candy Drafts', blurb: 'Ride the warm air', node: [320, 185] },
+      { id: 'w3-l3', name: 'Gumdrop Bounce', blurb: 'Bounce, then glide', node: [530, 300] },
+      { id: 'w3-l4', name: 'Wafer Bridges', blurb: 'Wafers that drop', node: [740, 185] },
+    ],
+  },
 ];
 export const CHAIN = WORLDS.flatMap(w => w.levels);
 export const ALL_LEVELS = [PRACTICE, ...CHAIN];

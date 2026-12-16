@@ -25,6 +25,18 @@ const SCENERY = {
     <g fill="#bff6ff" opacity=".7"><circle cx="150" cy="150" r="2"/><circle cx="420" cy="110" r="2.5"/><circle cx="610" cy="130" r="2"/><circle cx="820" cy="210" r="2.5"/><circle cx="300" cy="250" r="2"/><circle cx="930" cy="90" r="2"/></g>`,
 };
 
+SCENERY.candy = `<defs><linearGradient id="skyK" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd0ff"/><stop offset=".6" stop-color="#ffd1ea"/><stop offset="1" stop-color="#fff0d6"/></linearGradient>
+    <pattern id="caneK" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="16" height="16" fill="#fff"/><rect width="7" height="16" fill="#ff4f7a"/></pattern></defs>
+    <rect width="1000" height="420" fill="url(#skyK)"/>
+    <g fill="#ffffff" opacity=".85"><ellipse cx="220" cy="70" rx="60" ry="18"/><ellipse cx="260" cy="58" rx="40" ry="20"/><ellipse cx="800" cy="64" rx="70" ry="18"/></g>
+    <g fill="#f7a8d0"><path d="M560 250l90-150 90 150z"/><path d="M700 250l70-110 70 110z" fill="#e99ac8"/></g>
+    <g fill="#fff6e6"><path d="M623 145l27-45 27 45-14 10-13-10-13 10z"/><path d="M750 172l20-32 20 32-10 7-10-7-10 7z"/></g>
+    <g stroke="url(#caneK)" stroke-width="12" fill="none" stroke-linecap="round"><path d="M70 330v-120a22 22 0 0 0-44 0"/><path d="M955 330v-140a22 22 0 0 0-44 0"/></g>
+    <ellipse cx="200" cy="470" rx="420" ry="230" fill="#ffc2dc"/><ellipse cx="760" cy="480" rx="460" ry="240" fill="#ffd3ae"/>
+    <ellipse cx="480" cy="520" rx="520" ry="230" fill="#ffb3d1"/>
+    <g><rect x="227" y="232" width="5" height="40" fill="#fff"/><circle cx="230" cy="226" r="18" fill="#7fe08a"/><circle cx="230" cy="226" r="9" fill="#fff" opacity=".6"/>
+       <rect x="657" y="236" width="5" height="40" fill="#fff"/><circle cx="660" cy="230" r="18" fill="#6fc8ff"/><circle cx="660" cy="230" r="9" fill="#fff" opacity=".6"/></g>`;
+
 export function initLevelSelect(h) {
   const box = document.getElementById('levels');
   const done = document.getElementById('done');
@@ -63,6 +75,8 @@ export function initLevelSelect(h) {
     const at = nodes.find(l => l.id === here) || [...nodes].reverse().find(l => unlocked(l.id, h.settings) && l !== w.practice) || nodes[0];
     // (to the right of the stop, so the level names stay readable)
     html += `<g class="me" style="transform: translate(${at.node[0] + 50}px, ${at.node[1] + 22}px)"><image href="icons/icon-192.png" x="-22" y="-44" width="44" height="44" clip-path="inset(0 round 12px)"/></g>`;
+    if (w.more) html += `<text x="${Math.min(940, w.levels.at(-1).node[0] + 130)}" y="330" text-anchor="middle" font-size="16" font-weight="900" fill="#7a4fb3" stroke="#ffffff" stroke-width="4" paint-order="stroke">${w.more.replace(' are on the way', '')}</text>
+      <text x="${Math.min(940, w.levels.at(-1).node[0] + 130)}" y="352" text-anchor="middle" font-size="16" font-weight="900" fill="#7a4fb3" stroke="#ffffff" stroke-width="4" paint-order="stroke">are on the way!</text>`;
     if (locked) html += `<rect width="1000" height="420" fill="rgba(20,10,40,.45)"/><text x="500" y="215" text-anchor="middle" font-size="34" font-weight="900" fill="#fff">Finish World ${w.n - 1} to open</text>`;
     svg.innerHTML = html;
     svg.querySelectorAll('.node').forEach(g => {
