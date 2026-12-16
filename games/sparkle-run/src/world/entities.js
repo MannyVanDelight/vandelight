@@ -1,5 +1,9 @@
-// Interactive objects for the sandbox: wishing-well checkpoints, springs and
-// feather crystals (wing refills). More types arrive with milestone 2.
+// Interactive objects: wishing-well checkpoints, springs, feather crystals
+// (wing refills) and candy updrafts (World 3).
+//
+//   { "type": "updraft", "x": left tile, "y": base height, "w": width (2), "h": height (8) }
+//   A column of warm pink sugar air. In the air inside it, Sparklemane floats up;
+//   holding Jump makes her rise fast. At the top she glides out.
 
 import * as THREE from '../../lib/three.module.min.js';
 import { tuning, derived } from '../tuning.js';
@@ -59,6 +63,29 @@ export function buildEntities(level, gradient, scene) {
       g.add(gem, halo);
       ent.x = e.x; ent.gem = gem; ent.halo = halo; ent.cooldown = 0;
       ent.box = [e.x - 0.7, e.y - 0.7, e.x + 0.7, e.y + 0.7];   // (generous: easy to touch in flight)
+    } else if (e.type === 'updraft') {
+      const w = e.w ?? 2, h = e.h ?? 8;
+      g.position.set(e.x + w / 2, e.y, -0.2);
+      // a candy vent at the bottom
+      const vent = new THREE.Mesh(new THREE.CylinderGeometry(w * 0.42, w * 0.5, 0.35, 18), toon('#ff8fc0'));
+      vent.position.y = 0.17;
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(w * 0.42, 0.08, 8, 24), toon('#ffffff'));
+      rim.rotation.x = Math.PI / 2; rim.position.y = 0.35;
+      g.add(vent, rim);
+      // the soft column of air
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(w * 0.45, w * 0.45, h, 20, 1, true),
+        new THREE.MeshBasicMaterial({ color: '#ff9fd0', transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide }));
+      col.position.y = h / 2;
+      g.add(col);
+      // rising rings of sugar air
+      const rings = [];
+      const rm = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.5, depthWrite: false });
+      for (let i = 0; i < 5; i++) {
+        const r = new THREE.Mesh(new THREE.TorusGeometry(w * 0.36, 0.08, 6, 24), rm.clone());
+        r.rotation.x = Math.PI / 2; r.userData.k = i / 5; g.add(r); rings.push(r);
+      }
+      ent.rings = rings; ent.h = h; ent.w = w;
+      ent.box = [e.x + 0.15, e.y + 0.3, e.x + w - 0.15, e.y + h];
     } else continue;
 
     scene.add(g);
@@ -87,6 +114,8 @@ export function stepEntities(list, p, dt, emit) {
         e.squish = 1;
         emit('spring', { x: e.x, y: e.y + 0.6 });
       }
+    } else if (e.type === 'updraft') {
+      if (!p.grounded && !p.rail && overlap(p, e.box)) p.draft = 2;
     } else if (e.type === 'dashCrystal') {
       if (e.cooldown > 0) {
         e.cooldown -= dt;
@@ -111,6 +140,13 @@ export function animateEntities(list, dt, time) {
       const s = 1 - Math.sin(e.squish * Math.PI) * 0.5;
       e.coil.scale.y = s; e.coil.position.y = 0.16 + 0.15 * s;
       e.pad.position.y = 0.2 + 0.3 * s;
+    } else if (e.type === 'updraft') {
+      for (const r of e.rings) {
+        const k = (r.userData.k + time * 0.35) % 1;
+        r.position.y = 0.4 + k * (e.h - 0.6);
+        r.material.opacity = Math.sin(k * Math.PI) * 0.8;
+        r.scale.setScalar(0.8 + k * 0.35);
+      }
     } else if (e.type === 'dashCrystal') {
       const on = e.cooldown <= 0;
       e.gem.visible = on; e.halo.visible = on;

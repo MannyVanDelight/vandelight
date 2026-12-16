@@ -36,7 +36,7 @@ export const BOSS_STORY = {
   ],
   'w2-boss': [
     { title: 'Rumblestone giggles!', text: '“The storm shook my cave all night. I found this shining in the dark.” The second rainbow piece: yellow and green!', art: { lit: 2, broken: true } },
-    { title: 'Two pieces to go', text: 'The Rainbow Castle is starting to glow again. Two more pieces are still out there. More worlds are on the way!', art: { lit: 2, broken: true, unicorn: true } },
+    { title: 'Your wings grew again!', text: 'The Rainbow Castle is starting to glow. The third piece fell on the sweet Candy Cliffs. Now Sparklemane can glide: hold Jump while falling.', art: { lit: 2, broken: true, unicorn: true } },
   ],
 };
 

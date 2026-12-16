@@ -21,6 +21,8 @@ export class Player {
     this.movers = [];        // moving platforms (set by main.js; they move before the player)
     this.maxFlaps = tuning.flaps;   // wing flaps per jump (main.js sets it from the world)
     this.flying = false;     // sky flight level: always in the air, tap to rise
+    this.canGlide = false;   // World 3 on: hold Jump while falling to glide
+    this.draft = 0;          // steps left in a candy updraft (set by the updraft object)
     this.reset(spawn.x, spawn.y);
   }
 
@@ -37,7 +39,7 @@ export class Player {
     this.pendingCut = false;
     this.flaps = this.maxFlaps ?? tuning.flaps;   // wing flaps left in this jump
     this.flapTime = 0;        // time since the last flap (wings animation)
-    this.hover = !!this.flying;   // sky flight: wait in the air for the first tap
+    this.hover = !!this.flying; this.draft = 0;   // sky flight: wait in the air for the first tap
     this.kickLock = 0;        // steering locked briefly after a wall-kick
     this.wallDir = 0; this.sliding = false; this.gliding = false;
     this.dropThrough = 0;
@@ -196,7 +198,8 @@ export class Player {
     {
       // ---- Horizontal ----
       const air = this.grounded ? 1 : tuning.airControl;
-      const target = this.flying ? tuning.flightSpeed : moveX * tuning.runSpeed;
+      // (in a candy updraft the warm air holds you back, so you have time to rise)
+      const target = this.flying ? tuning.flightSpeed : moveX * tuning.runSpeed * (this.draft > 0 && !this.grounded ? tuning.draftSlow : 1);
       const over = Math.abs(this.vx) > tuning.runSpeed + 0.01;
       let rate;
       if (over && (moveX === 0 || Math.sign(moveX) === Math.sign(this.vx))) {
@@ -227,13 +230,21 @@ export class Player {
       if (input.jumpHeld && Math.abs(this.vy) < tuning.apexThreshold) g = d.gravity * tuning.apexHang;
       if (this.flying && !this.grounded) g = d.flightGravity;
       this.vy -= g * dt;
+      // Candy updraft: no gravity, ease toward a rising speed (faster while Jump is held)
+      if (this.draft > 0 && !this.grounded && !this.flying) {
+        this.draft--;
+        this.vy += g * dt;
+        const want = input.jumpHeld ? tuning.draftLift : tuning.draftDrift;
+        this.vy += (want - this.vy) * Math.min(1, dt * 5);
+        this.rising = false;
+      } else this.draft = 0;
 
       // ---- Fall caps: wall slide, glide ----
       let maxFall = this.flying ? tuning.flightMaxFall : tuning.maxFallSpeed;
       this.sliding = toggles.wallKick && !this.grounded && this.vy < 0 &&
                      this.wallDir !== 0 && moveX === this.wallDir;
       if (this.sliding) maxFall = tuning.maxFallSpeed * tuning.wallSlide;
-      this.gliding = toggles.glide && !this.grounded && this.vy < 0 && input.jumpHeld && !this.sliding;
+      this.gliding = (toggles.glide || this.canGlide) && !this.flying && !this.grounded && this.vy < 0 && input.jumpHeld && !this.sliding;
       if (this.gliding) maxFall = Math.min(maxFall, tuning.glideFallSpeed);
       if (this.vy < -maxFall) this.vy = -maxFall;
     }

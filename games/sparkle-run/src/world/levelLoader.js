@@ -15,7 +15,7 @@ export async function loadLevel(id) {
 
 const FRONT = 0.9, BACK = -5;          // land depth (z)
 
-// Per-world colours. meadow = World 1, cave = World 2 (Glimmer Caves).
+// Per-world colours. meadow = World 1, cave = World 2 (Glimmer Caves), candy = World 3 (Candy Cliffs).
 // light: hemisphere, sun, fill, rim intensities and sky colour for main.js.
 export const THEMES = {
   meadow: {
@@ -29,6 +29,13 @@ export const THEMES = {
     flowers: ['#7ff0ff', '#c9a2ff', '#ff9fd6', '#9fffe0'], flowerGlow: 0.8, shroom: '#59e3ff', shroomGlow: 1.1,
     pebbles: ['#7ff0ff', '#e0a6ff', '#9c8fc0'], chasm: ['#3a2a6a', '#06030f'], bramble: '#5b7bd6',
     light: { hemi: 0.55, sun: 0.7, fill: 0.9, rim: 1.3, bg: '#1d1538', ground: '#3b2f66' },
+  },
+  // Cake cliffs: pink sponge with cream layers, white icing on top, sprinkles
+  candy: {
+    earth: { h: 0.94, hd: 0.04, s: 0.55, l: 0.76 }, strata: 0.06, grass: { h: 0.93, s: 0.35, l: 0.93 }, drip: '#ffffff', tuft: '#ff6fa5',
+    flowers: ['#ff5c8a', '#ffe066', '#7fe08a', '#6fc8ff', '#b98cff'], flowerGlow: 0, shroom: '#ff7aa2', shroomGlow: 0,
+    pebbles: ['#6fc8ff', '#ffe066', '#7fe08a'], chasm: ['#c0608f', '#3a1030'], bramble: '#7a2a4a',
+    light: { hemi: 0.9, sun: 1.4, fill: 1.1, rim: 1.0, bg: '#ffd6ec', ground: '#ffc2dc' },
   },
 };
 export const themeOf = (level) => THEMES[level.theme] || THEMES.meadow;
@@ -89,7 +96,7 @@ export function buildLevel(level) {
     const depth = Math.min(1.4, Math.max(0, 1 - y / 12));
     c.setHSL(T.earth.h + depth * T.earth.hd + Math.sin(y * 1.7 + x * 0.15) * 0.006, T.earth.s - depth * 0.12, T.earth.l - depth * 0.2);
     // soft strata bands
-    c.offsetHSL(0, 0, Math.sin(y * 3.1 + Math.sin(x * 0.4)) * 0.018);
+    c.offsetHSL(0, 0, Math.sin(y * 3.1 + Math.sin(x * 0.4)) * (T.strata || 0.018));
     if (z < FRONT - 0.01) c.offsetHSL(0, 0, -0.07);   // sides/top slightly darker than the face
   };
   for (let y = 0; y < H; y++) {
@@ -243,16 +250,36 @@ export function buildLevel(level) {
 }
 
 // ---- Backdrop: sky, sun, far mountains, castle, rainbow, hills, trees, clouds ----
+const SKIES = {
+  meadow: { top: '#5cbcff', mid: '#a9dcff', horizon: '#ffe6f2', fog: '#d9ecff', mtn: ['#9fb4ea', '#8fa6e0'], cap: '#ffffff',
+    hills: ['#79c96a', '#93cf98'], trees: ['#ff9ccc', '#7fd36a', '#ffc27a', '#b9a2ff'], trunk: '#c9926b', bush: ['#79c95f', '#a2dd6e'] },
+  // Candy Cliffs: strawberry ice-cream mountains with cream tops, pink and peach hills, gumdrop trees, candy canes
+  candy: { top: '#7cc4ff', mid: '#ffc8e6', horizon: '#fff0d6', fog: '#ffe2f0', mtn: ['#f7a8d0', '#e99ac8'], cap: '#fff6e6',
+    hills: ['#ffb3d1', '#ffd3ae'], trees: ['#ff5c8a', '#7fe08a', '#ffe066', '#6fc8ff', '#b98cff'], trunk: '#ffffff', bush: ['#ffc2e0', '#bff0d6'], canes: true },
+};
+
+// Red-and-white stripes for candy canes
+function stripeTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d');
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, 64, 64);
+  g.fillStyle = '#ff4f7a';
+  for (let i = -64; i < 128; i += 32) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + 14, 0); g.lineTo(i + 14 + 64, 64); g.lineTo(i + 64, 64); g.fill(); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(8, 1);
+  return t;
+}
+
 export function buildBackdrop(scene, level) {
   if (level.theme === 'cave') return buildCaveBackdrop(scene, level);
+  const P = SKIES[level.theme] || SKIES.meadow;
   const [W] = level.size;
   const group = new THREE.Group();
-  const horizon = new THREE.Color('#ffe6f2');
+  const horizon = new THREE.Color(P.horizon);
 
   // Sky dome with a soft sun glow
   const sky = new THREE.Mesh(new THREE.SphereGeometry(400, 32, 16), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { top: { value: new THREE.Color('#5cbcff') }, mid: { value: new THREE.Color('#a9dcff') }, bot: { value: horizon }, sun: { value: new THREE.Vector3(-0.35, 0.35, -1).normalize() } },
+    uniforms: { top: { value: new THREE.Color(P.top) }, mid: { value: new THREE.Color(P.mid) }, bot: { value: horizon }, sun: { value: new THREE.Vector3(-0.35, 0.35, -1).normalize() } },
     vertexShader: 'varying vec3 v; void main(){ v = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
     fragmentShader: `uniform vec3 top, mid, bot, sun; varying vec3 v;
       void main(){ float h = v.y; vec3 c = mix(bot, mid, smoothstep(-0.02, 0.18, h)); c = mix(c, top, smoothstep(0.18, 0.6, h));
@@ -262,7 +289,7 @@ export function buildBackdrop(scene, level) {
   sky.renderOrder = -10;
   scene.add(sky);
   scene.userData.sky = sky;
-  scene.fog = new THREE.Fog('#d9ecff', 50, 230);
+  scene.fog = new THREE.Fog(P.fog, 50, 230);
 
   const m = (c, o) => mat(c, o);
 
@@ -270,10 +297,10 @@ export function buildBackdrop(scene, level) {
   const mtn = new THREE.ConeGeometry(1, 1, 7, 1);
   for (let x = -80, i = 0; x < W + 120; x += 26 + rnd(i) * 20, i++) {
     const h = 22 + rnd(i * 3) * 20;
-    const o = new THREE.Mesh(mtn, m(i % 2 ? '#9fb4ea' : '#8fa6e0', { flatShading: true }));
+    const o = new THREE.Mesh(mtn, m(P.mtn[i % 2], { flatShading: true }));
     o.scale.set(h * 1.1, h, h * 0.6); o.position.set(x, -14 + h / 2, -175 - rnd(i * 7) * 20); o.rotation.y = rnd(i) * 2;
     group.add(o);
-    const cap = new THREE.Mesh(mtn, m('#ffffff', { flatShading: true }));
+    const cap = new THREE.Mesh(mtn, m(P.cap, { flatShading: true }));
     cap.scale.set(h * 0.34, h * 0.3, h * 0.2); cap.position.set(x, -14 + h * 0.85, o.position.z + 2); cap.rotation.y = o.rotation.y;
     group.add(cap);
   }
@@ -299,8 +326,8 @@ export function buildBackdrop(scene, level) {
   // Rolling hills in two layers, with lollipop trees
   const hill = new THREE.SphereGeometry(1, 28, 14);
   const layers = [
-    { z: -32, c: '#79c96a', r: [9, 15], y: -5, step: 13, trees: true },
-    { z: -62, c: '#93cf98', r: [18, 28], y: -12, step: 24 },
+    { z: -32, c: P.hills[0], r: [9, 15], y: -5, step: 13, trees: true },
+    { z: -62, c: P.hills[1], r: [18, 28], y: -12, step: 24 },
   ];
   const treeTop = new THREE.SphereGeometry(1, 14, 10), trunk = new THREE.CylinderGeometry(0.25, 0.35, 1, 8);
   for (const L of layers) {
@@ -311,8 +338,8 @@ export function buildBackdrop(scene, level) {
       group.add(o);
       if (L.trees && rnd(i * 5) < 0.8) {
         const tx = x + (rnd(i) - 0.5) * r, ty = L.y + r * Math.sqrt(Math.max(0, 1 - ((tx - x) / (r * 1.5)) ** 2)) - 0.5;
-        const t = new THREE.Mesh(trunk, m('#c9926b')); t.scale.y = 2.4; t.position.set(tx, ty + 1.1, L.z + 2); group.add(t);
-        const tc = ['#ff9ccc', '#7fd36a', '#ffc27a', '#b9a2ff'][Math.floor(rnd(i * 9) * 4)];
+        const t = new THREE.Mesh(trunk, m(P.trunk)); t.scale.y = 2.4; t.position.set(tx, ty + 1.1, L.z + 2); group.add(t);
+        const tc = P.trees[Math.floor(rnd(i * 9) * P.trees.length)];
         const top = new THREE.Mesh(treeTop, m(tc)); top.scale.set(1.8, 1.6, 1.6); top.position.set(tx, ty + 3.2, L.z + 2); group.add(top);
       }
     }
@@ -321,10 +348,29 @@ export function buildBackdrop(scene, level) {
   // Near-back bushes just behind the play area
   const bush = new THREE.SphereGeometry(1, 14, 10);
   for (let x = 2, i = 0; x < W; x += 5 + rnd(i) * 6, i++) {
-    const b = new THREE.Mesh(bush, m(i % 3 ? '#79c95f' : '#a2dd6e'));
+    const b = new THREE.Mesh(bush, m(i % 3 ? P.bush[0] : P.bush[1]));
     const s = 0.8 + rnd(i * 3) * 0.7;
     b.scale.set(s * 1.4, s, s); b.position.set(x, 2.4, -6.5 - rnd(i) * 2);
     group.add(b);
+  }
+
+  // Candy canes stuck in the hills
+  if (P.canes) {
+    const tex = stripeTexture(), caneMat = mat('#ffffff', { map: tex, roughness: 0.35 });
+    class Cane extends THREE.Curve {
+      getPoint(t, out = new THREE.Vector3()) {
+        if (t < 0.7) return out.set(0, (t / 0.7) * 8, 0);
+        const a = ((t - 0.7) / 0.3) * Math.PI;   // the hook
+        return out.set(-1.2 + Math.cos(a) * 1.2, 8 + Math.sin(a) * 1.2, 0);
+      }
+    }
+    const caneGeo = new THREE.TubeGeometry(new Cane(), 40, 0.38, 10, false);
+    for (let x = 8, i = 0; x < W + 20; x += 22 + rnd(i * 3) * 18, i++) {
+      const c = new THREE.Mesh(caneGeo, caneMat);
+      const s = 0.8 + rnd(i * 7) * 0.6;
+      c.scale.setScalar(s); c.position.set(x, -3, -22 - rnd(i * 5) * 16); c.rotation.set(0, rnd(i) * 0.8 - 0.4, (rnd(i * 2) - 0.5) * 0.25);
+      group.add(c);
+    }
   }
 
   // Drifting clouds at several depths

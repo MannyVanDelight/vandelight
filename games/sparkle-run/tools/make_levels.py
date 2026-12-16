@@ -884,3 +884,213 @@ L.gem_row(17, 26, 10.5, 1)                                 # 10
 L.e("goldenApple", 11, 11, index=0); L.e("goldenApple", 30, 11, index=1); L.e("goldenApple", 21.5, 12, index=2)
 L.e("goal", 21, 3, locked=True)
 L.save()
+
+
+# ================================================================ WORLD 3
+# Candy Cliffs. New move: glide. Hold Jump while falling and Sparklemane sinks
+# only 2 tiles a second while running 7 a second (a slope of 2 down per 7 across).
+# A held jump on flat ground (3.5 up, then glide) crosses about 14 tiles; a high
+# cliff lets you glide much further. Still two flaps per jump.
+# Candy updrafts (pink columns) lift you; hold Jump to rise fast.
+
+def W3(lid, name, gimmick, W, **k):
+    return Level(lid, name, gimmick, W, world=3, theme="candy", **k)
+
+def glide(L, x0, y0, n, step=3.5):
+    """Gems along a gliding path (2 down per 7 across), starting at gem height y0."""
+    for i in range(n):
+        L.gems.append((round(x0 + i * step + 0.5, 2), round(y0 - i * step * 2 / 7, 2)))
+
+def draft(L, x, y, h, w=2, gems=0):
+    """A candy updraft: left tile x, base y, height h. Optional gems up its middle."""
+    L.e("updraft", x, y, w=w, h=h)
+    for i in range(gems):
+        L.gems.append((x + w / 2, round(y + 2 + i * (h - 3) / max(1, gems - 1), 2)))
+
+# ---------------------------------------------------------------- 3-1 Sugar Slopes
+L = W3("w3-l1", "Sugar Slopes", "glide", 300)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: climb a cake hill, then glide down over safe ground along the gems
+L.ground(16, 22, 6); L.ground(23, 34, 10)
+L.gem_row(17, 21, 6.8, 2); L.gem_row(24, 33, 10.8, 3)      # 3 + 4
+glide(L, 36, 11, 7)                                        # 7
+L.e("checkpoint", 58, 3)
+L.e("rainbowGate", 74, 3)                                  # bubbles at 66-70
+L.gem_row(59, 64, 4.2, 1.25)                               # 5
+# Develop: gaps that need a glide
+L.gap(78, 88); glide(L, 77, 6.5, 4)                        # 4
+L.e("goldenApple", 83, 9.6, index=0)                       # jump + flap over the first gap
+L.ground(92, 99, 6); L.gap(100, 112); L.ground(113, 120, 5)
+L.gem_row(93, 98, 6.8, 2.5); glide(L, 100, 9, 4)           # 3 + 4
+L.gap(121, 133); glide(L, 121, 8, 4)                       # 4
+L.e("checkpoint", 137, 3); L.e("puffball", 142, 3)
+L.e("rainbowGate", 152, 3)                                 # bubbles at 144-148
+L.gem_row(138, 142, 4.2, 2)                                # 3
+# Twist: a spring up a cake tower, then long glides down a stair of cliffs
+L.e("spring", 155, 3)
+L.gem_col(155.5, 6, 10)                                    # 5
+L.ground(157, 163, 11)
+L.e("goldenApple", 167, 16, index=1)                       # jump + both flaps, then glide on
+L.gap(164, 181); L.ground(182, 187, 8)
+L.e("bee", 172, 8.5, range=2, axis="y")
+glide(L, 165, 13, 5)                                       # 5
+L.fill(182, 182, 3, 5, '*'); L.fill(183, 186, 3, 5, '.')   # a crystal door in the pillar...
+L.ground(179, 181, 3)                                      # (a little porch: drop down, jump into the door; jump + flaps back up)
+L.e("moonShard", 185, 3.6)                                 # ...drop low and bump it
+L.gap(188, 201); L.ground(202, 207, 5); glide(L, 188, 10, 4)   # 4
+L.gap(208, 216); glide(L, 208, 7.5, 3)                     # 3
+L.e("checkpoint", 222, 3)
+L.e("rainbowGate", 240, 3)                                 # bubbles at 232-236
+L.gem_row(223, 229, 4.2, 2)                                # 4
+# Victory lap: up the last hill, one long glide to the finish
+L.ground(246, 250, 6); L.ground(251, 255, 9); L.ground(256, 262, 12)
+L.e("goldenApple", 259, 17, index=2)
+L.gem_row(247, 249, 6.8, 1); L.gem_row(252, 254, 9.8, 1)   # 6
+glide(L, 263, 13.5, 9)                                     # 9
+L.e("goal", 294, 3)
+L.top_up([(x, 4.2) for x in range(39, 57, 2)] + [(x + 0.5, 4.2) for x in range(217, 222)] + [(x + 0.5, 4.2) for x in range(278, 292, 2)] + [(x + 0.5, 4.2) for x in range(225, 230)])
+L.save()
+
+# ---------------------------------------------------------------- 3-2 Cotton Candy Drafts
+L = W3("w3-l2", "Cotton Candy Drafts", "updraft", 316)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 11, 4.2, 2)                                   # 4
+# Introduce: an updraft beside a tall wall on safe ground
+draft(L, 15, 3, 12, gems=6)                                # 6
+L.ground(18, 30, 12)
+L.gem_row(19, 29, 12.8, 2.5)                               # 5
+glide(L, 31, 13, 4)                                        # 4
+L.e("checkpoint", 46, 3)
+L.e("rainbowGate", 62, 3)                                  # bubbles at 54-58
+L.gem_row(47, 52, 4.2, 1.25)                               # 5
+# Develop: an updraft in the middle of a pit, then a chain of two
+L.gap(66, 84); draft(L, 73, 0, 13, w=3, gems=5)                 # 5
+L.ground(85, 94, 8); L.gem_row(86, 93, 8.8, 2.5)         # 4
+L.gap(100, 132); L.ground(95, 99, 3)
+draft(L, 105, 0, 12, w=3, gems=4); draft(L, 119, 0, 12, w=3, gems=4)   # 8
+glide(L, 108, 12.5, 3); glide(L, 122, 12.5, 3)             # 6
+draft(L, 112, 0, 17, w=3)                                       # a taller one, off the path...
+L.e("goldenApple", 114, 17.5, index=0)                     # ...rides up to an apple
+L.ground(133, 160, 5)
+L.e("checkpoint", 136, 5)
+L.e("rainbowGate", 156, 5)                                 # bubbles at 148-152
+L.gem_row(138, 146, 5.8, 2)                                # 5
+# Twist: up a draft to a plateau with a bee, over a rainy gap
+L.ground(161, 165, 3)
+draft(L, 165, 3, 12, gems=4)                               # 4
+L.ground(168, 182, 13)
+L.e("bee", 175, 15.8, range=3, axis="x")
+draft(L, 180, 13, 10)                                      # the moon shard waits up high
+L.e("moonShard", 181, 23)
+L.gap(183, 204); L.e("rainCloud", 193, 17, range=2)
+glide(L, 184, 14, 6)                                       # 6
+L.ground(205, 212, 7)
+L.e("checkpoint", 208, 7)
+L.ground(213, 236, 3)
+L.e("goldenApple", 209, 11, index=1)
+L.e("rainbowGate", 234, 3)                                 # bubbles at 226-230
+L.gem_row(214, 224, 4.2, 2.5)                              # 5
+# Victory lap: three updrafts over a long gap
+L.gap(238, 282)
+for x in (244, 256, 268):
+    draft(L, x, 0, 13, w=3, gems=4)                             # 12
+    glide(L, x + 2, 12.5, 3)                               # 9
+L.e("goldenApple", 269.5, 16.5, index=2)
+L.e("goal", 306, 3)
+L.top_up([(x + 0.5, 4.2) for x in range(32, 45, 2)] + [(x + 0.5, 4.2) for x in range(214, 226)] + [(x + 0.5, 4.2) for x in range(284, 291)])
+L.save()
+
+# ---------------------------------------------------------------- 3-3 Gumdrop Bounce
+# Bouncy pink cotton-candy clouds (hold Jump on landing for 8 tiles up), then glide.
+L = W3("w3-l3", "Gumdrop Bounce", "bounceGlide", 300)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 11, 4.2, 2)                                   # 4
+# Introduce: a cloud patch beside a tall wall
+L.fill(14, 18, 2, 2, '~')
+L.gem_col(16, 5, 10)                                     # 6
+L.ground(19, 30, 11)
+L.gem_row(20, 29, 11.8, 3)                                 # 4
+glide(L, 31, 12, 5)                                        # 5
+L.e("checkpoint", 50, 3)
+L.e("rainbowGate", 66, 3)                                  # bubbles at 58-62
+L.gem_row(51, 56, 4.2, 1.25)                               # 5
+# Develop: a wide cloud island in a pit; bounce high (hold Jump), then glide across
+L.gap(70, 104)
+L.fill(73, 80, 2, 2, '~'); L.fill(73, 80, 0, 1, '#')
+L.gem_col(76.5, 5, 10)                                     # 6
+glide(L, 81, 12.5, 7)                                      # 7
+L.e("goldenApple", 84, 15.5, index=0)                      # big bounce + flap
+L.ground(105, 140, 3)
+L.e("checkpoint", 108, 3); L.e("puffball", 118, 3)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+L.gem_row(110, 126, 4.2, 4)                                # 5
+# Twist: bounce + flap up onto a high ledge (brambles on its edge), then a long glide under a rain cloud
+L.gap(142, 190)
+L.fill(144, 149, 2, 2, '~'); L.fill(144, 149, 0, 1, '#')
+L.gem_col(147, 5, 11)                                      # 7
+L.ground(155, 162, 12); L.fill(155, 155, 12, 12, 'x')
+L.gem_row(157, 162, 12.8, 2.5)                             # 3
+glide(L, 164, 15, 7)                                       # 7
+L.e("rainCloud", 176, 18.5, range=2)
+L.e("goldenApple", 160, 16.6, index=1)
+L.ground(191, 200, 6); L.e("checkpoint", 194, 6)
+L.ground(201, 240, 3)
+L.ground(214, 220, 8); L.fill(214, 214, 3, 5, '*'); L.fill(215, 219, 3, 5, '.')
+L.e("moonShard", 217, 3.6)
+L.gem_row(215, 219, 8.8, 2)                                # 3
+L.e("rainbowGate", 238, 3)                                 # bubbles at 230-234
+# Victory lap: one last big bounce and a long glide over the gap
+L.gap(243, 280)
+L.fill(244, 250, 2, 2, '~'); L.fill(244, 250, 0, 1, '#')
+L.gem_col(247, 5, 10)                                      # 6
+glide(L, 252, 12.5, 8)                                     # 8
+L.e("goldenApple", 256, 15.5, index=2)
+L.e("goal", 292, 3)
+L.top_up([(x + 0.5, 4.2) for x in range(36, 49, 2)] + [(x + 0.5, 6.8) for x in range(192, 200)] + [(x + 0.5, 4.2) for x in range(202, 213)] + [(x + 0.5, 4.2) for x in range(282, 291)])
+L.save()
+
+# ---------------------------------------------------------------- 3-4 Wafer Bridges
+# Crumbly wafer clouds (they drop a moment after you land), glides between them.
+L = W3("w3-l4", "Wafer Bridges", "crumbleGlide", 300)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 11, 4.2, 2)                                   # 4
+# Introduce: a wafer bridge over safe ground, then over a small pit
+L.fill(15, 22, 6, 6, 'c'); L.gem_row(15, 22, 7.8, 1.75)   # 5
+L.gap(28, 36); L.fill(29, 31, 3, 3, 'c'); L.fill(33, 35, 3, 3, 'c')   # hop wafer to wafer
+L.gem_arc(27, 31, 4.8, 1.5, 3); L.gem_arc(32, 36, 4.8, 1.5, 2)   # 5
+L.e("checkpoint", 42, 3)
+L.e("rainbowGate", 60, 3)                                  # bubbles at 52-56
+L.gem_row(43, 50, 4.2, 1.75)                               # 5
+# Develop: wafer steps up, then glide off the top
+L.gap(64, 100)
+for i, x in enumerate((66, 71, 76, 81)):
+    L.fill(x, x + 2, 4 + i * 2, 4 + i * 2, 'c'); L.gem_row(x, x + 2, 5.8 + i * 2, 1)   # 12
+glide(L, 85, 12, 4)                                        # 4
+L.e("goldenApple", 87, 15.5, index=0)
+L.ground(101, 135, 3)
+L.e("checkpoint", 104, 3); L.e("bee", 116, 6.5, range=3, axis="x")
+L.e("rainbowGate", 132, 3)                                 # bubbles at 124-128
+L.gem_row(106, 114, 4.2, 2)                                # 5
+# Twist: a long gap with wafers in it: glide, let go of Jump to land, hop on before it drops
+L.gap(138, 196); L.fill(138, 196, 0, 0, '~')               # (cotton candy at the bottom bounces you back up)
+for x in (147, 163, 179):
+    L.fill(x, x + 4, 3, 3, 'c'); L.gem_row(x, x + 4, 4.8, 1)   # 15
+    glide(L, x - 8, 7, 2)                                  # 6
+L.e("goldenApple", 173, 11, index=1)
+L.ground(197, 240, 3)
+L.e("checkpoint", 200, 3)
+L.fill(205, 211, 5, 5, 'c'); L.ground(213, 224, 8)        # up a wafer onto a cake block
+L.fill(213, 213, 3, 6, '*'); L.fill(214, 222, 3, 6, '.')   # a crystal door at its foot, under the wafer
+L.e("moonShard", 218, 3.6)
+L.gem_row(205, 211, 6.8, 1.5)                              # 5
+L.e("rainbowGate", 238, 3)                                 # bubbles at 230-234
+# Victory lap: a wafer staircase down into a glide to the finish
+L.gap(245, 284); L.fill(245, 284, 0, 0, '~')
+L.ground(240, 241, 6); L.ground(242, 244, 9)
+for i, x in enumerate((248, 256, 264, 272)):
+    L.fill(x, x + 2, 10 - i * 2, 10 - i * 2, 'c'); L.gem_row(x, x + 2, 11.8 - i * 2, 1)   # 12
+L.e("goldenApple", 260, 14.5, index=2)
+L.e("goal", 292, 3)
+L.top_up([(x + 0.5, 4.2) for x in range(12, 14)] + [(x + 0.5, 4.2) for x in range(198, 207)] + [(x + 0.5, 4.2) for x in range(225, 230)] + [(x + 0.5, 4.2) for x in range(285, 291)] + [(x + 0.5, 4.2) for x in range(102, 106)] + [(x + 0.5, 4.2) for x in range(117, 122)])
+L.save()
