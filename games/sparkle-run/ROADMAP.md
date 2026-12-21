@@ -1,0 +1,113 @@
+# Sparkle Run: Roadmap to 20 Worlds
+
+This file is the plan for the whole game. Each build session picks up the
+next open item, ticks it off here, and notes anything left unfinished under
+**Open tasks**.
+
+## Size of the game
+
+- 20 worlds, 8 stops each: 5 levels, 1 sky level, 1 rhythm run, 1 boss.
+- 160 stops in total. Done so far: 20 (Worlds 1 and 2, plus 4 levels of World 3).
+- Pace: about one world per build session.
+
+## The story in one breath
+
+The Grumble Storm broke the rainbow over the Rainbow Castle. Sparklemane
+brings the pieces home (Act 1), finds the castle's lost unicorn herd (Act 2),
+relights the sad Moon that the storm came from (Act 3), and finally meets
+Gloom, the lonely shadow who started it all, and cheers them up (Act 4).
+Every world gives Sparklemane one new move.
+
+## Act 1: The Broken Rainbow (Worlds 1–5)
+
+Goal: find the four rainbow pieces and climb to the castle.
+
+| # | World | New move | Boss | Reward |
+|---|-------|----------|------|--------|
+| 1 | Sunny Meadow ✅ | Wings (1 flap) | King Grumblecloud ✅ | Red/orange piece |
+| 2 | Glimmer Caves ✅ | 2 flaps | Rumblestone ✅ | Yellow/green piece |
+| 3 | Candy Cliffs 🔨 | Glide, pink updrafts | Big Bonbon | Blue piece |
+| 4 | Whispering Woods (the dark forest) | Wall-kick | Old Grumblebark | Purple piece |
+| 5 | Rainbow Castle | Horn shine (lights dark rooms) | The Grumble Storm | Rainbow restored |
+
+- World 4: Pip the star-owl joins as a guide and gives hints in the dark.
+- World 5 twist: the rainbow is fixed, but the castle is empty. The herd is gone,
+  and the Moon above is fading. The storm came from the Moon's side of the sky.
+  Night falls on the world map.
+
+## Act 2: The Lost Herd (Worlds 6–10)
+
+Goal: free one unicorn friend per world. Each friend teaches a move.
+
+| # | World | New move / gimmick | Friend freed |
+|---|-------|--------------------|--------------|
+| 6 | Cloud Kingdom | Wind currents push you | Breeze |
+| 7 | Frosty Peaks | Slippery ice, horn stomp | Snowdrop |
+| 8 | Bubble Lagoon | Swimming, bubble rides | Coral |
+| 9 | Tinker Gardens | Gears, switches, moving platforms | Cogsworth |
+| 10 | Moonrise Observatory | Telescope puzzles, night levels | Stella |
+
+- World 10 ending: Stella shows through the telescope that the Moon is losing
+  its light. The moon shards you collected all along are pieces of it.
+
+## Act 3: The Fading Moon (Worlds 11–15)
+
+Goal: gather moonlight to relight the Moon.
+
+| # | World | New move / gimmick |
+|---|-------|--------------------|
+| 11 | Firefly Marsh | Lily pads, fireflies light the way |
+| 12 | Starsand Desert | Sand slides, sinking sand |
+| 13 | Ember Hills | Steam geysers launch you |
+| 14 | Sleepy Ghost Manor | Friendly ghosts, see-through walls |
+| 15 | Silver Lake | Mirror world: flip between two sides |
+
+- World 15 ending: the Moon is relit and tells the truth: Gloom, a lonely
+  shadow, sent the storm because nobody ever played with them.
+
+## Act 4: Gloom's Realm (Worlds 16–20)
+
+Goal: reach Gloom and make friends, not fight.
+
+| # | World | New move / gimmick |
+|---|-------|--------------------|
+| 16 | Dreamy Clouds | Gravity flip |
+| 17 | Toybox Tower | Wind-up toys, springs, blocks |
+| 18 | Starlight Garden | Low gravity, star hopping |
+| 19 | Storm's Eye | All moves mixed, the storm's centre |
+| 20 | Heart of the Sky | Final run with the whole herd |
+
+- World 20 ending: Gloom is cheered up and joins the herd. Big celebration,
+  then credits.
+
+## Foreshadowing to add along the way
+
+- A dark storm cloud on the horizon in the World 1–3 backdrops.
+- The castle grows closer in the backdrop world by world.
+- Cave paintings in World 2 of the herd and the Moon.
+- Each boss says one hint line about what comes next.
+- Moon shards get a short note on the map: "What are these for?"
+
+## Rainbow Gates (times tables) across the game
+
+- Worlds 1–4: number pick (as now).
+- World 5 on: stepping stones (step on the right answer).
+- World 10 on: missing factor (? × 7 = 56).
+- World 15 on: treasure chests (open the chest with the right answer).
+- World 20: the finale gate mixes all types.
+
+## Build order per world
+
+1. Theme, backdrop and the new move.
+2. Levels 1–5 (bot-tested: goal reachable, 100 gems, apples and moon shard).
+3. Sky level.
+4. Rhythm run.
+5. Boss and the story pages.
+6. Offline cache version bump, README, how-to tiles, deploy check.
+
+## Open tasks
+
+Unfinished work goes here so the next session can pick it up.
+
+- World 3: sky level, rhythm run, boss (Big Bonbon) and story pages.
+- Foreshadowing in Worlds 1–3 backdrops.
