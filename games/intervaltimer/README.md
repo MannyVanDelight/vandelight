@@ -6,6 +6,8 @@ Offline interval timer for the phone. Live at `/games/intervaltimer/`. On iPhone
 
 Set active, rest, exercises, sets, set break and get ready, then press Start.
 
+A single lower note marks the halfway point of every active period, in the basic timer and in templates. Active periods of 12 seconds or less skip it, because it would run into the 5-second countdown.
+
 ## Workout templates
 
 Tap **Templates** at the top of the basic timer.
