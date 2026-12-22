@@ -328,6 +328,8 @@ body:not([data-phase="active"]) .run.tpl .next{display:none}
     countActive: function(){ crisp(1760,0,0.17,0.32,2349); },
     // active starts: simple double beep on one high note, second slightly longer
     go: function(){ crisp(2093,0,0.09,0.3); crisp(2093,0.14,0.22,0.3); },
+    // active, halfway: one lower note that rings out, unlike the high start and countdown beeps
+    half: function(){ voice({f:880,dur:0.7,vol:0.34,type:'triangle',atk:0.003}); voice({f:880,dur:0.3,vol:0.15,type:'square',atk:0.003}); },
     // active ends: two clean separate notes rising a fourth (E6 to A6), second one rings out
     end: function(){ crisp(1319,0,0.11,0.28); voice({f:1760,at:0.13,dur:0.5,vol:0.3,type:'triangle',atk:0.003}); voice({f:1760,at:0.13,dur:0.3,vol:0.12,type:'square',atk:0.003}); },
     // workout complete: warm, smooth major-chord bloom (pure sine, no buzz) with a soft bell on top
@@ -426,6 +428,10 @@ body:not([data-phase="active"]) .run.tpl .next{display:none}
       if(themeMeta) themeMeta.setAttribute('content',col);
     }
     $('elapsed').textContent=fmt(Math.floor(e/1000));
+
+    // halfway through active; skipped when it would run into the 5 s countdown, or if the page woke up late
+    var past=ph.d*500-remain;
+    if(ph.t==='active' && ph.d>12 && past>=0 && past<1000 && R.pausedAt===null && !R.beeped[i+'-half']){ R.beeped[i+'-half']=1; SND.half(); }
 
     // last 5 seconds: high beep before active, low beep at the end of active
     var nextPh=R.phases[i+1];
