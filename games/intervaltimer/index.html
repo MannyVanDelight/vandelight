@@ -97,13 +97,58 @@ body[data-phase="prep"]{--paint:var(--prep)}
 .done .btns{display:flex;flex-direction:column;gap:12px}
 .ghost{background:transparent;border:3px solid var(--line)}
 
+/* ---------- Templates ---------- */
+.titlebar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pill{flex:none;min-height:44px;border:0;border-radius:14px;background:var(--surface);padding:0 16px;font-size:1rem;font-weight:700}
+#library,#detail,#editor{height:auto;min-height:100%}
+#library h1,#detail h1,#editor h1{font-size:1.8rem;font-weight:800;margin:14px 0 4px;letter-spacing:-.01em;overflow-wrap:anywhere}
+.lead{color:var(--muted);margin:0 0 18px}
+.cards{display:flex;flex-direction:column;gap:10px;margin:0 0 18px}
+.card{display:block;width:100%;text-align:left;border:0;border-radius:20px;background:var(--surface);padding:16px 18px;overflow-wrap:anywhere}
+.card strong{display:block;font-size:1.15rem;font-weight:750}
+.card small{display:block;color:var(--muted);font-size:.95rem;font-weight:500;margin-top:2px}
+.card ul{list-style:none;margin:8px 0 0;padding:0}
+.card li{margin-top:6px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.pair{display:flex;gap:12px}
+.pair .big{font-size:1.1rem}
+.msg{color:var(--fg);font-weight:650;margin:12px 0 0;min-height:1.3em;text-align:center}
+.help{margin-top:18px;color:var(--muted);line-height:1.45}
+.help summary{color:var(--fg);font-weight:700;padding:10px 0;cursor:pointer}
+.help p{margin:0 0 10px}
+.field{display:block;font-weight:650;margin:0 0 14px}
+.field input,.field textarea{display:block;width:100%;margin-top:6px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--fg);
+  font:inherit;font-size:1.05rem;font-weight:500;padding:11px 12px;-webkit-user-select:text;user-select:text}
+#edName{background:var(--surface)}
+.field textarea{resize:vertical;min-height:92px;line-height:1.4}
+.field input:focus,.field textarea:focus{outline:3px solid var(--active);outline-offset:1px}
+#editor h2{font-size:1.25rem;font-weight:800;margin:24px 0 10px}
+.exhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-weight:750}
+.exhead button{width:44px;height:44px;border:0;border-radius:12px;background:var(--bg);font-size:1.2rem;font-weight:700;margin-left:6px}
+.exhead button:disabled{opacity:.35}
+
+/* run screen, only while a template is running */
+#upnext{display:none}
+.run.tpl #upnext{display:block;width:100%;margin-top:14px;overflow-wrap:anywhere}
+/* breaks name the upcoming exercise in #upnext, so the plain "Next" line would repeat it */
+body:not([data-phase="active"]) .run.tpl .next{display:none}
+.run.tpl .middle{justify-content:flex-start;overflow-y:auto}
+.run.tpl .middle::before,.run.tpl .middle::after{content:'';margin:auto}
+.run.tpl .phase-name{line-height:1.08;max-width:100%;overflow-wrap:anywhere}
+.run.tpl .clock{font-size:clamp(4rem,min(32vw,19vh),13rem);margin:6px 0 14px}
+.run.tpl .bar{flex:none}
+#upnext .lbl{font-size:1.05rem;font-weight:650}
+#upnext .ex{font-size:clamp(1.6rem,7.5vw,2.4rem);font-weight:800;line-height:1.1;margin:2px 0 6px}
+#upnext .mv{font-size:1.3rem;font-weight:700;margin-top:6px;line-height:1.25}
+#upnext .mv small{display:block;font-size:1rem;font-weight:550}
+
 @media (prefers-reduced-motion: reduce){body,.bar i{transition:none}}
 </style>
 </head>
 <body>
 
 <section class="screen setup on" id="setup">
-  <h1>Interval timer</h1>
+  <div class="titlebar"><h1>Interval timer</h1><button class="pill" id="libBtn">Templates</button></div>
   <p class="sub">Set your periods, then press start.</p>
   <div class="rows" id="rows"></div>
   <p class="summary">Workout length <b id="sumTotal">0:00</b></p>
@@ -121,12 +166,60 @@ body[data-phase="prep"]{--paint:var(--prep)}
     <p class="phase-name" id="phaseName">Get ready</p>
     <div class="clock" id="clock">0:10</div>
     <div class="bar"><i id="bar"></i></div>
+    <div id="upnext"></div>
     <div class="next" id="next"></div>
   </div>
   <div class="controls">
     <button id="stopBtn">Stop</button>
     <button class="primary" id="pauseBtn"><span id="pauseTxt">Pause</span></button>
   </div>
+</section>
+
+<section class="screen" id="library">
+  <div class="titlebar"><button class="pill" id="libBack">Basic timer</button></div>
+  <h1>Workout templates</h1>
+  <p class="lead">Pick a workout to see its exercises and start it.</p>
+  <div class="cards" id="tplList"></div>
+  <div class="stack">
+    <button class="big go" id="newBtn">New template</button>
+    <button class="big ghost" id="importBtn">Load from file</button>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
+  </div>
+  <p class="msg" id="libMsg" role="status"></p>
+  <details class="help">
+    <summary>How templates work</summary>
+    <p>A template is a list of exercises with one work time and one rest time. While you work, the screen shows the current exercise. During get ready and every break, it shows the one coming up.</p>
+    <p>An exercise can hold several moves done back to back, like a station. Type one move per line. Anything after a colon is a tip, shown during the break: <b>Pull-ups: Leave 3 reps in the tank</b>.</p>
+    <p>Built-in templates can't be changed, but you can edit a copy. Your own templates are stored on this device only. Use <b>Save to file</b> to back one up or move it to another device, then <b>Load from file</b> there.</p>
+  </details>
+</section>
+
+<section class="screen" id="detail">
+  <div class="titlebar"><button class="pill" id="detBack">All templates</button></div>
+  <h1 id="detName"></h1>
+  <p class="lead" id="detSum"></p>
+  <button class="big go" id="detStart">Start</button>
+  <div class="cards" id="detList" style="margin-top:18px"></div>
+  <div class="stack">
+    <div class="pair"><button class="big ghost" id="detEdit">Edit</button><button class="big ghost" id="detExport">Save to file</button></div>
+    <button class="big ghost" id="detDelete">Delete</button>
+  </div>
+  <p class="msg" id="detMsg" role="status"></p>
+</section>
+
+<section class="screen" id="editor">
+  <div class="titlebar"><button class="pill" id="edCancel">Cancel</button></div>
+  <h1 id="edTitle">New template</h1>
+  <label class="field" style="margin-top:14px">Name<input id="edName" maxlength="60" autocomplete="off" placeholder="My workout"></label>
+  <div class="rows" id="edRows"></div>
+  <p class="summary">Workout length <b id="edTotal">0:00</b></p>
+  <h2>Exercises</h2>
+  <div class="cards" id="edList"></div>
+  <div class="stack">
+    <button class="big ghost" id="edAdd">Add exercise</button>
+    <button class="big go" id="edSave">Save template</button>
+  </div>
+  <p class="msg" id="edMsg" role="status"></p>
 </section>
 
 <section class="screen done" id="done">
@@ -158,21 +251,21 @@ body[data-phase="prep"]{--paint:var(--prep)}
   ];
 
   function fmt(sec){ sec=Math.max(0,Math.round(sec)); var m=Math.floor(sec/60), s=sec%60; return m+':'+(s<10?'0':'')+s; }
-  function totalLen(){ return S.prep + S.sets*S.exercises*S.active + S.sets*(S.exercises-1)*S.rest + (S.sets-1)*S.setBreak; }
+  function totalLen(c){ return c.prep + c.sets*c.exercises*c.active + c.sets*(c.exercises-1)*c.rest + (c.sets-1)*c.setBreak; }
 
-  var rows = document.getElementById('rows');
-  FIELDS.forEach(function(f){
+  // one stepper row that edits obj[f.key]
+  function addRow(rows, f, obj, changed){
     var row = document.createElement('div'); row.className='row';
     row.innerHTML =
       '<div class="name">'+(f.color?'<span class="dot" style="background:'+f.color+'"></span>':'<span class="dot" style="border:2px solid var(--muted)"></span>')+'<span>'+f.name+(f.hint?'<small class="hint">'+f.hint+'</small>':'')+'</span></div>'+
       '<div class="stepper"><button aria-label="Decrease '+f.name+'">−</button><span class="val" aria-live="polite"></span><button aria-label="Increase '+f.name+'">+</button></div>';
     rows.appendChild(row);
     var btns=row.querySelectorAll('button'), val=row.querySelector('.val');
-    f.render=function(){ val.textContent = f.time? fmt(S[f.key]) : S[f.key]; };
+    function render(){ val.textContent = f.time? fmt(obj[f.key]) : obj[f.key]; }
     function change(dir){
-      var step = f.time && S[f.key]>=120 ? 15 : f.step;
-      S[f.key]=Math.min(f.max,Math.max(f.min,S[f.key]+dir*step));
-      f.render(); updateSummary(); save();
+      var step = f.time && obj[f.key]>=120 ? 15 : f.step;
+      obj[f.key]=Math.min(f.max,Math.max(f.min,obj[f.key]+dir*step));
+      render(); changed();
     }
     [[btns[0],-1],[btns[1],1]].forEach(function(p){
       var b=p[0], dir=p[1], t1=null, t2=null;
@@ -182,9 +275,10 @@ body[data-phase="prep"]{--paint:var(--prep)}
       ['pointerup','pointerleave','pointercancel'].forEach(function(ev){ b.addEventListener(ev,stop); });
       b.addEventListener('click',function(e){ if(e.detail===0) change(dir); }); // keyboard
     });
-    f.render();
-  });
-  function updateSummary(){ document.getElementById('sumTotal').textContent=fmt(totalLen()); }
+    render();
+  }
+  FIELDS.forEach(function(f){ addRow(document.getElementById('rows'), f, S, function(){ updateSummary(); save(); }); });
+  function updateSummary(){ document.getElementById('sumTotal').textContent=fmt(totalLen(S)); }
   updateSummary();
 
   // ---------- Audio (generated, no files needed) ----------
@@ -254,26 +348,27 @@ body[data-phase="prep"]{--paint:var(--prep)}
 
   // ---------- Runner ----------
   var R=null, timer=null;
+  var C=S; // what is running: the basic settings, or a template (same keys plus name and list)
   var $=function(id){return document.getElementById(id);};
   var themeMeta=document.querySelector('meta[name="theme-color"]');
 
   function build(){
     var p=[], at=0;
     function add(o){ o.start=at; at+=o.d*1000; p.push(o); }
-    if(S.prep>0) add({t:'prep',d:S.prep,set:1,ex:1});
-    for(var s=1;s<=S.sets;s++){
-      for(var x=1;x<=S.exercises;x++){
-        add({t:'active',d:S.active,set:s,ex:x});
-        if(x<S.exercises && S.rest>0) add({t:'rest',d:S.rest,set:s,ex:x});
+    if(C.prep>0) add({t:'prep',d:C.prep,set:1,ex:1});
+    for(var s=1;s<=C.sets;s++){
+      for(var x=1;x<=C.exercises;x++){
+        add({t:'active',d:C.active,set:s,ex:x});
+        if(x<C.exercises && C.rest>0) add({t:'rest',d:C.rest,set:s,ex:x});
       }
-      if(s<S.sets && S.setBreak>0) add({t:'rest',kind:'break',d:S.setBreak,set:s,ex:S.exercises});
+      if(s<C.sets && C.setBreak>0) add({t:'rest',kind:'break',d:C.setBreak,set:s,ex:C.exercises});
     }
     return {phases:p,total:at};
   }
   function now(){ return performance.now(); }
   function elapsed(){ return (R.pausedAt!==null?R.pausedAt:now()) - R.startedAt - R.pausedTotal; }
 
-  function show(id){ ['setup','run','done'].forEach(function(s){ $(s).classList.toggle('on',s===id); }); }
+  function show(id){ ['setup','library','detail','editor','run','done'].forEach(function(s){ $(s).classList.toggle('on',s===id); }); window.scrollTo(0,0); }
   function setPhaseColor(t){
     document.body.style.removeProperty('background-color');
     document.body.style.removeProperty('--paint');
@@ -283,12 +378,14 @@ body[data-phase="prep"]{--paint:var(--prep)}
     if(themeMeta) themeMeta.setAttribute('content',c);
   }
 
-  function start(){
+  function start(cfg){
+    C=cfg;
     var audioReady=unlockAudio(); keepAwake();
     var b=build();
     R={phases:b.phases,total:b.total,startedAt:now(),pausedTotal:0,pausedAt:null,idx:-1,beeped:{}};
     $('totalLen').textContent=fmt(R.total/1000);
     $('run').classList.remove('paused'); $('pauseTxt').textContent='Pause';
+    $('run').classList.toggle('tpl',!!C.list); $('upnext').textContent='';
     show('run'); tick();
     // start the clock once audio is actually running, so the get-ready countdown is heard
     clearInterval(timer); timer=null;
@@ -311,8 +408,9 @@ body[data-phase="prep"]{--paint:var(--prep)}
       $('phaseName').textContent = ph.t==='active'?'Active':ph.kind==='break'?'Set break':ph.t==='rest'?'Rest':'Get ready';
       var nx=R.phases[i+1];
       $('next').textContent = nx ? 'Next: '+(nx.t==='active'?'active':nx.kind==='break'?'set break':'rest')+' '+fmt(nx.d) : 'Last one';
-      var sub = ph.kind==='break' ? 'Set complete' : ph.t==='rest' ? 'Exercise '+ph.ex+' of '+S.exercises+' done' : 'Exercise '+ph.ex+' of '+S.exercises;
-      $('setLabel').innerHTML = 'Set '+ph.set+' of '+S.sets+'<small>'+sub+'</small>';
+      var sub = ph.kind==='break' ? 'Set complete' : ph.t==='rest' ? 'Exercise '+ph.ex+' of '+C.exercises+' done' : 'Exercise '+ph.ex+' of '+C.exercises;
+      $('setLabel').innerHTML = 'Set '+ph.set+' of '+C.sets+'<small>'+sub+'</small>';
+      if(C.list) showExercise(i,ph,nx);
     }
 
     var remain=ph.start+ph.d*1000-e, sec=Math.ceil(remain/1000);
@@ -343,7 +441,8 @@ body[data-phase="prep"]{--paint:var(--prep)}
     var last=R.phases[R.phases.length-1];
     if(last && last.t==='active'){ SND.end(); SND.finish(); }
     releaseAwake(); setPhaseColor(null);
-    $('doneTxt').textContent=S.sets+(S.sets===1?' set':' sets')+' of '+S.exercises+(S.exercises===1?' exercise':' exercises')+' in '+fmt(R.total/1000);
+    $('doneTxt').textContent=(C.list?C.name+': ':'')+C.sets+(C.sets===1?' set':' sets')+' of '+C.exercises+(C.exercises===1?' exercise':' exercises')+' in '+fmt(R.total/1000);
+    $('editBtn').textContent = C.list ? 'Back to template' : 'Change settings';
     show('done');
   }
 
@@ -364,14 +463,207 @@ body[data-phase="prep"]{--paint:var(--prep)}
       return;
     }
     resetStopBtn();
-    clearInterval(timer); timer=null; releaseAwake(); setPhaseColor(null); show('setup');
+    clearInterval(timer); timer=null; releaseAwake(); setPhaseColor(null); leaveRun();
   }
+  function leaveRun(){ show(C.list?'detail':'setup'); }
 
-  $('startBtn').addEventListener('click',start);
-  $('againBtn').addEventListener('click',start);
-  $('editBtn').addEventListener('click',function(){ show('setup'); });
+  $('startBtn').addEventListener('click',function(){ start(S); });
+  $('againBtn').addEventListener('click',function(){ start(C); });
+  $('editBtn').addEventListener('click',leaveRun);
   $('pauseBtn').addEventListener('click',togglePause);
   $('stopBtn').addEventListener('click',stopRun);
+
+  // ---------- Templates ----------
+  // {id, name, active, rest, sets, setBreak, prep, exercises, list:[{name, moves:[{name, cue}]}]}
+  function el(tag,cls,txt){ var n=document.createElement(tag); if(cls) n.className=cls; if(txt!=null) n.textContent=txt; return n; }
+
+  // run screen: current exercise while active, upcoming exercise in get ready and breaks
+  function showExercise(i,ph,nx){
+    var box=$('upnext'), work=ph.t==='active', j=i;
+    box.textContent='';
+    while(j<R.phases.length && R.phases[j].t!=='active') j++;
+    var ex=C.list[R.phases[j].ex-1];
+    if(work){
+      $('phaseName').textContent=ex.name;
+      if(nx && nx.t==='active') $('next').textContent='Next: '+C.list[nx.ex-1].name;
+    } else {
+      box.appendChild(el('div','lbl','Up next'));
+      box.appendChild(el('div','ex',ex.name));
+    }
+    ex.moves.forEach(function(m,n){
+      var d=el('div','mv',(n&&work?'→ ':'')+m.name);
+      if(!work && m.cue) d.appendChild(el('small','',m.cue));
+      box.appendChild(d);
+    });
+    document.querySelector('.run .middle').scrollTop=0;
+  }
+
+  var PARETO=[
+    ['Jungle Monkey','Pull-ups: Leave about 3 reps in the tank. No pull-up? Jump up, lower slowly.\nDead hang: Just hang. Grip and shoulders.\nKnee raises: Knees up to touch your abs.'],
+    ['Thick Thighs Matter','Split squats: Go deeper than feels normal.\nMountain climbers: Fast. This is the cardio.'],
+    ['The Dive','Pike push-ups: Hips high, head dives between your hands.\nSide plank + starfish: Stack the hips, open top arm and leg, close.'],
+    ['The Backpack','Horizontal rows: Chest to the rings, elbows drive back.\nHamstring curls: Hips up, heels pull in.'],
+    ['The Burpee','Burpees, set 1: Squat, kick out, push-up, jump. One fluid motion.\nQuick breather, then set 2: Same again. Done fast, it\'s cardio too.']
+  ];
+  function pareto(id,name,sec){
+    return normalise({name:name,active:sec,rest:sec,sets:1,setBreak:sec,prep:10,
+      list:PARETO.map(function(x){ return {name:x[0],moves:parseMoves(x[1])}; })},id);
+  }
+
+  function parseMoves(txt){
+    return txt.split('\n').map(function(l){
+      var c=l.indexOf(':');
+      return c<0 ? {name:l.trim(),cue:''} : {name:l.slice(0,c).trim(),cue:l.slice(c+1).trim()};
+    }).filter(function(m){ return m.name; });
+  }
+  function movesText(moves){ return moves.map(function(m){ return m.name+(m.cue?': '+m.cue:''); }).join('\n'); }
+
+  // clean copy of anything typed, stored or loaded from a file; null if there is no exercise in it
+  function normalise(o,id){
+    if(!o || !Array.isArray(o.list)) return null;
+    function str(v,max){ return typeof v==='string' ? v.trim().slice(0,max) : ''; }
+    var t={id:id||'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,7), name:str(o.name,60)||'My workout'};
+    FIELDS.forEach(function(f){
+      if(f.key==='exercises') return;
+      var v=typeof o[f.key]==='number' && isFinite(o[f.key]) ? Math.round(o[f.key]) : f.key==='sets' ? 1 : S[f.key];
+      t[f.key]=Math.min(f.max,Math.max(f.min,v));
+    });
+    t.list=o.list.slice(0,50).map(function(x,n){
+      x=x||{};
+      var mv=(Array.isArray(x.moves)?x.moves:[]).slice(0,12).map(function(m){
+        return typeof m==='string' ? {name:str(m,80),cue:''} : {name:str(m&&m.name,80),cue:str(m&&m.cue,200)};
+      }).filter(function(m){ return m.name; });
+      var nm=str(x.name,60);
+      return nm||mv.length ? {name:nm||'Exercise '+(n+1),moves:mv} : null;
+    }).filter(Boolean);
+    t.exercises=t.list.length;
+    return t.exercises ? t : null;
+  }
+
+  var BUILTIN=[pareto('pareto','Pareto Workout',60), pareto('pareto-20','Pareto Workout, short',20)];
+  var KEY='interval-timer-templates', mine=[], cur=null, draft=null;
+  try{ mine=(JSON.parse(localStorage.getItem(KEY)||'[]')||[]).map(function(t){ return normalise(t,t&&t.id); }).filter(Boolean); }catch(e){ mine=[]; }
+  // stores the new list; leaves everything as it was if the browser refuses
+  function store(list){ try{ localStorage.setItem(KEY,JSON.stringify(list)); mine=list; return true; }catch(e){ return false; } }
+  var NOSAVE='This browser is blocking storage, so nothing was saved.';
+
+  function describe(t){
+    return t.exercises+(t.exercises===1?' exercise':' exercises')+(t.sets>1?' × '+t.sets+' sets':'')+', '+fmt(t.active)+' work, '+fmt(t.rest)+' rest, '+fmt(totalLen(t))+' total';
+  }
+  function openLibrary(msg){
+    var box=$('tplList'); box.textContent='';
+    mine.concat(BUILTIN).forEach(function(t){
+      var b=el('button','card'); b.appendChild(el('strong','',t.name)); b.appendChild(el('small','',describe(t)));
+      b.addEventListener('click',function(){ openDetail(t); });
+      box.appendChild(b);
+    });
+    $('libMsg').textContent=msg||''; show('library');
+  }
+
+  var delArmed=null;
+  function resetDelete(){ clearTimeout(delArmed); delArmed=null; $('detDelete').textContent='Delete'; }
+  function openDetail(t){
+    cur=t; resetDelete();
+    var own=BUILTIN.indexOf(t)<0, box=$('detList'); box.textContent='';
+    $('detName').textContent=t.name; $('detSum').textContent=describe(t); $('detMsg').textContent='';
+    $('detEdit').textContent=own?'Edit':'Edit a copy';
+    $('detDelete').style.display=own?'':'none';
+    t.list.forEach(function(x,n){
+      var c=el('div','card'); c.appendChild(el('strong','',(n+1)+'. '+x.name));
+      if(x.moves.length){
+        var ul=el('ul'); x.moves.forEach(function(m){ var li=el('li','',m.name); if(m.cue) li.appendChild(el('small','',m.cue)); ul.appendChild(li); });
+        c.appendChild(ul);
+      }
+      box.appendChild(c);
+    });
+    show('detail');
+  }
+
+  function openEditor(t){
+    var own=t && BUILTIN.indexOf(t)<0;
+    draft = t ? JSON.parse(JSON.stringify(t)) : {active:S.active,rest:S.rest,sets:1,setBreak:S.setBreak,prep:S.prep,list:[{name:'',moves:[]}]};
+    draft.id = own ? t.id : null;
+    draft.list.forEach(function(x){ x.text=movesText(x.moves); });
+    $('edTitle').textContent = own ? 'Edit template' : t ? 'Edit a copy' : 'New template';
+    $('edName').value = t ? (own?t.name:(t.name+' (copy)').slice(0,60)) : '';
+    $('edMsg').textContent='';
+    $('edRows').textContent='';
+    FIELDS.forEach(function(f){ if(f.key!=='exercises') addRow($('edRows'),f,draft,edTotal); });
+    drawExercises(); show('editor');
+  }
+  function edTotal(){ draft.exercises=draft.list.length; $('edTotal').textContent=fmt(draft.exercises?totalLen(draft):0); }
+  function drawExercises(){
+    var box=$('edList'); box.textContent='';
+    draft.list.forEach(function(x,n){
+      var c=el('div','card'), h=el('div','exhead'), bs=el('div');
+      h.appendChild(el('span','','Exercise '+(n+1)));
+      function tool(txt,label,off,fn){
+        var b=el('button','',txt); b.setAttribute('aria-label',label+' exercise '+(n+1)); b.disabled=off;
+        b.addEventListener('click',function(){ fn(); drawExercises(); }); bs.appendChild(b);
+      }
+      function swap(o){ var l=draft.list, a=l[n]; l[n]=l[n+o]; l[n+o]=a; }
+      tool('↑','Move up',n===0,function(){ swap(-1); });
+      tool('↓','Move down',n===draft.list.length-1,function(){ swap(1); });
+      tool('×','Remove',draft.list.length===1,function(){ draft.list.splice(n,1); });
+      h.appendChild(bs); c.appendChild(h);
+      var l1=el('label','field','Name'), i1=el('input'); i1.maxLength=60; i1.autocomplete='off'; i1.value=x.name;
+      i1.addEventListener('input',function(){ x.name=i1.value; }); l1.appendChild(i1); c.appendChild(l1);
+      var l2=el('label','field','Moves, one per line (optional)'), i2=el('textarea'); i2.rows=Math.max(3,x.text.split('\n').length*2); i2.value=x.text;
+      i2.placeholder='Pull-ups: Leave 3 reps in the tank\nDead hang';
+      i2.addEventListener('input',function(){ x.text=i2.value; }); l2.appendChild(i2); c.appendChild(l2);
+      box.appendChild(c);
+    });
+    $('edAdd').disabled=draft.list.length>=50;
+    edTotal();
+  }
+
+  $('libBtn').addEventListener('click',function(){ openLibrary(); });
+  $('libBack').addEventListener('click',function(){ show('setup'); });
+  $('newBtn').addEventListener('click',function(){ cur=null; openEditor(null); });
+  $('detBack').addEventListener('click',function(){ openLibrary(); });
+  $('detStart').addEventListener('click',function(){ start(cur); });
+  $('detEdit').addEventListener('click',function(){ openEditor(cur); });
+  $('detDelete').addEventListener('click',function(){
+    if(!delArmed){ $('detDelete').textContent='Tap again to delete'; delArmed=setTimeout(resetDelete,3000); return; }
+    resetDelete();
+    if(store(mine.filter(function(t){ return t.id!==cur.id; }))) openLibrary('Deleted "'+cur.name+'".'); else $('detMsg').textContent=NOSAVE;
+  });
+  $('edCancel').addEventListener('click',function(){ if(cur) openDetail(cur); else openLibrary(); });
+  $('edAdd').addEventListener('click',function(){
+    draft.list.push({name:'',text:''}); drawExercises();
+    var last=$('edList').lastChild; last.scrollIntoView({block:'center'}); last.querySelector('input').focus();
+  });
+  $('edSave').addEventListener('click',function(){
+    draft.name=$('edName').value;
+    draft.list.forEach(function(x){ x.moves=parseMoves(x.text); });
+    var t=normalise(draft,draft.id);
+    if(!t){ $('edMsg').textContent='Name at least one exercise first.'; return; }
+    var list=draft.id ? mine.map(function(m){ return m.id===t.id?t:m; }) : mine.concat([t]);
+    if(store(list)) openDetail(t); else $('edMsg').textContent=NOSAVE;
+  });
+
+  $('importBtn').addEventListener('click',function(){ $('importFile').click(); });
+  $('importFile').addEventListener('change',function(){
+    var file=this.files[0], input=this; if(!file) return;
+    var fr=new FileReader();
+    fr.onload=function(){
+      input.value='';
+      var got=[];
+      try{ got=[].concat(JSON.parse(fr.result)).map(function(o){ return normalise(o); }).filter(Boolean); }catch(e){}
+      if(!got.length){ $('libMsg').textContent="That file isn't a workout template."; return; }
+      if(!store(mine.concat(got))){ $('libMsg').textContent=NOSAVE; return; }
+      openLibrary('Loaded '+got.map(function(t){ return '"'+t.name+'"'; }).join(', ')+'.');
+    };
+    fr.onerror=function(){ input.value=''; $('libMsg').textContent="That file couldn't be read."; };
+    fr.readAsText(file);
+  });
+  $('detExport').addEventListener('click',function(){
+    var o=JSON.parse(JSON.stringify(cur)); delete o.id; delete o.exercises;
+    var txt=JSON.stringify(o,null,2), fn=(cur.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'workout')+'.json';
+    var a=el('a'); a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'})); a.download=fn;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); },60000);
+  });
 
   document.addEventListener('visibilitychange',function(){
     if(document.visibilityState==='visible' && R && timer){
