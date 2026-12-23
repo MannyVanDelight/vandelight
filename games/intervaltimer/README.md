@@ -12,6 +12,8 @@ While a workout runs, **−5s** and **+5s** next to the progress bar shorten or 
 
 Turn the phone on its side for a two-column view: clock on the left, workout info and buttons on the right. With a template, it also shows the tips while you work and the exercise after the coming rest.
 
+If iOS cuts the sound after you switch apps, lock the screen or take a call, the timer brings it back on your next tap. While it is off, the screen says so.
+
 ## Workout templates
 
 Tap **Templates** at the top of the basic timer.

@@ -80,6 +80,8 @@ body[data-phase="prep"]{background:var(--prep);color:var(--prep-ink)}
 .bar{width:100%;height:12px;border-radius:6px;background:rgba(0,0,0,.18);overflow:hidden}
 body[data-phase="prep"] .bar{background:rgba(255,255,255,.18)}
 .bar i{display:block;height:100%;width:0;background:currentColor;border-radius:6px;transition:width .1s linear}
+.soundhint{display:none;margin:0 0 8px;font-size:1rem;font-weight:700}
+.nosound .soundhint{display:block}
 .adjust{display:flex;align-items:center;gap:12px;width:100%;flex:none}
 .adjust .bar{flex:1;width:auto}
 .adjust button{flex:none;width:62px;height:48px;padding:0;border:2px solid currentColor;border-radius:15px;background:transparent;font-size:1.1rem;font-weight:800}
@@ -200,6 +202,7 @@ body:not([data-phase="active"]) .run.tpl .next{display:none}
   </div>
   <div class="middle">
     <div class="face">
+      <p class="soundhint" role="status">Sound is off. Tap anywhere to turn it on.</p>
       <p class="phase-name" id="phaseName">Get ready</p>
       <div class="clock" id="clock">0:10</div>
       <div class="adjust">
@@ -345,9 +348,33 @@ body:not([data-phase="active"]) .run.tpl .next{display:none}
       return ctx.state!=='running' ? ctx.resume() : Promise.resolve();
     }catch(e){ return Promise.resolve(); }
   }
+  // iOS shuts the audio down when the app is left, the screen locks or a call comes in, and can bring it
+  // back dead while still reporting "running". So: check that its clock really moves, and swap in a fresh
+  // audio context on the next tap (iOS only lets a tap start sound).
+  var stale=false, silent=false, audT=-1, audAt=0, audFails=0;
+  function setSilent(v){ silent=v; document.body.classList.toggle('nosound',v); }
+  function checkAudio(){ // called from tick
+    var t=performance.now();
+    if(!ctx || document.hidden || t-audAt<500) return;
+    var ok = ctx.state==='running' && ctx.currentTime!==audT;
+    audAt=t; audT=ctx.currentTime;
+    if(ok){ audFails=0; if(silent) setSilent(false); return; }
+    if(++audFails>=2) setSilent(true);
+    wakeAudio();
+  }
+  function wakeAudio(){ try{ if(ctx.state!=='running') ctx.resume().catch(function(){}); }catch(e){} }
+  function reviveAudio(){ // runs inside a tap
+    if(!ctx || !(stale||silent)) return;
+    var old=ctx; ctx=master=null; stale=false; audT=-1; audFails=0; audAt=performance.now();
+    try{ old.close().catch(function(){}); }catch(e){}
+    unlockAudio().catch(function(){});
+    setSilent(false);
+  }
+  ['touchend','click'].forEach(function(ev){ document.addEventListener(ev,reviveAudio,true); });
+
   // one soft, plucked voice: quick attack, smooth exponential decay, optional pitch glide
   function voice(o){
-    if(!ctx) return;
+    if(!ctx || silent) return; // nothing queues up while silent, so no burst of old beeps later
     var t=ctx.currentTime+0.02+(o.at||0), osc=ctx.createOscillator(), g=ctx.createGain(), v=o.vol||0.25;
     osc.type=o.type||'sine';
     osc.frequency.setValueAtTime(o.f,t);
@@ -442,6 +469,7 @@ body:not([data-phase="active"]) .run.tpl .next{display:none}
   }
 
   function tick(){
+    checkAudio();
     var e=elapsed();
     if(e>=R.total){ finish(); return; }
     var i=R.phases.length-1;
@@ -517,7 +545,7 @@ body:not([data-phase="active"]) .run.tpl .next{display:none}
 
   function togglePause(){
     unlockAudio();
-    if(R.pausedAt===null){ R.pausedAt=now(); $('pauseTxt').textContent='Resume'; $('run').classList.add('paused'); releaseAwake(); }
+    if(R.pausedAt===null){ R.pausedAt=now(); $('pauseTxt').textContent='Resume'; $('run').classList.add('paused'); releaseAwake(); stale=true; }
     else { R.pausedTotal+=now()-R.pausedAt; R.pausedAt=null; $('pauseTxt').textContent='Pause'; $('run').classList.remove('paused'); keepAwake(); }
     tick();
   }
@@ -740,8 +768,9 @@ body:not([data-phase="active"]) .run.tpl .next{display:none}
   });
 
   document.addEventListener('visibilitychange',function(){
+    if(document.hidden) stale=true;
     if(document.visibilityState==='visible' && R && timer){
-      if(ctx && ctx.state!=='running') ctx.resume();
+      audFails=0; if(ctx) wakeAudio();
       if(R.pausedAt===null) keepAwake();
       tick();
     }
