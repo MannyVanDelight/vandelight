@@ -32,7 +32,7 @@
   --bg:#1b1f23; --surface:#262b30; --fg:#eef0f2; --muted:#9aa1a8; --line:#353b41;
 }
 *,*::before,*::after{box-sizing:inherit}
-html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+html{height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
 body{
   margin:0;height:100%;background:var(--bg);color:var(--fg);
   font-family:ui-rounded,"SF Pro Rounded","Nunito","Segoe UI",system-ui,-apple-system,sans-serif;
@@ -142,6 +142,36 @@ body:not([data-phase="active"]) .run.tpl .next{display:none}
 #upnext .mv{font-size:1.3rem;font-weight:700;margin-top:6px;line-height:1.25}
 #upnext .mv small{display:block;font-size:1rem;font-weight:550}
 
+/* phone on its side: clock on the left, workout info and buttons on the right.
+   Upright, .face and .info have no box of their own, so the layout there is a single column. */
+.face,.info{display:contents}
+.run .wide,#upnext .mv small.wide{display:none}
+@media (orientation:landscape) and (max-height:560px){
+  #run.on{display:grid;max-width:1100px;grid-template:auto minmax(0,1fr) auto / minmax(0,1fr) minmax(0,1fr);column-gap:28px;
+    padding:14px calc(20px + env(safe-area-inset-right,0px)) 14px calc(20px + env(safe-area-inset-left,0px))}
+  .run .top{grid-area:1/1}
+  .run .middle{display:contents}
+  .run .middle::before,.run .middle::after{content:none}
+  .run .controls{grid-area:3/2;margin-top:10px}
+  .run .controls button{height:54px}
+  .face,.info{display:flex;flex-direction:column;align-items:center;text-align:center;min-height:0;overflow-y:auto}
+  .face{grid-area:2/1/4/2}
+  .info{grid-area:1/2/3/3}
+  .face::before,.face::after,.info::before,.info::after{content:'';margin:auto}
+  .run .phase-name{font-size:clamp(1.4rem,4.2vw,2.4rem);line-height:1.08;max-width:100%;overflow-wrap:anywhere}
+  .run .clock,.run.tpl .clock{font-size:min(15vw,40vh);margin:4px 0 10px}
+  .run .bar{flex:none}
+  .run .next{margin-top:10px}
+  .run:not(.tpl) .next{font-size:1.5rem}
+  .run.tpl #upnext{margin-top:0}
+  #upnext .ex{font-size:clamp(1.3rem,3.6vw,2rem);margin:0 0 2px}
+  #upnext .mv{font-size:1.15rem;margin-top:4px;line-height:1.2}
+  #upnext .mv small{font-size:.92rem;line-height:1.25}
+  .run.tpl .next{font-size:1.05rem}
+  #upnext .mv small.wide,body[data-phase="active"] .run.tpl #then:not(:empty){display:block}
+  .run.tpl #then{margin-top:2px}
+}
+
 @media (prefers-reduced-motion: reduce){body,.bar i{transition:none}}
 </style>
 </head>
@@ -163,11 +193,16 @@ body:not([data-phase="active"]) .run.tpl .next{display:none}
     <div class="total"><span id="elapsed">0:00</span><small>of <span id="totalLen">0:00</span></small></div>
   </div>
   <div class="middle">
-    <p class="phase-name" id="phaseName">Get ready</p>
-    <div class="clock" id="clock">0:10</div>
-    <div class="bar"><i id="bar"></i></div>
-    <div id="upnext"></div>
-    <div class="next" id="next"></div>
+    <div class="face">
+      <p class="phase-name" id="phaseName">Get ready</p>
+      <div class="clock" id="clock">0:10</div>
+      <div class="bar"><i id="bar"></i></div>
+    </div>
+    <div class="info">
+      <div id="upnext"></div>
+      <div class="next" id="next"></div>
+      <div class="next wide" id="then"></div>
+    </div>
   </div>
   <div class="controls">
     <button id="stopBtn">Stop</button>
@@ -328,8 +363,8 @@ body:not([data-phase="active"]) .run.tpl .next{display:none}
     countActive: function(){ crisp(1760,0,0.17,0.32,2349); },
     // active starts: simple double beep on one high note, second slightly longer
     go: function(){ crisp(2093,0,0.09,0.3); crisp(2093,0.14,0.22,0.3); },
-    // active, halfway: one lower note that rings out, unlike the high start and countdown beeps
-    half: function(){ voice({f:1397,dur:0.7,vol:0.34,type:'triangle',atk:0.003}); voice({f:1397,dur:0.3,vol:0.15,type:'square',atk:0.003}); },
+    // active, halfway: three quick high beeps (the start is two), same sharp voice as the rest
+    half: function(){ [0,0.13,0.26].forEach(function(at){ crisp(2349,at,0.085,0.32); }); },
     // active ends: two clean separate notes rising a fourth (E6 to A6), second one rings out
     end: function(){ crisp(1319,0,0.11,0.28); voice({f:1760,at:0.13,dur:0.5,vol:0.3,type:'triangle',atk:0.003}); voice({f:1760,at:0.13,dur:0.3,vol:0.12,type:'square',atk:0.003}); },
     // workout complete: warm, smooth major-chord bloom (pure sine, no buzz) with a soft bell on top
@@ -387,7 +422,7 @@ body:not([data-phase="active"]) .run.tpl .next{display:none}
     R={phases:b.phases,total:b.total,startedAt:now(),pausedTotal:0,pausedAt:null,idx:-1,beeped:{}};
     $('totalLen').textContent=fmt(R.total/1000);
     $('run').classList.remove('paused'); $('pauseTxt').textContent='Pause';
-    $('run').classList.toggle('tpl',!!C.list); $('upnext').textContent='';
+    $('run').classList.toggle('tpl',!!C.list); $('upnext').textContent=$('then').textContent='';
     show('run'); tick();
     // start the clock once audio is actually running, so the get-ready countdown is heard
     clearInterval(timer); timer=null;
@@ -498,10 +533,13 @@ body:not([data-phase="active"]) .run.tpl .next{display:none}
     }
     ex.moves.forEach(function(m,n){
       var d=el('div','mv',(n&&work?'→ ':'')+m.name);
-      if(!work && m.cue) d.appendChild(el('small','',m.cue));
+      if(m.cue) d.appendChild(el('small',work?'wide':'',m.cue)); // tips while working: landscape only
       box.appendChild(d);
     });
-    document.querySelector('.run .middle').scrollTop=0;
+    // landscape only: what follows the coming rest
+    var k=i+1; while(k<R.phases.length && R.phases[k].t!=='active') k++;
+    $('then').textContent = work && k>i+1 && k<R.phases.length ? 'Then: '+C.list[R.phases[k].ex-1].name : '';
+    document.querySelector('.run .middle').scrollTop=document.querySelector('.info').scrollTop=0;
   }
 
   var PARETO=[
