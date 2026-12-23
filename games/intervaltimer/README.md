@@ -8,6 +8,8 @@ Set active, rest, exercises, sets, set break and get ready, then press Start.
 
 Three quick high beeps mark the halfway point of every active period, in the basic timer and in templates. Active periods of 12 seconds or less skip it, because it would run into the 5-second countdown.
 
+While a workout runs, **−5s** and **+5s** next to the progress bar shorten or lengthen the current period (active, rest, set break or get ready), also while paused. Only that one period changes; later ones and the saved settings stay the same. −5s is off during the last 5 seconds.
+
 Turn the phone on its side for a two-column view: clock on the left, workout info and buttons on the right. With a template, it also shows the tips while you work and the exercise after the coming rest.
 
 ## Workout templates

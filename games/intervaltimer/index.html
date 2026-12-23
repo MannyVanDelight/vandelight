@@ -80,6 +80,11 @@ body[data-phase="prep"]{background:var(--prep);color:var(--prep-ink)}
 .bar{width:100%;height:12px;border-radius:6px;background:rgba(0,0,0,.18);overflow:hidden}
 body[data-phase="prep"] .bar{background:rgba(255,255,255,.18)}
 .bar i{display:block;height:100%;width:0;background:currentColor;border-radius:6px;transition:width .1s linear}
+.adjust{display:flex;align-items:center;gap:12px;width:100%;flex:none}
+.adjust .bar{flex:1;width:auto}
+.adjust button{flex:none;width:62px;height:48px;padding:0;border:2px solid currentColor;border-radius:15px;background:transparent;font-size:1.1rem;font-weight:800}
+.adjust button:active{transform:scale(.94)}
+.adjust button:disabled{opacity:.35}
 .next{margin-top:16px;font-size:1.15rem;font-weight:650;opacity:.85}
 .controls{display:flex;gap:12px}
 .controls button{flex:1;height:64px;border-radius:20px;font-size:1.25rem;font-weight:800;border:3px solid currentColor;background:transparent}
@@ -136,11 +141,13 @@ body:not([data-phase="active"]) .run.tpl .next{display:none}
 .run.tpl .middle::before,.run.tpl .middle::after{content:'';margin:auto}
 .run.tpl .phase-name{line-height:1.08;max-width:100%;overflow-wrap:anywhere}
 .run.tpl .clock{font-size:clamp(4rem,min(32vw,19vh),13rem);margin:6px 0 14px}
-.run.tpl .bar{flex:none}
 #upnext .lbl{font-size:1.05rem;font-weight:650}
 #upnext .ex{font-size:clamp(1.6rem,7.5vw,2.4rem);font-weight:800;line-height:1.1;margin:2px 0 6px}
 #upnext .mv{font-size:1.3rem;font-weight:700;margin-top:6px;line-height:1.25}
 #upnext .mv small{display:block;font-size:1rem;font-weight:550}
+
+/* very small upright phones: a smaller clock leaves room for the exercise info */
+@media (orientation:portrait) and (max-height:620px){ .run.tpl .clock{font-size:4.8rem;margin:4px 0 8px} }
 
 /* phone on its side: clock on the left, workout info and buttons on the right.
    Upright, .face and .info have no box of their own, so the layout there is a single column. */
@@ -160,7 +167,6 @@ body:not([data-phase="active"]) .run.tpl .next{display:none}
   .face::before,.face::after,.info::before,.info::after{content:'';margin:auto}
   .run .phase-name{font-size:clamp(1.4rem,4.2vw,2.4rem);line-height:1.08;max-width:100%;overflow-wrap:anywhere}
   .run .clock,.run.tpl .clock{font-size:min(15vw,40vh);margin:4px 0 10px}
-  .run .bar{flex:none}
   .run .next{margin-top:10px}
   .run:not(.tpl) .next{font-size:1.5rem}
   .run.tpl #upnext{margin-top:0}
@@ -196,7 +202,11 @@ body:not([data-phase="active"]) .run.tpl .next{display:none}
     <div class="face">
       <p class="phase-name" id="phaseName">Get ready</p>
       <div class="clock" id="clock">0:10</div>
-      <div class="bar"><i id="bar"></i></div>
+      <div class="adjust">
+        <button id="lessBtn" aria-label="Take 5 seconds off">−5s</button>
+        <div class="bar"><i id="bar"></i></div>
+        <button id="moreBtn" aria-label="Add 5 seconds">+5s</button>
+      </div>
     </div>
     <div class="info">
       <div id="upnext"></div>
@@ -225,6 +235,7 @@ body:not([data-phase="active"]) .run.tpl .next{display:none}
     <summary>How templates work</summary>
     <p>A template is a list of exercises with one work time and one rest time. While you work, the screen shows the current exercise. During get ready and every break, it shows the one coming up.</p>
     <p>An exercise can hold several moves done back to back, like a station. Type one move per line. Anything after a colon is a tip, shown during the break: <b>Pull-ups: Leave 3 reps in the tank</b>.</p>
+    <p>While a workout runs, <b>−5s</b> and <b>+5s</b> next to the progress bar change the current work or rest period only. This works in the basic timer too.</p>
     <p>Built-in templates can't be changed, but you can edit a copy. Your own templates are stored on this device only. Use <b>Save to file</b> to back one up or move it to another device, then <b>Load from file</b> there.</p>
   </details>
 </section>
@@ -454,6 +465,8 @@ body:not([data-phase="active"]) .run.tpl .next{display:none}
     $('clock').textContent=fmt(sec);
     $('bar').style.width=(100*(1-remain/(ph.d*1000)))+'%';
 
+    $('lessBtn').disabled = remain<=5000;
+
     // active: fade orange to red from 15 s to 10 s left, red for the last 10 s
     if(ph.t==='active'){
       var f=Math.min(1,Math.max(0,(15000-remain)/5000));
@@ -475,6 +488,21 @@ body:not([data-phase="active"]) .run.tpl .next{display:none}
       if(ph.t==='active'){ if(!R.beeped[key]){ R.beeped[key]=1; SND.countActive(); } }
       else if(ph.t==='prep' || (nextPh && nextPh.t==='active')){ if(!R.beeped[key]){ R.beeped[key]=1; SND.count(sec); } }
     }
+  }
+
+  // add or take off seconds in the period that is running now; the saved settings stay as they are
+  function adjust(sec){
+    tick(); // make sure R.idx is the current period
+    var i=R.idx, ph=R.phases[i], into=elapsed()-ph.start, left=ph.d*1000-into;
+    if(!timer || (sec<0 ? left<=-sec*1000 : ph.d+sec>3600)) return;
+    var beforeHalf = into<ph.d*500;
+    ph.d+=sec; left+=sec*1000; R.total+=sec*1000;
+    for(var j=i+1;j<R.phases.length;j++) R.phases[j].start+=sec*1000;
+    for(var n=1;n<=5;n++) if(n*1000<left) delete R.beeped[i+'-'+n]; // count down again after adding time
+    // taking time off can jump past the midpoint: signal it now, unless the countdown is about to start
+    if(ph.t==='active' && beforeHalf && into>=ph.d*500 && !R.beeped[i+'-half']){ R.beeped[i+'-half']=1; if(left>6000 && R.pausedAt===null) SND.half(); }
+    $('totalLen').textContent=fmt(R.total/1000);
+    tick();
   }
 
   function finish(){
@@ -513,6 +541,8 @@ body:not([data-phase="active"]) .run.tpl .next{display:none}
   $('editBtn').addEventListener('click',leaveRun);
   $('pauseBtn').addEventListener('click',togglePause);
   $('stopBtn').addEventListener('click',stopRun);
+  $('lessBtn').addEventListener('click',function(){ adjust(-5); });
+  $('moreBtn').addEventListener('click',function(){ adjust(5); });
 
   // ---------- Templates ----------
   // {id, name, active, rest, sets, setBreak, prep, exercises, list:[{name, moves:[{name, cue}]}]}

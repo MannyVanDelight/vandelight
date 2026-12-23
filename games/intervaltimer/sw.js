@@ -1,5 +1,5 @@
 // Bump the version whenever you upload a changed index.html, so phones pick up the new copy.
-const CACHE = 'interval-timer-v5';
+const CACHE = 'interval-timer-v6';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
