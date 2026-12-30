@@ -21,6 +21,8 @@
 //   and pinecones drop where the sparkles show; then it rumbles and roots poke
 //   up from the ground under little dirt puffs. Then it yawns and bends down,
 //   sleepy: hop on its head.
+// The Grumble Storm (World 5): King Grumblecloud's way, but much bigger, with
+//   lightning: a sparkle on the floor shows where a bolt will strike.
 
 import * as THREE from '../../lib/three.module.min.js';
 import { derived } from '../tuning.js';
@@ -30,10 +32,11 @@ export const HITS = 3;
 export const BOSS_TIPS = {
   grumblecloud: 'Stay out of the rain. When it is tired and low, hop on top. 3 hops!',
   rumblestone: 'Jump over it when it charges. When it is dizzy, hop on its head. 3 hops!',
+  storm: 'Stay out of the rain and away from the sparkles where lightning strikes. When it sinks low and tired, hop on top. 3 hops!',
   grumblebark: 'Dodge the pinecones and the roots. When it bends down sleepy, hop on its head. 3 hops!',
   bonbon: 'Run away when it squishes, jump the gumballs. When it is out of breath, hop on top. 3 hops!',
 };
-export const BOSS_NAMES = { grumblecloud: 'King Grumblecloud', rumblestone: 'Rumblestone', bonbon: 'Big Bonbon', grumblebark: 'Old Grumblebark' };
+export const BOSS_NAMES = { grumblecloud: 'King Grumblecloud', rumblestone: 'Rumblestone', bonbon: 'Big Bonbon', grumblebark: 'Old Grumblebark', storm: 'The Grumble Storm' };
 
 const overlap = (p, x0, y0, x1, y1) => p.x + p.hw > x0 && p.x - p.hw < x1 && p.y + p.h > y0 && p.y < y1;
 
@@ -62,9 +65,9 @@ function face(g, y, z, s = 1) {
   return { eyes, brows, mouth, stars };
 }
 
-function buildGrumblecloud() {
+function buildGrumblecloud(storm = false) {
   const g = new THREE.Group();
-  const cm = mat('#8f86b8', { roughness: 1 });
+  const cm = mat(storm ? '#5d547f' : '#8f86b8', { roughness: 1 });
   for (const [x, y, r] of [[-1.2, -0.1, 0.75], [-0.5, 0.25, 0.95], [0.4, 0.3, 1.0], [1.2, -0.05, 0.75], [0, -0.3, 0.85], [-0.8, -0.4, 0.6], [0.8, -0.4, 0.6]]) {
     const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), cm);
     m.position.set(x, y, 0); m.scale.z = 0.7; g.add(m);
@@ -79,7 +82,7 @@ function buildGrumblecloud() {
     const sp = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.3, 6), gold);
     sp.position.set(Math.sin(a) * 0.42, 0.24, Math.cos(a) * 0.42); crown.add(sp);
   }
-  crown.position.set(0.2, 1.25, 0); crown.rotation.z = -0.15; g.add(crown);
+  crown.position.set(0.2, 1.25, 0); crown.rotation.z = -0.15; if (!storm) g.add(crown);
   const f = face(g, 0.15, 0.72, 1.3);
   g.userData = { cm, ...f };
   return g;
@@ -188,7 +191,10 @@ export function buildBoss(level, world, scene) {
   const e = level.entities.find(o => o.type === 'boss');
   if (!e) return null;
   const kind = e.kind || 'grumblecloud';
-  const mesh = kind === 'rumblestone' ? buildRumblestone() : kind === 'bonbon' ? buildBonbon() : kind === 'grumblebark' ? buildGrumblebark() : buildGrumblecloud();
+  const mesh = kind === 'rumblestone' ? buildRumblestone() : kind === 'bonbon' ? buildBonbon() : kind === 'grumblebark' ? buildGrumblebark() : buildGrumblecloud(kind === 'storm');
+  const S = kind === 'storm' ? 1.6 : 1;   // the Grumble Storm is a much bigger cloud
+  mesh.scale.setScalar(S);
+  const cloudy = kind === 'grumblecloud' || kind === 'storm';
   scene.add(mesh);
   const floor = e.y, ceil = e.ceil ?? world.h - 1;
   const b = {
@@ -215,11 +221,21 @@ export function buildBoss(level, world, scene) {
     return { m, state: 'off', x: 0, t: 0 };
   });
   b.roots = roots;
+  // lightning bolts (the Grumble Storm): a sparkle on the floor, then a strike
+  const bolts = Array.from({ length: 3 }, () => {
+    const g = new THREE.Group();
+    const bolt = new THREE.Mesh(new THREE.BoxGeometry(0.35, 1, 0.2), new THREE.MeshBasicMaterial({ color: '#fff27a' }));
+    const mark = new THREE.Mesh(new THREE.OctahedronGeometry(0.3, 0), new THREE.MeshBasicMaterial({ color: '#ffe066' }));
+    g.add(bolt, mark); g.visible = false; shardRoot.add(g);
+    return { g, bolt, mark, state: 'off', x: 0, t: 0 };
+  });
+  b.bolts = bolts;
+  b.boltT = 0;
 
   const W = kind === 'rumblestone' ? 2.4 : kind === 'bonbon' ? 2.4 : kind === 'grumblebark' ? 2.4 : 3.6;
   const H = kind === 'rumblestone' ? 2.3 : kind === 'bonbon' ? 2.4 : kind === 'grumblebark' ? 6.5 : 2.0;
   const ground = kind === 'rumblestone' || kind === 'bonbon' || kind === 'grumblebark';
-  const hoverY = floor + 5.8, tiredY = floor + 1.25;   // (hover low enough to stay on screen)
+  const hoverY = floor + (S > 1 ? 7.2 : 5.8), tiredY = floor + 1.25 * S;   // (hover low enough to stay on screen)
   b.w = W; b.h = H;
 
   b.reset = () => {
@@ -228,9 +244,10 @@ export function buildBoss(level, world, scene) {
     for (const s of pool) { s.state = 'off'; s.m.visible = false; s.glint.visible = false; }
     for (const gm of gums) { gm.on = false; gm.m.visible = false; }
     for (const r of roots) { r.state = 'off'; r.m.visible = false; }
-    b.bend = 0; b.cycle = 0;
+    for (const o of bolts) { o.state = 'off'; o.g.visible = false; }
+    b.bend = 0; b.cycle = 0; b.boltT = 0;
     const u = mesh.userData;
-    if (u.cm) u.cm.color.set('#8f86b8');
+    if (u.cm) u.cm.color.set(kind === 'storm' ? '#5d547f' : '#8f86b8');
     if (u.rock) u.rock.color.set('#8370b5');
     if (u.candy) u.candy.color.set('#ff7ab8');
     if (u.leaves) u.leaves.color.set('#3f8f5f');
@@ -245,6 +262,7 @@ export function buildBoss(level, world, scene) {
     for (const s of pool) { s.state = 'off'; s.m.visible = false; s.glint.visible = false; }
     for (const gm of gums) { gm.on = false; gm.m.visible = false; }
     for (const r of roots) { r.state = 'off'; r.m.visible = false; }
+    for (const o of bolts) { o.state = 'off'; o.g.visible = false; }
     ctx.emit('bossHappy', { x: b.x, y: b.y + (ground ? H : 0), name: b.name });
   };
   const hopOff = (p, top, ctx) => {
@@ -266,7 +284,26 @@ export function buildBoss(level, world, scene) {
     }
     if (b.state === 'happy') { b.happyT += dt; return; }
 
-    if (kind === 'grumblecloud') {
+    if (cloudy) {
+      // ---- lightning (the Grumble Storm, while it drifts and rains) ----
+      if (kind === 'storm') {
+        for (const o of bolts) {
+          if (o.state === 'warn') { o.t += dt; if (o.t > 0.9) { o.state = 'strike'; o.t = 0; ctx.emit('bossBonk', { x: o.x, y: floor + 0.3 }); } }
+          else if (o.state === 'strike') {
+            o.t += dt;
+            if (!p.dead && !p.rescue && overlap(p, o.x - 0.45, floor, o.x + 0.45, floor + 12)) p.kill('hazard');
+            if (o.t > 0.35) o.state = 'off';
+          }
+        }
+        if (b.state === 'drift' || b.state === 'warn' || b.state === 'rain') {
+          b.boltT += dt;
+          if (b.boltT > 2.0 - k * 0.3) {
+            b.boltT = 0;
+            const o = bolts.find(q => q.state === 'off');
+            if (o) Object.assign(o, { state: 'warn', t: 0, x: Math.max(b.x0 + 1, Math.min(b.x1 - 1, p.x)) });
+          }
+        }
+      }
       if (b.state === 'intro') { if (b.t > 1.2) go('drift'); }
       else if (b.state === 'drift') {
         const want = clampX(p.x), sp = 3 + k;
@@ -277,17 +314,17 @@ export function buildBoss(level, world, scene) {
         if (Math.random() < 0.15) ctx.rain(b.x + (Math.random() - 0.5) * 2.2, b.y - 0.8);
         if (b.t > 0.85 - k * 0.1) { go('rain'); ctx.emit('bossRain', { x: b.x }); }
       } else if (b.state === 'rain') {
-        if (Math.random() < 0.95) ctx.rain(b.x + (Math.random() - 0.5) * 2.2, b.y - 0.8);
-        if (Math.random() < 0.5) ctx.rain(b.x + (Math.random() - 0.5) * 2.2, b.y - 0.8);
-        if (!p.dead && !p.rescue && overlap(p, b.x - 1.1, floor - 1, b.x + 1.1, b.y - 0.7)) p.kill('hazard');
+        if (Math.random() < 0.95) ctx.rain(b.x + (Math.random() - 0.5) * 2.2 * S, b.y - 0.8 * S);
+        if (Math.random() < 0.5) ctx.rain(b.x + (Math.random() - 0.5) * 2.2 * S, b.y - 0.8 * S);
+        if (!p.dead && !p.rescue && overlap(p, b.x - 1.1 * S, floor - 1, b.x + 1.1 * S, b.y - 0.7 * S)) p.kill('hazard');
         if (b.t > 1.5) { go('sink'); ctx.emit('bossTired', { x: b.x, y: b.y }); }
       } else if (b.state === 'sink' || b.state === 'tired') {
         b.y += (tiredY - b.y) * Math.min(1, dt * 5);
         if (b.state === 'sink' && b.t > 0.5) go('tired');
         if (b.state === 'tired' && b.t > 2.6 - k * 0.3) go('drift');
         // Hop on top of the tired cloud
-        const top = b.y + 0.85;
-        if (!p.dead && !p.rescue && p.vy < 0 && p.py >= top - 0.45 && overlap(p, b.x - 1.6, b.y - 0.6, b.x + 1.6, top)) {
+        const top = b.y + 0.85 * S;
+        if (!p.dead && !p.rescue && p.vy < 0 && p.py >= top - 0.45 && overlap(p, b.x - 1.6 * S, b.y - 0.6 * S, b.x + 1.6 * S, top)) {
           hopOff(p, top, ctx);
           b.hits++;
           ctx.emit('bossHit', { x: b.x, y: top, hits: b.hits });
@@ -484,8 +521,17 @@ export function buildBoss(level, world, scene) {
     });
     u.brows.forEach((br, i) => { const side = i ? 1 : -1; br.rotation.z = side * (isHappy ? -0.15 : dazed ? -0.45 : angry ? 0.6 : 0.35); });
     u.mouth.rotation.z = isHappy ? Math.PI : 0;
-    if (kind === 'grumblecloud') {
-      const target = isHappy ? '#ffffff' : angry ? '#6f6699' : dazed ? '#b3abd6' : '#8f86b8';
+    for (const o of bolts) {
+      o.g.visible = o.state !== 'off';
+      if (!o.g.visible) continue;
+      o.g.position.set(o.x, floor, 0.3);
+      o.mark.visible = o.state === 'warn' && Math.sin(time * 30) > -0.3; o.mark.position.y = 0.35; o.mark.rotation.y = time * 8;
+      o.bolt.visible = o.state === 'strike';
+      const top = b.y - 0.5 * S - floor;
+      o.bolt.scale.y = Math.max(0.1, top); o.bolt.position.y = top / 2; o.bolt.rotation.z = Math.sin(time * 60) * 0.06;
+    }
+    if (cloudy) {
+      const target = isHappy ? '#ffffff' : kind === 'storm' ? (angry ? '#463e66' : dazed ? '#8a80b8' : '#5d547f') : angry ? '#6f6699' : dazed ? '#b3abd6' : '#8f86b8';
       u.cm.color.lerp(new THREE.Color(target), Math.min(1, dt * 5));
       mesh.position.set(b.x, b.y + Math.sin(time * 1.6) * 0.12 + (b.state === 'warn' ? Math.sin(time * 45) * 0.05 : 0), 0.2);
       if (isHappy) mesh.position.y = b.y + Math.min(3, b.happyT * 1.2) + Math.sin(time * 2) * 0.15;

@@ -60,6 +60,19 @@ export const WORLDS = [
       { id: 'w4-boss', name: 'Old Grumblebark', blurb: 'Cheer up the tree', node: [915, 175], boss: true },
     ],
   },
+  {
+    n: 5, name: 'Rainbow Castle', theme: 'castle', ability: 'Horn shine', abilityHint: 'Sparklemane’s horn now glows by itself and lights up dark halls. Every move so far comes together here.', piece: 'rainbow',
+    levels: [
+      { id: 'w5-l1', name: 'Castle Gate', blurb: 'Up to the great door', node: [75, 300] },
+      { id: 'w5-l2', name: 'Crystal Halls', blurb: 'Your horn shines', node: [195, 185] },
+      { id: 'w5-l3', name: 'Floating Steps', blurb: 'Over the cloud sea', node: [315, 300] },
+      { id: 'w5-l4', name: 'Bell Tower', blurb: 'Up and up', node: [435, 185] },
+      { id: 'w5-l5', name: 'Storm Ramparts', blurb: 'Mind the rain', node: [555, 300] },
+      { id: 'w5-sky', name: 'Over the Towers', blurb: 'Fly!', node: [675, 185], sky: true },
+      { id: 'w5-l6', name: 'Castle Beat', blurb: 'Run to the bells', node: [795, 300], beat: true },
+      { id: 'w5-boss', name: 'The Grumble Storm', blurb: 'Cheer up the storm', node: [915, 175], boss: true },
+    ],
+  },
 ];
 export const CHAIN = WORLDS.flatMap(w => w.levels);
 export const ALL_LEVELS = [PRACTICE, ...CHAIN];

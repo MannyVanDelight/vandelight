@@ -46,6 +46,13 @@ SCENERY.woods = `<defs><linearGradient id="skyW" x1="0" y1="0" x2="0" y2="1"><st
     <ellipse cx="480" cy="520" rx="620" ry="230" fill="#2f4a3f"/>
     <g fill="#fff4a0"><circle cx="150" cy="200" r="3"/><circle cx="420" cy="160" r="2.5"/><circle cx="520" cy="230" r="3"/><circle cx="760" cy="190" r="2.5"/><circle cx="250" cy="260" r="2"/><circle cx="880" cy="250" r="3"/><circle cx="680" cy="140" r="2"/></g>
     <g><circle cx="150" cy="352" r="10" fill="#7fd8ff"/><rect x="147" y="358" width="6" height="14" fill="#e8f6ff"/><circle cx="700" cy="360" r="12" fill="#b9a2ff"/><rect x="697" y="368" width="6" height="14" fill="#efe6ff"/></g>`;
+SCENERY.castle = `<defs><linearGradient id="skyR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d3478"/><stop offset=".6" stop-color="#8f7fc8"/><stop offset="1" stop-color="#ffd6ec"/></linearGradient></defs>
+    <rect width="1000" height="420" fill="url(#skyR)"/>
+    <g fill="#5d547f" opacity=".95"><ellipse cx="500" cy="20" rx="560" ry="70"/><ellipse cx="300" cy="60" rx="160" ry="40"/><ellipse cx="720" cy="55" rx="180" ry="42"/></g>
+    <path d="M520 70l-24 46h18l-16 40 40-54h-20l16-32z" fill="#ffe066"/>
+    <g fill="#f4ecff" stroke="#b9a2ff" stroke-width="3"><rect x="300" y="150" width="400" height="200"/><rect x="250" y="110" width="80" height="240"/><rect x="670" y="110" width="80" height="240"/><rect x="455" y="90" width="90" height="140"/></g>
+    <g fill="#ff9fd6"><path d="M250 110l40-60 40 60z"/><path d="M670 110l40-60 40 60z"/><path d="M455 90l45-70 45 70z"/></g>
+    <g fill="#ffffff"><ellipse cx="120" cy="380" rx="220" ry="70"/><ellipse cx="880" cy="380" rx="240" ry="70"/><ellipse cx="500" cy="410" rx="420" ry="60"/></g>`;
 const DARK_MAP = { cave: true, woods: true };
 
 export function initLevelSelect(h) {
@@ -57,7 +64,7 @@ export function initLevelSelect(h) {
   const draw = () => {
     const w = WORLDS[wi];
     box.querySelector('.wname').textContent = `World ${w.n} · ${w.name}`;
-    box.querySelector('.sub').textContent = (mode === 'math' ? 'Rainbow Gates' : 'Adventure') + (w.ability ? ` · new: ${w.ability}` : '') + ` · rainbow pieces ${rainbowPieces()} of 4`;
+    box.querySelector('.sub').textContent = (mode === 'math' ? 'Rainbow Gates' : 'Adventure') + (w.ability ? ` · new: ${w.ability}` : '') + ` · rainbow pieces ${Math.min(4, rainbowPieces())} of 4`;
     box.querySelector('.prev').disabled = wi === 0;
     box.querySelector('.next').disabled = wi === WORLDS.length - 1;
     const nodes = [...(w.practice ? [w.practice] : []), ...w.levels];

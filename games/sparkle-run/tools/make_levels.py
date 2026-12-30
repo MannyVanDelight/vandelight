@@ -1619,3 +1619,361 @@ L.gem_row(29, 31, 4.2, 1)                                  # 3
 L.e("goldenApple", 10.5, 12.5, index=0); L.e("goldenApple", 17.5, 12.5, index=1); L.e("goldenApple", 26, 13.5, index=2)
 L.e("goal", 20, 3, locked=True)
 L.save()
+
+
+# ================================================================ WORLD 5
+# The Rainbow Castle. All four rainbow pieces are home; Sparklemane's horn
+# shines (it lights dark rooms by itself). Every move so far comes together:
+# two flaps, glide, wall-kick. The Grumble Storm sits on top of the castle.
+
+def W5(lid, name, gimmick, W, **k):
+    return Level(lid, name, gimmick, W, world=5, theme="castle", **k)
+
+# ---------------------------------------------------------------- 5-1 Castle Gate
+L = W5("w5-l1", "Castle Gate", "mix", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: the outer wall: a spring up, then kick up the gate tower
+L.e("spring", 17, 3); L.gem_col(17.5, 6, 10)               # 5
+L.ground(20, 27, 9)
+L.gem_row(21, 26, 9.8, 2.5)                                # 3
+L.ground(28, 32, 17); climb(L, 28, 11, 16)                 # 3
+L.gem_row(29, 31, 17.8, 1)                                 # 3
+L.gap(33, 50); glide(L, 33, 17.5, 6)                       # 6
+L.e("checkpoint", 54, 3)
+L.e("rainbowGate", 70, 3)                                  # bubbles at 62-66
+L.gem_row(55, 60, 4.2, 1.25)                               # 5
+# Develop: the moat: bouncy cloud islands, then glide to the drawbridge
+L.gap(74, 110)
+L.fill(78, 81, 2, 2, '~'); L.fill(78, 81, 0, 1, '#'); L.gem_col(79.5, 5, 9)   # 5
+L.fill(92, 95, 2, 2, '~'); L.fill(92, 95, 0, 1, '#'); L.gem_col(93.5, 5, 9)   # 5
+glide(L, 82, 12, 3); glide(L, 96, 12, 3)                   # 6
+L.e("goldenApple", 87, 15.5, index=0)
+L.ground(111, 150, 5)
+L.e("checkpoint", 114, 5); L.e("puffball", 128, 5)
+L.e("rainbowGate", 146, 5)                                 # bubbles at 138-142
+L.gem_row(116, 124, 6.2, 2)                                # 5
+# Twist: the courtyard: kick up between two towers, a bee at the top, glide across
+L.ground(151, 155, 16); L.ground(160, 163, 20)
+L.ground(156, 159, 5)
+climb(L, 151, 7, 15)                                       # 5
+L.gem_row(152, 155, 16.8, 1.5)                             # 3
+climb(L, 160, 18, 19)                                      # 1
+L.e("bee", 158, 24, range=1.5, axis="x", speed=1.2)
+L.gap(164, 190); glide(L, 164, 20.5, 7)                    # 7
+L.e("goldenApple", 161.5, 26.5, index=1)
+L.ground(191, 240, 5)
+L.ground(204, 210, 13); L.fill(204, 204, 5, 7, '*'); L.fill(205, 209, 5, 7, '.'); L.e("moonShard", 207, 5.6)
+climb(L, 204, 8, 12)                                       # 3
+L.e("checkpoint", 194, 5)
+L.e("rainbowGate", 236, 5)                                 # bubbles at 228-232
+L.gem_row(212, 224, 6.2, 2)                                # 7
+# Victory lap: up the steps to the great door
+for i, x in enumerate((243, 249, 255, 261)):
+    L.ground(x, x + 5, 7 + 2 * i); L.gem_row(x + 1, x + 4, 7.8 + 2 * i, 1.5)   # 3 each = 12
+L.ground(267, 288, 13)
+L.e("goldenApple", 264, 18.5, index=2)
+L.e("goal", 282, 13)
+L.top_up([(x + 0.5, 13.8) for x in range(268, 280)] + [(x + 0.5, 4.2) for x in range(50, 54)] + [(x + 0.5, 6.2) for x in range(130, 137)])
+L.save()
+
+# ---------------------------------------------------------------- 5-2 Crystal Halls
+# Dark halls inside the castle: the horn shines; bump crystal doors open,
+# kick up shafts, low ceilings.
+L = W5("w5-l2", "Crystal Halls", "dark", 290)
+L.extra = {"dark": True}
+C = 16                                                     # the hall ceiling
+L.fill(0, L.W - 1, C, L.H - 1, '#')
+def lamp(x, y=3, h=1.3): L.e("glowShroom", x, y, h=h)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+for x in (8, 22, 40, 60): lamp(x)
+# Introduce: a crystal door: bump it with a jump
+L.fill(18, 18, 3, C - 1, '*')
+L.gem_arc(14, 20, 4.2, 3, 4)                               # 4
+L.e("checkpoint", 30, 3)
+L.e("rainbowGate", 46, 3)                                  # bubbles at 38-42
+L.gem_row(31, 36, 4.2, 1.25)                               # 5
+# Develop: a shaft up through a hole in the ceiling to an upper hall, and back down
+L.fill(52, 70, 9, 9, '#')                                  # an upper floor (top 10)
+L.fill(52, 52, 3, 8, '#')                                  # a pillar under it: kick up its side...
+climb(L, 52, 4, 8)                                         # 3
+L.fill(53, 53, 3, 8, '.')
+L.gem_row(53, 69, 10.8, 2)                                 # 9
+L.fill(64, 66, 9, 9, '.')                                  # ...a hole to drop back down
+L.e("goldenApple", 60, 14.2, index=0)
+lamp(56, 10); lamp(68, 10)
+L.gap(74, 84); L.fill(74, 84, 0, 0, '~')                   # a soft pit: bounce out
+L.gem_arc(73, 85, 4.2, 4, 5)                               # 5
+L.e("checkpoint", 90, 3); lamp(94); L.e("puffball", 104, 3)
+L.e("rainbowGate", 118, 3)                                 # bubbles at 110-114
+L.gem_row(91, 100, 4.2, 2)                                 # 5
+# Twist: a tall hall (no ceiling here), crystal doors high up, kick up the walls
+L.fill(122, 150, C, L.H - 1, '.')                          # open to a tall hall
+L.fill(0, L.W - 1, L.H - 1, L.H - 1, '#')
+L.ground(124, 127, 11); climb(L, 124, 5, 10)               # 3
+L.ground(132, 135, 17); climb(L, 132, 13, 16)              # 2
+L.fill(140, 140, 3, 22, '*')                               # a crystal wall: bump it from the side as you fall past
+L.ground(141, 160, 3)
+L.gem_row(124, 127, 11.8, 1.5); L.gem_row(132, 135, 17.8, 1.5)   # 3 + 3
+glide(L, 136, 18, 3)                                       # 3
+L.e("goldenApple", 133.5, 22.5, index=1)
+for x in (130, 138, 146, 156): lamp(x, 3, 1.6)
+L.e("checkpoint", 150, 3)
+L.fill(166, 175, 3, 8, '#'); L.fill(167, 174, 3, 6, '.'); L.fill(166, 166, 3, 6, '*'); L.e("moonShard", 171, 3.6)   # a treasure room
+L.gem_row(167, 174, 9.8, 1.5)                              # 6
+L.e("rainbowGate", 196, 3)                                 # bubbles at 188-192
+L.gem_row(177, 185, 4.2, 2)                                # 5
+# Victory lap: a row of crystal doors, then up a stair to the finish
+for x in (204, 212, 220):
+    L.fill(x, x, 3, C - 1, '*'); L.gem_arc(x - 3, x + 3, 4.2, 3, 3)   # 9
+L.e("bee", 230, 6.3, range=2, axis="x")
+for i, x in enumerate((240, 246, 252)):
+    L.ground(x, x + 5, 5 + 2 * i); L.gem_row(x + 1, x + 4, 5.8 + 2 * i, 1.5)   # 9
+L.ground(258, 288, 11)
+L.e("goldenApple", 262, 14.5, index=2)
+lamp(262, 11); lamp(272, 11)
+L.e("goal", 280, 11)
+L.top_up([(x + 0.5, 11.8) for x in range(259, 278, 2)] + [(x + 0.5, 4.2) for x in range(152, 164)] + [(x + 0.5, 4.2) for x in range(23, 29)])
+L.save()
+
+# ---------------------------------------------------------------- 5-3 Floating Steps
+# Castle stones floating over the clouds: crumbly steps, rainbow air (updrafts),
+# bouncy clouds far below if you miss.
+L = W5("w5-l3", "Floating Steps", "crumbleGlide", 300)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: three crumbly steps up, then a glide
+L.gap(16, 50); L.fill(16, 50, 0, 0, '~')
+for i, x in enumerate((17, 23, 29)):
+    L.fill(x, x + 2, 4 + 2 * i, 4 + 2 * i, 'c'); L.gem_row(x, x + 2, 5.8 + 2 * i, 1)   # 9
+glide(L, 33, 10.5, 5)                                      # 5
+L.e("checkpoint", 54, 3)
+L.e("rainbowGate", 70, 3)                                  # bubbles at 62-66
+L.gem_row(55, 60, 4.2, 1.25)                               # 5
+# Develop: rainbow air up to a high step, a chain of steps across
+L.gap(74, 130); L.fill(74, 130, 0, 0, '~')
+draft(L, 76, 0, 14, w=3, gems=4)                           # 4
+for x in (82, 90, 98, 106, 114):
+    L.fill(x, x + 2, 12, 12, 'c'); L.gem_row(x, x + 2, 13.8, 1)   # 15
+L.e("goldenApple", 102, 17.5, index=0)
+glide(L, 117, 13.5, 3)                                     # 3
+L.ground(131, 160, 5)
+L.e("checkpoint", 134, 5); L.e("bee", 146, 8.3, range=2, axis="x")
+L.e("rainbowGate", 156, 5)                                 # bubbles at 148-152
+L.gem_row(136, 142, 6.2, 2)                                # 4
+# Twist: a tower of crumbly steps with rainbow air beside it; kick off a pillar
+L.gap(162, 210); L.fill(162, 210, 0, 0, '~')
+L.fill(164, 166, 6, 6, 'c'); L.fill(170, 172, 9, 9, 'c'); L.fill(164, 166, 12, 12, 'c')
+L.gem_row(164, 166, 7.8, 1); L.gem_row(170, 172, 10.8, 1); L.gem_row(164, 166, 13.8, 1)   # 9
+L.ground(175, 177, 20); climb(L, 175, 15, 19)              # 3 (a floating pillar)
+L.fill(175, 177, 0, 13, '.')
+L.e("moonShard", 176, 24)
+glide(L, 178, 19, 8)                                       # 8
+L.e("goldenApple", 168, 17, index=1)
+L.ground(211, 245, 5)
+L.e("checkpoint", 214, 5)
+L.e("rainbowGate", 240, 5)                                 # bubbles at 232-236
+L.gem_row(216, 228, 6.2, 3)                                # 5
+# Victory lap: rainbow air and a long glide over the cloud sea
+L.gap(247, 285); L.fill(247, 285, 0, 0, '~')
+draft(L, 249, 0, 16, w=3, gems=4)                          # 4
+glide(L, 252, 15.5, 8)                                     # 8
+L.e("goldenApple", 250.5, 20, index=2)
+L.ground(286, 298, 3)
+L.e("goal", 292, 3)
+L.top_up([(x + 0.5, 4.2) for x in range(287, 291)] + [(x + 0.5, 6.2) for x in range(229, 233)] + [(x + 0.5, 4.2) for x in range(50, 54)] + [(x + 0.5, 6.2) for x in range(152, 160)])
+L.save()
+
+# ---------------------------------------------------------------- 5-4 Bell Tower
+# Up the inside of the tall bell tower and down the other side: kicks, springs,
+# rainbow air, a bee and a rain cloud. Every move at once.
+L = W5("w5-l4", "Bell Tower", "mix", 260, H=34)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: a spring and a kick up onto a ledge
+L.e("spring", 16, 3); L.gem_col(16.5, 6, 10)               # 5
+L.ground(19, 30, 11)
+L.ground(25, 30, 17); climb(L, 25, 13, 16)                 # 2
+L.gem_row(20, 23, 11.8, 1.5); L.gem_row(26, 29, 17.8, 1.5) # 6
+L.gap(31, 48); glide(L, 31, 17.5, 6)                       # 6
+L.e("checkpoint", 52, 3)
+L.e("rainbowGate", 68, 3)                                  # bubbles at 60-64
+L.gem_row(53, 58, 4.2, 1.25)                               # 5
+# Develop: the tower: rainbow air up the middle, ledges to kick between
+L.ground(72, 73, 28); L.ground(90, 91, 28)                 # the tower walls (open at the bottom to walk in)
+L.fill(72, 73, 3, 6, '.'); L.fill(90, 91, 3, 6, '.')
+draft(L, 80, 3, 12, w=2, gems=4)                           # 4
+L.fill(74, 78, 14, 14, '='); L.fill(84, 89, 18, 18, '=')   # branches of the bell frame
+L.fill(74, 79, 23, 23, '=')
+L.gem_row(74, 78, 15, 2); L.gem_row(84, 89, 19, 2.5); L.gem_row(74, 79, 24, 2.5)   # 3 + 3 + 3
+L.e("goldenApple", 81, 29, index=0)                        # up by the bell
+L.fill(90, 91, 24, 27, '.')                                # a window out of the tower at the top
+glide(L, 92, 25, 8)                                        # 8
+L.ground(92, 140, 3)
+L.e("checkpoint", 122, 3); L.e("puffball", 130, 3)
+L.e("rainbowGate", 138, 3)                                 # bubbles at 130-134
+# Twist: a rain cloud over a chain of kicks between pillars
+L.ground(144, 147, 12); L.ground(152, 155, 16); L.ground(160, 163, 20)
+climb(L, 144, 5, 11); climb(L, 152, 13, 15); climb(L, 160, 17, 19)   # 4 + 2 + 2
+L.gem_row(144, 147, 12.8, 1.5); L.gem_row(152, 155, 16.8, 1.5); L.gem_row(160, 163, 20.8, 1.5)   # 9
+L.e("rainCloud", 158, 26, range=3)
+L.gap(164, 196); glide(L, 164, 20.5, 8)                    # 8
+L.e("goldenApple", 161.5, 25, index=1)
+L.ground(197, 230, 5)
+L.ground(208, 213, 12); L.fill(208, 208, 5, 7, '*'); L.fill(209, 212, 5, 7, '.'); L.e("moonShard", 211, 5.6)
+climb(L, 208, 7, 11)                                       # 3
+L.e("checkpoint", 200, 5)
+L.e("rainbowGate", 228, 5)                                 # bubbles at 220-224
+# Victory lap
+L.e("spring", 233, 5); L.ground(231, 236, 5); L.gap(237, 246)
+glide(L, 236, 14, 4)                                       # 4
+L.e("goldenApple", 233.5, 18, index=2)
+L.ground(247, 258, 3)
+L.e("goal", 253, 3)
+L.top_up([(x + 0.5, 4.2) for x in range(93, 121, 2)] + [(x + 0.5, 6.2) for x in range(214, 219)] + [(x + 0.5, 4.2) for x in range(248, 252)] + [(x + 0.5, 4.2) for x in range(48, 52)])
+L.save()
+
+# ---------------------------------------------------------------- 5-5 Storm Ramparts
+# Along the top of the castle wall under the Grumble Storm: rain clouds,
+# bees, crumbly battlements, bouncy clouds over the gaps.
+L = W5("w5-l5", "Storm Ramparts", "storm", 300)
+L.ground(0, L.W - 1, 8)                                    # the rampart walkway, top 8
+L.e("spawn", 3, 8); L.e("checkpoint", 3, 8)
+L.gem_row(5, 13, 9.2, 2)                                   # 5
+# Introduce: battlements to hop, a rain cloud: wait for it
+for x in (17, 23): L.ground(x, x + 1, 10)
+L.gem_arc(15, 21, 9.2, 3, 3); L.gem_arc(21, 27, 9.2, 3, 3) # 6
+L.e("rainCloud", 36, 14.5, range=1.5)
+L.gem_row(31, 41, 9.2, 2)                                  # 6
+L.e("checkpoint", 46, 8)
+L.e("rainbowGate", 62, 8)                                  # bubbles at 54-58
+L.gem_row(47, 52, 9.2, 1.25)                               # 5
+# Develop: gaps in the wall: bouncy clouds below, crumbly bridges across
+L.gap(66, 76); L.fill(66, 76, 2, 2, '~'); L.fill(68, 74, 8, 8, 'c')   # (top 9: the bridge sits a bit high)
+L.gem_row(68, 74, 9.8, 1.5)                                # 5
+L.gap(82, 94); L.fill(82, 94, 2, 2, '~')
+L.gem_arc(80, 96, 9.2, 5, 6)                               # 6: a long jump with a flap and a glide
+L.e("bee", 105, 11.3, range=2, axis="x")
+L.e("goldenApple", 88, 16, index=0)
+L.e("checkpoint", 100, 8)
+L.e("rainbowGate", 122, 8)                                 # bubbles at 114-118
+L.gem_row(101, 110, 9.2, 2)                                # 5
+# Twist: a tall tower on the wall: kick up, the storm rains on top; glide down the far side
+L.ground(127, 132, 20); climb(L, 127, 10, 19)              # 5
+L.e("rainCloud", 130, 26, range=2)
+L.gem_row(128, 131, 20.8, 1.5)                             # 3
+L.gap(133, 160); L.fill(133, 160, 2, 2, '~')
+glide(L, 133, 20.5, 8)                                     # 8
+L.e("goldenApple", 129.5, 24.5, index=1)
+L.e("checkpoint", 166, 8)
+L.e("rainCloud", 180, 14.5, range=2); L.e("rainCloud", 196, 14.5, range=2)
+L.gem_row(170, 202, 9.2, 4)                                # 9
+L.ground(208, 214, 14); L.fill(208, 208, 8, 10, '*'); L.fill(209, 213, 8, 10, '.'); L.e("moonShard", 211, 8.6)
+climb(L, 208, 10, 13)                                      # 2
+L.e("rainbowGate", 236, 8)                                 # bubbles at 228-232
+# Victory lap: crumbly battlements up to the top of the gate, then down to the finish
+for i, x in enumerate((242, 249, 256)):
+    L.fill(x, x + 2, 10 + 2 * i, 10 + 2 * i, 'c'); L.gem_row(x, x + 2, 11.8 + 2 * i, 1)   # 9
+L.gap(240, 262); L.fill(240, 262, 2, 2, '~')
+L.e("goldenApple", 257, 18, index=2)
+glide(L, 260, 15.5, 3)                                     # 3
+L.e("goal", 290, 8)
+L.top_up([(x + 0.5, 9.2) for x in range(264, 288, 2)] + [(x + 0.5, 9.2) for x in range(216, 226)] + [(x + 0.5, 9.2) for x in range(141, 160)])
+L.save()
+
+# ---------------------------------------------------------------- 5-6 Over the Towers
+# Fly over the castle roofs to the top of the storm: tower spires below,
+# storm clouds above, bees, and a bell arch to fly through.
+L = W5("w5-sky", "Over the Towers", "flight", 340, H=20)
+L.extra = {"flight": True, "noGates": True}
+L.fill(1, 12, 3, 7, '#')
+L.fill(13, 323, 2, 2, '~')                                 # a soft sea of clouds below (bouncy)
+L.fill(324, 338, 3, 5, '#')
+L.e("spawn", 4, 8); L.e("checkpoint", 4, 8)
+def spire(x, gc, gap=6, w=2):
+    a = int(round(gc - gap / 2))
+    L.fill(x, x + w - 1, 3, a - 1, '#')                    # a tower up from the clouds
+    L.storm(x + w / 2, (gc + gap / 2 + 19) / 2, w=w + 0.4, h=19 - (gc + gap / 2))   # the storm above
+L.gem_arc(14, 40, 8, 3, 10)                                # 10
+L.fill(48, 49, 3, 7, '#'); L.gem_arc(44, 53, 10, 2, 5)     # 5
+L.storm(62, 14.5, w=3, h=3); L.gem_row(58, 66, 8, 2)       # 5
+L.e("checkpoint", 72, 9, float=True)
+for x, gc in ((84, 10), (97, 9), (110, 10.5), (123, 9), (136, 10), (149, 9)):
+    spire(x, gc, gap=6.5); L.gem_row(x - 1, x + 1, gc, 1)           # 18
+L.e("goldenApple", 129.5, 13.5, index=0)
+L.e("checkpoint", 158, 9.5, float=True)
+# Twist: storm clouds that bob up and down, and bees between them
+L.storm(172, 6, w=2.6, h=3, range=2, axis="y", speed=2.2)
+L.storm(186, 14.8, w=2.6, h=3, range=2, axis="y", speed=2.2, phase=1.5)
+L.storm(200, 6, w=2.6, h=3, range=2, axis="y", speed=2.2, phase=0.7)
+L.gem_row(168, 176, 12, 2); L.gem_row(182, 190, 8, 2); L.gem_row(196, 204, 12, 2)   # 15
+L.e("bee", 214, 13, range=1.5, axis="y", speed=1.4, phase=1)
+L.e("goldenApple", 214, 6, index=1)
+L.e("checkpoint", 228, 9.5, float=True)
+L.fill(240, 249, 3, 13, "#"); L.fill(241, 248, 4, 12, "."); L.fill(240, 240, 4, 12, "*"); L.fill(249, 249, 4, 12, "*")   # the bell arch to fly through
+L.e("moonShard", 244.5, 7.6)
+L.gem_ring(262, 9, 2.2, 8); L.gem_ring(278, 7.5, 2.2, 8); L.gem_ring(294, 10, 2.2, 8)   # 24
+L.e("goldenApple", 286, 13.8, index=2)
+L.e("goal", 331, 6)
+L.top_up([(300 + i * 1.6, 9 - i * 0.25) for i in range(12)] + [(16 + i * 2, 5) for i in range(20)])
+L.save()
+
+# ---------------------------------------------------------------- 5-7 Castle Beat
+# Rhythm run along the castle halls to a bell tune: everything on the beat:
+# hops, a spring, kicks up a pillar, glide gaps.
+L = W5("w5-l6", "Castle Beat", "rhythm", 345)
+L.extra = {"rhythm": {"bpm": 140, "x0": X0, "tilesPerBeat": B, "tune": "castle"}, "noGates": True}
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(bx(0), bx(3), 4.2, 3)                            # 4
+def hop5(k, top=3, n=4, h=3.2): L.gem_arc(bx(k), bx(k + 2), top + 0.9, h, n)
+for k in (4, 8, 12):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop5(k)       # 12
+L.e("checkpoint", bx(17), 3)
+# B: pillars to kick up on the beat
+for k in (20, 28):
+    L.ground(bx(k) + 3, bx(k) + 5, 11)
+    L.gem_col(bx(k) + 2, 5, 10)                            # 6 each
+    L.gem_row(bx(k) + 3, bx(k) + 5, 11.8, 1)               # 3 each
+L.e("goldenApple", bx(28) + 4, 16, index=0)
+L.e("checkpoint", bx(35), 3)
+# C: glide gaps over the cloud sea
+for k in (38, 46):
+    L.gap(bx(k) + 2, bx(k) + 10); L.fill(bx(k) + 2, bx(k) + 10, 0, 0, '~')
+    L.gem_arc(bx(k), bx(k) + 6, 3.9, 3.2, 3); glide(L, bx(k) + 7, 6.2, 2, step=3)   # 5 each
+# D: hop-hop-hop
+L.e("checkpoint", bx(53), 3)
+for k in (56, 58, 60, 62):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop5(k, n=3)  # 12
+# E: a tall pillar, then a long glide from its top
+L.e("checkpoint", bx(67), 3)
+L.ground(bx(70) + 3, bx(70) + 5, 14)
+L.gem_col(bx(70) + 2, 5, 13)                               # 9
+L.gap(bx(70) + 6, bx(70) + 30); L.fill(bx(70) + 6, bx(70) + 30, 0, 0, '~'); glide(L, bx(70) + 6, 14.5, 7)   # 7
+L.e("moonShard", bx(70) + 4, 20)
+# F: finale
+L.e("checkpoint", bx(84), 3)
+for k in (86, 88):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop5(k, n=3)  # 6
+L.ground(bx(92) + 3, bx(92) + 5, 11); L.gem_col(bx(92) + 2, 5, 10); L.gem_row(bx(92) + 3, bx(92) + 5, 11.8, 1)   # 9
+L.e("goldenApple", bx(96), 8, index=1)
+L.e("goldenApple", bx(58) + 4, 8.4, index=2)
+L.gem_row(bx(100), bx(108), 4.2, 3)
+L.e("goal", bx(110), 3)
+L.top_up([(bx(k) + 0.5, 4.2) for k in range(15, 20)] + [(bx(k) + 0.5, 4.2) for k in range(64, 70)] + [(bx(k) + 0.5, 4.2) for k in range(81, 86)])
+L.save()
+
+# ---------------------------------------------------------------- 5-8 The Grumble Storm
+# On the castle's highest roof. The Grumble Storm drifts after you and rains,
+# and lightning strikes where the floor sparkles. Then it sinks low, tired.
+L = W5("w5-boss", "The Grumble Storm", "boss", 48, H=22)
+L.want = 40
+L.extra = {"noGates": True, "boss": "storm"}
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.e("boss", 30, 3, kind="storm", x0=7, x1=47)
+L.gem_arc(7, 17, 4, 4, 10); L.gem_arc(18, 28, 4, 4, 10); L.gem_arc(29, 39, 4, 4, 10)   # 30
+L.gem_row(40, 46, 4.2, 1)                                  # 7
+L.e("goldenApple", 12, 9, index=0); L.e("goldenApple", 24, 9, index=1); L.e("goldenApple", 36, 9, index=2)
+L.e("goal", 24, 3, locked=True)
+L.top_up([(x + 0.5, 8.5) for x in range(14, 34)])
+L.save()

@@ -63,6 +63,10 @@ export class Unicorn {
     blush.position.set(0.18, -0.06, 0.2); this.head.add(blush);
     const horn = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.42, 10), gold);
     horn.position.set(0.1, 0.36, 0); horn.rotation.z = -0.45; this.head.add(horn);
+    this.horn = horn;
+    // Horn shine (World 5 on): a soft glow around the horn, switched on by main.js
+    this.hornGlow = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 10), new THREE.MeshBasicMaterial({ color: '#fff4c0', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+    this.hornGlow.position.set(0.19, 0.53, 0); this.head.add(this.hornGlow);
     this.neck.add(this.head);
     this.body.add(this.neck);
 
