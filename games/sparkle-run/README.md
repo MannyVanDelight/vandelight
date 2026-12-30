@@ -6,7 +6,7 @@ fully offline on iPhone in landscape once it has been opened once.
 
 The unicorn is called **Sparklemane**.
 
-**Current stage:** five worlds of eight stops each (all of Act 1), picked from a **world map**,
+**Current stage:** five worlds of eight stops each (Act 1 is complete: the rainbow is restored), picked from a **world map**,
 with a story that runs through them. The plan for all 20 worlds is in
 [ROADMAP.md](ROADMAP.md).
 
