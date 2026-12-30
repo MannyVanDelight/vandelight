@@ -36,12 +36,15 @@ export const WORLDS = [
   },
   {
     n: 3, name: 'Candy Cliffs', theme: 'candy', ability: 'Glide', abilityHint: 'Hold Jump while falling to glide far.', piece: 'blue',
-    more: 'More Candy Cliffs levels are on the way',
     levels: [
-      { id: 'w3-l1', name: 'Sugar Slopes', blurb: 'Glide!', node: [110, 300] },
-      { id: 'w3-l2', name: 'Cotton Candy Drafts', blurb: 'Ride the warm air', node: [320, 185] },
-      { id: 'w3-l3', name: 'Gumdrop Bounce', blurb: 'Bounce, then glide', node: [530, 300] },
-      { id: 'w3-l4', name: 'Wafer Bridges', blurb: 'Wafers that drop', node: [740, 185] },
+      { id: 'w3-l1', name: 'Sugar Slopes', blurb: 'Glide!', node: [75, 300] },
+      { id: 'w3-l2', name: 'Cotton Candy Drafts', blurb: 'Ride the warm air', node: [195, 185] },
+      { id: 'w3-l3', name: 'Gumdrop Bounce', blurb: 'Bounce, then glide', node: [315, 300] },
+      { id: 'w3-l4', name: 'Wafer Bridges', blurb: 'Wafers that drop', node: [435, 185] },
+      { id: 'w3-l5', name: 'Peppermint Rails', blurb: 'Rails and glides', node: [555, 300] },
+      { id: 'w3-sky', name: 'Sprinkle Skies', blurb: 'Fly!', node: [675, 185], sky: true },
+      { id: 'w3-l6', name: 'Candy Beat', blurb: 'Run to the music', node: [795, 300], beat: true },
+      { id: 'w3-boss', name: 'Big Bonbon', blurb: 'Cheer up the sweet', node: [915, 175], boss: true },
     ],
   },
 ];
