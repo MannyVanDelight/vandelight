@@ -1094,3 +1094,154 @@ L.e("goldenApple", 260, 14.5, index=2)
 L.e("goal", 292, 3)
 L.top_up([(x + 0.5, 4.2) for x in range(12, 14)] + [(x + 0.5, 4.2) for x in range(198, 207)] + [(x + 0.5, 4.2) for x in range(225, 230)] + [(x + 0.5, 4.2) for x in range(285, 291)] + [(x + 0.5, 4.2) for x in range(102, 106)] + [(x + 0.5, 4.2) for x in range(117, 122)])
 L.save()
+
+# ---------------------------------------------------------------- 3-5 Peppermint Rails
+# Rails from World 1, now with gliding: ride off the end of a rail, hold Jump
+# and glide to the next rail or to the ground.
+L = W3("w3-l5", "Peppermint Rails", "railGlide", 300)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 11, 4.2, 2)                                   # 4
+# Introduce: a rail climbs and ends over a pit: glide off the end
+L.rail([(15, 5), (30, 6), (40, 8)], gems=8)                # 8
+L.gap(41, 54); glide(L, 42, 8.5, 4)                        # 4
+L.e("checkpoint", 58, 3)
+L.e("rainbowGate", 74, 3)                                  # bubbles at 66-70
+L.gem_row(59, 64, 4.2, 1.25)                               # 5
+# Develop: up a step onto a rail, glide from it onto a lower rail
+L.ground(78, 84, 6); L.gem_row(79, 83, 6.8, 2)             # 3
+L.gap(85, 127)
+L.rail([(84, 8.5), (100, 11)], gems=6)                     # 6
+glide(L, 101, 11.2, 2)                                     # 2
+L.rail([(106, 8), (124, 6.5)], gems=6)                     # 6
+L.e("goldenApple", 104, 14.5, index=0)                     # jump at the end of the rail
+L.ground(128, 160, 5)
+L.e("checkpoint", 132, 5); L.e("puffball", 142, 5)
+L.e("rainbowGate", 156, 5)                                 # bubbles at 148-152
+L.gem_row(134, 146, 6.2, 3)                                # 5
+# Twist: up a pink updraft onto a high rail over a bramble field,
+# glide across a gap to the second rail, then glide down to the ground
+L.ground(161, 245, 5); L.fill(169, 212, 5, 5, 'x')
+draft(L, 165, 5, 12, gems=4)                               # 4
+L.rail([(168, 15), (185, 13)], gems=6)                     # 6
+glide(L, 186, 13.2, 2)                                     # 2
+L.e("bee", 188, 19.5, range=1, axis="y", speed=1.2)
+L.rail([(191, 10.5), (206, 11)], gems=5)                   # 5
+glide(L, 207, 11.2, 6)                                     # 6
+L.e("moonShard", 176, 20.5)                                # jump and both flaps from the high rail
+L.e("goldenApple", 199, 15.2, index=1)
+L.e("checkpoint", 222, 5)
+L.e("rainbowGate", 240, 5)                                 # bubbles at 232-236
+L.gem_row(223, 229, 6.2, 2)                                # 4
+# Victory lap: two steps up, then one long swooping rail to the finish
+L.ground(246, 250, 8); L.ground(251, 255, 11); L.gap(256, 282)
+L.gem_row(247, 249, 8.8, 1); L.gem_row(252, 254, 11.8, 1)  # 6
+L.rail([(256, 13), (266, 11), (274, 9), (283, 6)], gems=14)   # 14
+L.e("goldenApple", 265, 16.5, index=2)
+L.ground(283, 298, 3)
+L.e("goal", 292, 3)
+L.top_up([(x + 0.5, 4.2) for x in range(286, 291)] + [(x + 0.5, 6.2) for x in range(214, 221)] + [(x + 0.5, 4.2) for x in range(56, 58)] + [(x + 0.5, 6.2) for x in range(129, 132)])
+L.save()
+
+# ---------------------------------------------------------------- 3-6 Sprinkle Skies
+# Flight over a sea of pink cotton candy. Storm clouds make gates, some drift,
+# and bees buzz between them. New twist: tunnels of storm clouds that wiggle.
+L = W3("w3-sky", "Sprinkle Skies", "flight", 340, H=20)
+L.extra = {"flight": True, "noGates": True}
+L.fill(1, 12, 3, 7, '#')                                   # take-off cake, top 8
+L.fill(13, 323, 2, 2, '~')                                 # the cotton candy sea
+L.fill(324, 338, 3, 5, '#')                                # landing cake, top 6
+L.e("spawn", 4, 8); L.e("checkpoint", 4, 8)
+# Introduce: swoops of gems, one low and one high cloud
+L.gem_arc(14, 40, 9, 3.5, 10)                              # 10
+L.storm(50, 5, w=3, h=4); L.gem_arc(46, 54, 10, 2, 5)      # 5
+L.storm(64, 14, w=3, h=4); L.gem_row(60, 68, 7.5, 2)       # 5
+L.e("checkpoint", 74, 9, float=True)
+# Develop: cloud gates that zig-zag high and low
+for x, gc in ((86, 11), (98, 8), (110, 11.5), (122, 8.5), (134, 11), (146, 8.5)):
+    pipe(L, x, gc)
+    L.gem_row(x - 1, x + 1, gc, 1)                         # 18
+L.e("goldenApple", 116, 17, index=0)                       # high above the cloud between two gates
+L.storm(116, 14.8, w=2, h=1.2)
+L.e("checkpoint", 158, 10, float=True)
+# Twist: a wiggly tunnel: gates close together, each a little higher, then lower
+for i, gc in enumerate((8, 9.5, 11, 12.5, 12.5, 11, 9.5, 8)):
+    x = 170 + i * 6
+    pipe(L, x, gc, gap=6.5, w=2)
+    L.gem_row(x, x, gc, 1)                                 # 8
+L.e("bee", 222, 10, range=2.2, axis="y", speed=1.5)
+L.gem_row(216, 220, 14, 2); L.gem_row(224, 228, 6, 2)      # 6
+L.e("checkpoint", 236, 10, float=True)
+L.storm(248, 7, w=2.6, h=3, range=2, axis="y", speed=2.4)
+L.storm(248, 15.5, w=2.6, h=3, range=2, axis="y", speed=2.4)
+L.gem_row(244, 252, 11.2, 2)                               # 5
+L.e("goldenApple", 236, 15, index=1)
+L.e("moonShard", 262, 17.5)
+L.storm(258, 15, w=2, h=1.4); L.storm(266, 15, w=2, h=1.4)
+# Victory lap: gem rings
+L.gem_ring(276, 10, 2.2, 8); L.gem_ring(290, 7.5, 2.2, 8); L.gem_ring(304, 11, 2.2, 8)   # 24
+L.e("goldenApple", 297, 14.5, index=2)
+L.e("goal", 332, 6)
+L.top_up([(310 + i * 1.2, 9 - i * 0.25) for i in range(12)] + [(16 + i * 2, 5) for i in range(20)])
+L.save()
+
+# ---------------------------------------------------------------- 3-7 Candy Beat
+# The World 3 rhythm run: brambles and gaps as before, and now glide gaps:
+# jump on the beat and keep holding Jump to float over a long gap.
+L = W3("w3-l6", "Candy Beat", "rhythm", 345)
+L.extra = {"rhythm": {"bpm": 140, "x0": X0, "tilesPerBeat": B, "tune": "candy"}, "noGates": True}
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(bx(0), bx(3), 4.2, 3)                            # 4
+def hop3(k, top=3, n=4, h=3.2):
+    L.gem_arc(bx(k), bx(k + 2), top + 0.9, h, n)
+# A: warm-up hops
+for k in (4, 8, 12):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop3(k)       # 12
+L.e("checkpoint", bx(17), 3)
+# B: glide gaps: jump on beat k, hold Jump, land on beat k+4
+for k in (20, 28, 36):
+    L.gap(bx(k) + 2, bx(k) + 10)
+    L.gem_arc(bx(k), bx(k) + 6, 3.9, 3.2, 3)               # 3: up...
+    glide(L, bx(k) + 7, 6.2, 2, step=3)                    # 2: ...and glide down
+L.e("goldenApple", bx(28) + 5, 9.2, index=0)               # flap at the top of the jump
+L.e("checkpoint", bx(43), 3)
+# C: hop-hop-hop
+for k in (46, 48, 50, 52):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop3(k, n=3)  # 12
+# D: up onto cake blocks and glide off the far side over a gap
+L.e("checkpoint", bx(57), 3)
+for k in (60, 70):
+    L.ground(bx(k) + 3, bx(k) + 8, 6)
+    hop3(k, n=3, h=3.5)                                    # 3
+    L.gap(bx(k) + 9, bx(k) + 21)
+    glide(L, bx(k) + 9, 7.5, 4)                            # 4
+L.e("moonShard", bx(72) + 2, 13.6)                         # jump + both flaps off the second block
+# E: bouncy cotton candy before long gaps, glide after the bounce
+L.e("checkpoint", bx(81), 3)
+for k in (84, 90):
+    L.fill(bx(k), bx(k) + 1, 2, 2, '~'); L.gap(bx(k) + 2, bx(k) + 12)
+    L.gem_arc(bx(k), bx(k) + 6, 3.9, 4.8, 3); glide(L, bx(k) + 7, 7, 3, step=3)   # 6
+L.e("goldenApple", bx(87) + 1, 11, index=1)
+# F: finale hops and a last glide
+L.e("checkpoint", bx(97), 3)
+for k in (99, 101):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop3(k, n=3)  # 6
+L.gap(bx(103) + 2, bx(103) + 10); L.gem_arc(bx(103), bx(103) + 6, 3.9, 3.2, 3); glide(L, bx(103) + 7, 6.2, 2, step=3)   # 5
+L.e("goldenApple", bx(105) + 2, 9.4, index=2)
+L.gem_row(bx(108), bx(109), 4.2, 1.5)
+L.e("goal", bx(110), 3)
+L.top_up([(bx(k) + 0.5, 4.2) for k in range(15, 20)] + [(bx(k) + 0.5, 4.2) for k in range(54, 60)] + [(bx(k) + 0.5, 4.2) for k in range(78, 84)] + [(bx(k) + 1.5, 4.2) for k in range(94, 99)] + [(bx(k) + 0.5, 4.2) for k in range(40, 45)])
+L.save()
+
+# ---------------------------------------------------------------- 3-8 Big Bonbon
+L = W3("w3-boss", "Big Bonbon", "boss", 40, H=20)
+L.want = 40
+L.extra = {"noGates": True, "boss": "bonbon"}
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.e("boss", 30, 3, kind="bonbon", x0=7, x1=39)
+L.fill(11, 14, 8, 8, '='); L.fill(32, 35, 8, 8, '=')      # two wafer ledges to wait on
+L.gem_arc(8, 17, 4, 4, 8); L.gem_arc(18, 27, 4, 4, 8); L.gem_arc(28, 37, 4, 4, 8)   # 24
+L.gem_row(11, 14, 9.2, 1); L.gem_row(32, 35, 9.2, 1)       # 8
+L.gem_row(19, 26, 12, 1)                                   # 8
+L.e("goldenApple", 12.5, 12, index=0); L.e("goldenApple", 33.5, 12, index=1); L.e("goldenApple", 22.5, 14, index=2)
+L.e("goal", 22, 3, locked=True)
+L.save()

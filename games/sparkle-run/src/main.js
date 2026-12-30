@@ -16,7 +16,7 @@ import { buildEnemies, stepEnemies, animateEnemies } from './world/enemies.js';
 import { buildCollectibles } from './world/collectibles.js';
 import { railData, buildRails, buildCart } from './world/rails.js';
 import { buildMovers } from './world/movers.js';
-import { buildBoss, HITS } from './world/boss.js';
+import { buildBoss, HITS, BOSS_TIPS } from './world/boss.js';
 import { recordRun, worldOf } from './levels.js';
 import { initLevelSelect } from './ui/levelSelect.js';
 import { initStory, INTRO, BOSS_STORY } from './ui/story.js';
@@ -392,9 +392,7 @@ async function boot() {
     else if (level.rhythm) toast('Run to the music!', 'Sparklemane runs by herself. Jump where the gems arc.');
     else if (level.dark) toast('It is dark in here', 'The glowing mushrooms show the way.');
     else if (level.gimmick === 'updraft') toast('Warm candy air!', 'Jump into a pink updraft and hold Jump to float up.');
-    else if (boss) toast(`${boss.name}!`, boss.kind === 'rumblestone'
-      ? 'Jump over it when it charges. When it is dizzy, hop on its head. 3 hops!'
-      : 'Stay out of the rain. When it is tired and low, hop on top. 3 hops!');
+    else if (boss) toast(`${boss.name}!`, BOSS_TIPS[boss.kind] || BOSS_TIPS.grumblecloud);
   };
   const toastEl = document.getElementById('toast');
   let toastTimer = null;

@@ -38,6 +38,11 @@ export const BOSS_STORY = {
     { title: 'Rumblestone giggles!', text: '“The storm shook my cave all night. I found this shining in the dark.” The second rainbow piece: yellow and green!', art: { lit: 2, broken: true } },
     { title: 'Your wings grew again!', text: 'The Rainbow Castle is starting to glow. The third piece fell on the sweet Candy Cliffs. Now Sparklemane can glide: hold Jump while falling.', art: { lit: 2, broken: true, unicorn: true } },
   ],
+  'w3-boss': [
+    { title: 'Big Bonbon giggles!', text: '“All that bouncing made me dizzy, but I feel sweet again! This fell into my wrapper.” The third rainbow piece: blue!', art: { lit: 3, broken: true } },
+    { title: 'Into the Whispering Woods', text: 'The last piece fell into the Whispering Woods, where the trees grow tall and the paths are dark. A little star-owl called Pip will light the way.', art: { lit: 3, broken: true, storm: true } },
+    { title: 'Wall-kick!', text: 'Sparklemane can now kick off walls: jump at a wall and press Jump again to bounce off it and climb higher.', art: { lit: 3, broken: true, unicorn: true } },
+  ],
 };
 
 export function initStory(h) {

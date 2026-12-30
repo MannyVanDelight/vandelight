@@ -55,14 +55,14 @@ export class Sfx {
     return 261.63 * Math.pow(2, semis / 12);
   }
 
-  // ---- Music for the rhythm run: a cheerful loop, scheduled a little ahead ----
+  // ---- Music for the rhythm run (tunes: see MUSIC below the class): a cheerful loop, scheduled a little ahead ----
   // Four bars of C – G – Am – F. Kick on the beat, hats between, bass and a
   // pentatonic tune in eighth notes, so gem chimes always fit.
   // tune 'cave' (Cave Beat): Am – F – G – Em with glassy bells and an echo.
   startMusic(bpm, tune = 'meadow') {
     if (!this.ctx) return;
     this.stopMusic();
-    this.mus = { spb: 60 / bpm, t0: this.ctx.currentTime + 0.05, next: 0, cave: tune === 'cave' };
+    this.mus = { spb: 60 / bpm, t0: this.ctx.currentTime + 0.05, next: 0, cave: tune === 'cave', tune };
     this.musTimer = setInterval(() => this.scheduleMusic(), 40);
   }
 
@@ -78,9 +78,7 @@ export class Sfx {
   scheduleMusic() {
     const m = this.mus, ctx = this.ctx;
     if (!m || !ctx) return;   // (muted: tone() and puff() stay silent, the clock runs on)
-    const ROOTS = m.cave ? [9, 5, 7, 4] : [0, 7, 9, 5];
-    const TUNE = m.cave ? [4, 0, 2, 4, 7, 4, 2, 0, 9, 7, 4, 2, 4, 2, 0, -3]
-                        : [0, 2, 4, 2, 7, 4, 2, 4, 9, 7, 4, 7, 5, 4, 2, 0];
+    const T = MUSIC[m.tune] || MUSIC.meadow, ROOTS = T.roots, TUNE = T.notes;
     while (m.t0 + m.next * m.spb / 2 < ctx.currentTime + 0.2) {
       const n = m.next++, delay = Math.max(0, m.t0 + n * m.spb / 2 - ctx.currentTime);
       const beat = n / 2, bar = Math.floor(beat / 4) % 4, root = ROOTS[bar];
@@ -92,7 +90,19 @@ export class Sfx {
       }
       if (beat % 4 === 2) this.puff(0.12, { freq: 1800, vol: 0.1, q: 0.6, sweep: 0.5, delay }); // clap
       const step = TUNE[n % 16] + (bar === 2 ? -2 : 0);
-      if (m.cave) {
+      if (T.voice === 'pluck') {
+        if (n % 4 !== 3) {
+          const f = 523.25 * Math.pow(2, step / 12);
+          this.tone(f, m.spb * 0.25, { type: 'square', vol: 0.025, delay });                       // candy pluck
+          this.tone(f * 2, m.spb * 0.2, { type: 'sine', vol: 0.03, delay: delay + 0.01 });
+        }
+      } else if (T.voice === 'flute') {
+        if (n % 2 === 0 || n % 8 === 5) {
+          const f = 392 * Math.pow(2, step / 12);
+          this.tone(f, m.spb * 0.8, { type: 'sine', vol: 0.06, delay });                           // soft wooden flute
+          this.tone(f * 1.5, m.spb * 0.6, { type: 'sine', vol: 0.012, delay });
+        }
+      } else if (T.voice === 'bell') {
         if (n % 4 !== 3) {
           const f = 440 * Math.pow(2, (step + 3) / 12);
           this.tone(f, m.spb * 0.6, { type: 'sine', vol: 0.06, delay });                          // bell
@@ -149,3 +159,13 @@ export class Sfx {
     }
   }
 }
+
+// Rhythm-run tunes: chord roots per bar (semitones from C), a 16-step melody
+// (semitones), and the voice that plays it.
+const MUSIC = {
+  meadow: { roots: [0, 7, 9, 5], notes: [0, 2, 4, 2, 7, 4, 2, 4, 9, 7, 4, 7, 5, 4, 2, 0], voice: 'tri' },
+  cave: { roots: [9, 5, 7, 4], notes: [4, 0, 2, 4, 7, 4, 2, 0, 9, 7, 4, 2, 4, 2, 0, -3], voice: 'bell' },
+  candy: { roots: [0, 9, 5, 7], notes: [7, 4, 7, 9, 12, 9, 7, 4, 5, 9, 12, 9, 7, 4, 2, 4], voice: 'pluck' },
+  woods: { roots: [2, 10, 5, 0], notes: [2, 5, 9, 7, 5, 2, 0, 2, 5, 7, 9, 12, 10, 9, 7, 5], voice: 'flute' },
+  castle: { roots: [0, 5, 7, 0], notes: [0, 4, 7, 12, 11, 7, 4, 7, 9, 5, 9, 12, 11, 7, 2, 7], voice: 'bell' },
+};

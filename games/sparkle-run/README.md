@@ -6,16 +6,18 @@ fully offline on iPhone in landscape once it has been opened once.
 
 The unicorn is called **Sparklemane**.
 
-**Current stage:** two worlds of eight stops each and the first four levels of
-World 3, picked from a **world map**, with a story that runs through them.
+**Current stage:** three worlds of eight stops each, picked from a **world map**,
+with a story that runs through them. The plan for all 20 worlds is in
+[ROADMAP.md](ROADMAP.md).
 
 - **World 1 (Sunny Meadow):** five levels, each with a finish, 100 gems, 3 golden
   apples, a hidden moon shard, friendly opponents and four Rainbow Gates. Then the
   sky level **Rainbow Skies**, the rhythm run **Meadow Beat** and the boss **King Grumblecloud**.
 - **World 2 (Glimmer Caves):** five cave levels, the sky level **Crystal Updraft**,
   the rhythm run **Cave Beat** and the boss **Rumblestone**.
-- **World 3 (Candy Cliffs), started:** four levels with the new **glide** and
-  pink candy **updrafts**. Opens after Rumblestone.
+- **World 3 (Candy Cliffs):** five levels with the new **glide** and pink candy
+  **updrafts**, the sky level **Sprinkle Skies**, the rhythm run **Candy Beat**
+  and the boss **Big Bonbon**. Opens after Rumblestone.
 - **Wings** instead of the old Rainbow Dash: press Jump in the air to flap
   (once in World 1, twice in World 2).
 - The movement sandbox stays in as the **Practice field**.
@@ -212,7 +214,10 @@ Jump makes her rise fast (7 tiles a second). At the top she glides out.
 | 3-3 Gumdrop Bounce | **Bounce, then glide**: a big bounce (hold Jump as you land on a pink cloud) up a wall, then across a pit, then bounce + flap onto a high ledge and a long glide under a rain cloud (wait on the ledge for the rain to stop). | An apple above the first cloud island, one above the high ledge, one above the last bounce; the moon shard behind a crystal door at the foot of a cake block |
 | 3-4 Wafer Bridges | **Wafers** (crumbly clouds) that drop a moment after you land: hop wafer to wafer over a pit, up a wafer staircase and glide off the top, then glide from wafer to wafer over a long gap (cotton candy at the bottom bounces you back up if you miss). Ends with a wafer staircase down and a glide to the finish. | An apple above the top of the staircase, one above the long gap, one above the last staircase; the moon shard behind a crystal door under a wafer |
 
-Still to come in World 3: the sky level, the rhythm run and the boss.
+| 3-5 Peppermint Rails | **Rails + glide**: ride off the end of a rail and glide to the next rail or the ground; up an updraft onto a high rail over brambles. Ends with one long swooping rail to the finish. | An apple at the end of the first high rail (jump), one above the second rail over the brambles, one above the last rail; the moon shard high above the first bramble rail (jump and both flaps) |
+| 3-6 Sprinkle Skies | **Sky level**: cloud gates that zig-zag, then a wiggly tunnel of gates that climbs and falls, a bee, and two clouds that bob together. | An apple above a cloud between two gates, one high before the bobbing pair, one in the victory rings; the moon shard between two little clouds near the top |
+| 3-7 Candy Beat | **Rhythm run** with a new candy tune: glide gaps (jump on the beat, keep holding Jump), cake blocks to glide off, bouncy cotton candy before long gaps | Apples above a glide gap, above a bounce, and near the end; the moon shard above the second cake block (jump + both flaps) |
+| 3-8 Big Bonbon | **Boss**: a giant sweet that squishes (warning) and hops to where you stood. Each landing rolls two gumballs along the floor: jump them. After two hops it is out of breath: hop on top. Three hops cheer it up. | Apples on the two wafer ledges and high in the middle |
 
 **Bosses** never scare or hurt: the dangerous part (rain, a charging rock, a
 falling shard) poofs Sparklemane back to the wishing well, and hops already made
@@ -275,7 +280,7 @@ levels/sandbox.json      the Practice field, in the level format from handover Â
 levels/w1-l1..l6.json    World 1 levels (made by tools/make_levels.py)
 levels/w2-l1..l6.json    World 2 levels (made by tools/make_levels.py)
 levels/w1-sky, w2-sky    sky levels; w1-boss, w2-boss: boss arenas
-levels/w3-l1..l4.json    World 3 levels so far
+levels/w3-*.json         World 3 levels, sky level, rhythm run and boss arena
 tools/make_levels.py     builds the level files
 src/main.js              boot and game loop (fixed 60 Hz physics, interpolated drawing)
 src/tuning.js            every movement number, plus the debug panel slider ranges
@@ -293,7 +298,7 @@ src/world/tiles.js       bouncy clouds, crumble clouds, crystal walls
 src/world/rails.js       rainbow rails and mine-cart tracks: shape, drawing, where the hooves slide
 src/world/movers.js      floating crystal platforms, icicles, glowing mushrooms
 src/world/enemies.js     bees, puffballs, rain clouds, storm clouds
-src/world/boss.js        the two bosses and their falling shards
+src/world/boss.js        the bosses, their falling shards and rolling gumballs
 src/world/collectibles.js gems, golden apples, moon shard, the finish (hidden until a boss is happy)
 src/levels.js            worlds and level list, map positions, unlocking, saved best gems / apples / moon
 src/math/mathEngine.js   fact choice, spaced repetition, mastery, near-miss answers
@@ -310,7 +315,7 @@ src/ui/                  rotate overlay, tuning panel, menus, world map, story c
 4. ~~Math Mode~~ first pass done: Rainbow Gates with bubbles, hints, spaced repetition, grown-ups screen. Still to come: other gate types (stepping stones, missing factor, treasure chest, finale), number-pad answers, speedy star
 5. Offline packaging: manifest, service worker and icons are in; only the airplane-mode check on a phone is left
 6. ~~World 1 levels and rhythm run~~ done, ~~world map~~ done. Still to come: save slots, wardrobe, level editor, Night versions (the moon shards)
-7. ~~World 2~~ done, with wings instead of the dash, a sky level and a boss in each world, and the story. World 3 started (4 levels, glide, updrafts). Still to come: the rest of World 3, World 4 (the last two rainbow pieces) and the Rainbow Castle finale, Wish Stars, Night versions, Herd Replay
+7. ~~World 2~~ done, with wings instead of the dash, a sky level and a boss in each world, and the story. ~~World 3~~ done (glide, updrafts, Big Bonbon). Still to come: Worlds 4â€“20 as laid out in ROADMAP.md, Wish Stars, Night versions, Herd Replay
 8. Polish: music, juice, performance pass on a real iPhone
 
 Still open from the handover: whether to add same-device co-op later.
