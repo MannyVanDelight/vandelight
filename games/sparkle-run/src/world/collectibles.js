@@ -82,7 +82,7 @@ export function buildCollectibles(level, scene) {
       if (moon && !moon.got && Math.abs(moon.x - cx) < p.hw + 0.35 && Math.abs(moon.y - cy) < p.h / 2 + 0.35) {
         moon.got = true; moon.mesh.visible = false; emit('moon', moon);
       }
-      if (goal && !goal.reached && !goal.locked && Math.abs(goal.x - p.x) < 1.2 && p.y < goal.y + 4 && p.y + p.h > goal.y) {
+      if (goal && !goal.reached && !goal.locked && Math.abs(goal.x - p.x) < 1.2 && p.y < goal.y + 7 && p.y + p.h > goal.y) {   // (gliding just over the arch counts too)
         goal.reached = true; emit('goal', goal);
       }
     },

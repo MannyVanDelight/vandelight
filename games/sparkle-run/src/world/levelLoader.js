@@ -37,6 +37,13 @@ export const THEMES = {
     pebbles: ['#6fc8ff', '#ffe066', '#7fe08a'], chasm: ['#c0608f', '#3a1030'], bramble: '#7a2a4a',
     light: { hemi: 0.9, sun: 1.4, fill: 1.1, rim: 1.0, bg: '#ffd6ec', ground: '#ffc2dc' },
   },
+  // Rainbow Castle: pale lilac stone blocks with a cream walkway on top
+  castle: {
+    earth: { h: 0.74, hd: 0.02, s: 0.22, l: 0.78 }, strata: 0.05, grass: { h: 0.12, s: 0.5, l: 0.9 }, drip: '#fff1d6', tuft: '#ffd6ec',
+    flowers: ['#ff7aa2', '#ffe066', '#7fe08a', '#6fc8ff', '#b98cff'], flowerGlow: 0.2, shroom: '#ff9fd6', shroomGlow: 0.6,
+    pebbles: ['#ffe066', '#b9a2ff', '#ffffff'], chasm: ['#7a6ab0', '#1d1538'], bramble: '#6a3f8f',
+    light: { hemi: 0.75, sun: 1.1, fill: 1.0, rim: 1.2, bg: '#8f7fc8', ground: '#d9cdf0' },
+  },
   // Whispering Woods: dark loam, moss on top, glowing blue flowers and mushrooms
   woods: {
     earth: { h: 0.05, hd: 0.03, s: 0.32, l: 0.36 }, grass: { h: 0.36, s: 0.45, l: 0.34 }, drip: '#3f8f5f', tuft: '#4fa070',
@@ -263,6 +270,9 @@ const SKIES = {
   // Candy Cliffs: strawberry ice-cream mountains with cream tops, pink and peach hills, gumdrop trees, candy canes
   candy: { top: '#7cc4ff', mid: '#ffc8e6', horizon: '#fff0d6', fog: '#ffe2f0', mtn: ['#f7a8d0', '#e99ac8'], cap: '#fff6e6',
     hills: ['#ffb3d1', '#ffd3ae'], trees: ['#ff5c8a', '#7fe08a', '#ffe066', '#6fc8ff', '#b98cff'], trunk: '#ffffff', bush: ['#ffc2e0', '#bff0d6'], canes: true },
+  // Rainbow Castle: above the clouds, under the Grumble Storm; towers just behind the path
+  castle: { top: '#3d3478', mid: '#8f7fc8', horizon: '#ffd6ec', fog: '#b9a8e0', fogNear: 40, fogFar: 200, mtn: ['#ffffff', '#f4ecff'], cap: '#ffffff',
+    hills: ['#ffffff', '#f4ecff'], trees: ['#ff9fd6', '#b9a2ff'], trunk: '#ffffff', bush: ['#ffffff', '#f4ecff'], towers: true, sun: false, cloud: '#8a80b8', noCastle: true, stormSky: true },
   // Whispering Woods: a dusky purple sky, tall dark trees close behind, fireflies
   woods: { top: '#26245a', mid: '#6b5aa6', horizon: '#f4b6c6', fog: '#4a4680', fogNear: 30, fogFar: 160, mtn: ['#3d3a70', '#35325f'], cap: '#8a7fc0',
     hills: ['#2f5a4a', '#3c4f6a'], trees: ['#2f7a5a', '#3b8f6a', '#4a6fa0', '#5a4f90'], trunk: '#4a3328', bush: ['#2f6a50', '#3f7f5f'], forest: true, fireflies: true, sun: false, cloud: '#9d8fd0' },
@@ -330,7 +340,7 @@ export function buildBackdrop(scene, level) {
   // over it until World 5)
   const wn = Math.min(5, level.world || 1);
   castle.position.set(W * 0.75, 4, -132 + wn * 8); castle.scale.setScalar(1.1 + wn * 0.2);
-  group.add(castle);
+  if (!P.noCastle) group.add(castle);
   if (wn < 5) {
     const storm = new THREE.Group(), sm = new THREE.MeshBasicMaterial({ color: '#5d547f', transparent: true, opacity: 0.85, fog: false });
     for (let i = 0; i < 9; i++) {
@@ -399,6 +409,32 @@ export function buildBackdrop(scene, level) {
       const s = 0.8 + rnd(i * 7) * 0.6;
       c.scale.setScalar(s); c.position.set(x, -3, -22 - rnd(i * 5) * 16); c.rotation.set(0, rnd(i) * 0.8 - 0.4, (rnd(i * 2) - 0.5) * 0.25);
       group.add(c);
+    }
+  }
+
+  // Rainbow Castle: towers with pointed roofs and banners behind the path,
+  // and the Grumble Storm hanging low over everything
+  if (P.towers) {
+    const stone = m('#efe6ff'), roofs = ['#ff9fd6', '#b98cff', '#6fc8ff', '#ffb35c'].map(c => m(c));
+    const tg = new THREE.CylinderGeometry(1, 1.05, 1, 14), rg = new THREE.ConeGeometry(1, 1, 14), bg = new THREE.PlaneGeometry(1, 1.6);
+    for (let x = -6, i = 0; x < W + 20; x += 14 + rnd(i * 13) * 10, i++) {
+      const z = -26 - rnd(i * 3) * 22, h = 9 + rnd(i * 5) * 9, r = 1.5 + rnd(i * 7) * 1.0;
+      const t = new THREE.Mesh(tg, stone); t.scale.set(r, h, r); t.position.set(x, -3 + h / 2, z); group.add(t);
+      const c = new THREE.Mesh(rg, roofs[i % roofs.length]); c.scale.set(r * 1.3, r * 2.4, r * 1.3); c.position.set(x, -3 + h + r * 1.2, z); group.add(c);
+      const win = new THREE.Mesh(new THREE.CircleGeometry(r * 0.32, 12), new THREE.MeshBasicMaterial({ color: '#ffe8a0' }));
+      win.scale.setScalar(0.7); win.position.set(x, -3 + h * 0.8, z + r + 0.02); group.add(win);
+      const ban = new THREE.Mesh(bg, new THREE.MeshBasicMaterial({ color: ['#ff7aa2', '#ffe066', '#7fe08a', '#6fd0ff', '#a98bff'][i % 5], side: THREE.DoubleSide }));
+      ban.scale.setScalar(r * 0.5); ban.position.set(x, -3 + h * 0.55, z + r + 0.05); group.add(ban);
+    }
+    // a long wall between the towers
+    const wall2 = new THREE.Mesh(new THREE.BoxGeometry(W + 60, 6, 2), stone); wall2.position.set(W / 2, 0, -24); group.add(wall2);
+  }
+  if (P.stormSky && !level.calm) {
+    const sm = new THREE.MeshBasicMaterial({ color: '#4d4570', transparent: true, opacity: 0.9, fog: false });
+    for (let x = -40, i = 0; x < W + 60; x += 14, i++) {
+      const p = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), sm);
+      const s = 9 + rnd(i * 17) * 7;
+      p.scale.set(s * 1.6, s * 0.6, s); p.position.set(x, 44 + rnd(i * 3) * 6, -60 - rnd(i * 5) * 30); group.add(p);
     }
   }
 

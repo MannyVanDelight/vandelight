@@ -55,6 +55,9 @@ async function boot() {
   // Dark caves: a warm glow around Sparklemane, and a few lights that hop to the nearest glowing mushrooms
   const lantern = new THREE.PointLight('#fff0c8', 0, 11, 1.2);
   scene.add(lantern);
+  const hornPos = new THREE.Vector3();
+  const hornLight = new THREE.PointLight('#fff4c0', 0, 9, 1.3);   // horn shine (World 5 on)
+  scene.add(hornLight);
   // Pip the star-owl (World 4 on): flies along with Sparklemane and carries the light
   const pip = new THREE.Group();
   {
@@ -117,8 +120,11 @@ async function boot() {
     const L = themeOf(level).light, dark = !!level.dark;
     hemi.intensity = dark ? 0.07 : L.hemi; sun.intensity = dark ? 0 : L.sun; fill.intensity = dark ? 0.14 : L.fill; rim.intensity = dark ? 0.35 : L.rim;
     hemi.groundColor.set(L.ground); scene.background.set(dark ? '#05030c' : L.bg);
-    lantern.intensity = dark ? 4 : level.theme === 'cave' ? 1.2 : level.theme === 'woods' ? 1.0 : 0;
+    lantern.intensity = dark ? 4 : level.theme === 'cave' ? 1.2 : level.theme === 'woods' ? 1.0 : level.theme === 'castle' ? 0.8 : 0;
     pip.visible = (level.world || 1) >= 4 && !boss; pip.userData.on = false;
+    const shine = (level.world || 1) >= 5;
+    hornLight.intensity = shine ? (dark ? 3.2 : 0.6) : 0;
+    if (unicorn.hornGlow) unicorn.hornGlow.material.opacity = shine ? 0.35 : 0;
     shroomLights.forEach(l => (l.intensity = 0));
     window.sparkle = { player, toggles, cam, engine, gates, items, enemies, tiles, world, moving, boss };
   }
@@ -359,7 +365,7 @@ async function boot() {
         sfx.play('fanfare'); showBoss();
         for (let i = 0; i < 5; i++) sparks.burst(e.x + (i - 2) * 1.2, e.y + 1 + (i % 2), 26, { speed: 6, life: 1.2, size: 0.7, g: 3, colors: RAINBOW.concat(['#ffffff']) });
         items.goal?.unlock();
-        toast(`${e.name} is happy!`, 'A rainbow piece shines where the finish is. Go and get it!');
+        toast(`${e.name} is happy!`, boss.kind === 'storm' ? 'The storm is gone! Run to the finish.' : 'A rainbow piece shines where the finish is. Go and get it!');
         break;
       case 'corner': debug.flash('corner correction'); break;
       case 'ledge': debug.flash('ledge assist'); break;
@@ -407,6 +413,8 @@ async function boot() {
       toast(`${w.ability}!`, w.abilityHint);
     } else if (level.flight) toast('Fly, Sparklemane!', 'Tap anywhere to flap up. Let go to float down.');
     else if (level.rhythm) toast('Run to the music!', 'Sparklemane runs by herself. Jump where the gems arc.');
+    else if (level.dark && level.theme === 'castle') toast('Your horn shines', 'Sparklemane’s horn lights up the dark halls. Bump the crystal doors open.');
+    else if (level.gimmick === 'storm') toast('Under the storm', 'Wait for the rain to stop, then run under the cloud.');
     else if (level.dark && level.theme === 'woods') toast('Pip lights the way', 'Stay close to Pip the star-owl. The glowing mushrooms show the path.');
     else if (level.dark) toast('It is dark in here', 'The glowing mushrooms show the way.');
     else if (level.gimmick === 'updraft') toast('Warm candy air!', 'Jump into a pink updraft and hold Jump to float up.');
@@ -563,6 +571,11 @@ async function boot() {
       cart.rotation.z += (d - cart.rotation.z) * Math.min(1, dt * 12);
     }
     if (lantern.intensity > 0) lantern.position.set(rx + player.facing * 0.6, ry + 1.6, 1.5);
+    if (hornLight.intensity > 0 && unicorn.horn) {
+      const hp = unicorn.horn.getWorldPosition(hornPos);
+      hornLight.position.set(hp.x + player.facing * 0.3, hp.y + 0.3, 1.2);
+      unicorn.hornGlow.scale.setScalar(1 + Math.sin(time * 5) * 0.12);
+    }
     if (pip.visible) {
       // Pip flutters a little behind and above, and turns the way Sparklemane runs
       const tx = rx - player.facing * 1.3, ty = ry + 2.3 + Math.sin(time * 3) * 0.15;

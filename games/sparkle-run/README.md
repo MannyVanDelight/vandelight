@@ -6,7 +6,7 @@ fully offline on iPhone in landscape once it has been opened once.
 
 The unicorn is called **Sparklemane**.
 
-**Current stage:** four worlds of eight stops each, picked from a **world map**,
+**Current stage:** five worlds of eight stops each (all of Act 1), picked from a **world map**,
 with a story that runs through them. The plan for all 20 worlds is in
 [ROADMAP.md](ROADMAP.md).
 
@@ -21,6 +21,9 @@ with a story that runs through them. The plan for all 20 worlds is in
 - **World 4 (Whispering Woods):** the new **wall-kick**, Pip the star-owl, five
   levels, the sky level **Treetop Flight**, the rhythm run **Woods Beat** and the
   boss **Old Grumblebark**. Opens after Big Bonbon.
+- **World 5 (Rainbow Castle):** **horn shine**, five levels, the sky level
+  **Over the Towers**, the rhythm run **Castle Beat** and the boss **The Grumble
+  Storm**. Opens after Old Grumblebark. Ends Act 1.
 - **Wings** instead of the old Rainbow Dash: press Jump in the air to flap
   (once in World 1, twice in World 2).
 - The movement sandbox stays in as the **Practice field**.
@@ -123,6 +126,7 @@ Hold the phone sideways. If it's upright, the game pauses and asks you to turn i
 | Flap (wings) | Press Jump again in the air. Tapping anywhere on the right half works too | Space, ↑ or W in the air |
 | Glide (World 3 on) | Keep holding Jump while falling. Let go to drop | hold Space |
 | Wall-kick (World 4 on) | In the air against a wall, tap Jump. Keep pushing toward the wall and tapping to climb it. Walls with thorns can't be climbed | Space against a wall |
+| Horn shine (World 5 on) | Nothing to press: the horn glows by itself and lights up dark halls | – |
 | Drop through a cloud | – | ↓ + Space |
 | Pause, levels | ❚❚ button, top right | – |
 | Tuning panel | ⚙ button, top right | ` key |
@@ -250,6 +254,28 @@ like the candy updrafts.
 | 4-7 Woods Beat | **Rhythm run** with a flute tune: kick up trunks on the beat, glide gaps, a long glide from a tall trunk | Apples above a trunk and in the hops; the moon shard above the tall trunk |
 | 4-8 Old Grumblebark | **Boss**: a grumpy old tree. It shakes its crown and pinecones drop where the sparkles show, then roots poke up under little dirt puffs (move away). Then it yawns and bends down: hop on its head. | Apples on the two branches and above the tree |
 
+## World 5: Rainbow Castle
+
+High above the clouds, under the Grumble Storm. Towers with pink and purple
+roofs, a sea of clouds below (bouncy if you fall). Sparklemane's horn now
+**shines** by itself and lights up dark halls. No new move: every move so far
+comes together here (two flaps, glide, wall-kick, springs, crumbly steps,
+crystal doors).
+
+| Level | New idea | Secrets |
+|---|---|---|
+| 5-1 Castle Gate | **Everything at once**: spring, kick up the gate tower, bounce across the moat, kick up a courtyard tower, long glide, steps to the great door | Apples over the moat, above the courtyard tower and above the steps; the moon shard behind a crystal door |
+| 5-2 Crystal Halls | **Dark halls**: the horn lights the way; crystal doors to bump, a pillar to kick up, a soft pit, a tall hall | Apples in the upper hall, above the tall hall and on the stairs; the moon shard in a treasure room (jump over it, then come back to bump its door) |
+| 5-3 Floating Steps | **Crumbly steps and rainbow air** over the cloud sea, a floating pillar to kick up | Apples over the step chain, beside the step tower and over the last rainbow air; the moon shard on top of the floating pillar |
+| 5-4 Bell Tower | **Up the bell tower** in rainbow air, out of the top window, then kicks under a rain cloud | Apples by the bell, above the last pillar and over the last spring; the moon shard behind a crystal door |
+| 5-5 Storm Ramparts | **Rain clouds** over the castle wall, crumbly bridges, a tall tower in the rain | Apples over a wall gap, above the tower and on the crumbly battlements; the moon shard behind a crystal door |
+| 5-6 Over the Towers | **Sky level** between tower roofs and the storm, bobbing storm clouds, a bell arch | Apples between towers, low under a bee and in the victory rings; the moon shard inside the bell arch |
+| 5-7 Castle Beat | **Rhythm run** with a bell tune: hops, pillars to kick on the beat, glide gaps | Apples above a pillar and in the hops; the moon shard above the tall pillar |
+| 5-8 The Grumble Storm | **Boss**: a huge storm cloud. It drifts after you and rains; lightning strikes where the floor sparkles (move away). Then it sinks low and tired: hop on top. | Apples up in the air over the arena |
+
+After the Grumble Storm the rainbow is whole, but the castle is empty, the herd
+is gone and the Moon is fading. That is the start of Act 2 (see ROADMAP.md).
+
 ## The Practice field (sandbox)
 
 Left to right, each section tests one thing:
@@ -307,6 +333,7 @@ levels/w2-l1..l6.json    World 2 levels (made by tools/make_levels.py)
 levels/w1-sky, w2-sky    sky levels; w1-boss, w2-boss: boss arenas
 levels/w3-*.json         World 3 levels, sky level, rhythm run and boss arena
 levels/w4-*.json         World 4 (Whispering Woods)
+levels/w5-*.json         World 5 (Rainbow Castle)
 tools/make_levels.py     builds the level files
 src/main.js              boot and game loop (fixed 60 Hz physics, interpolated drawing)
 src/tuning.js            every movement number, plus the debug panel slider ranges
@@ -341,7 +368,7 @@ src/ui/                  rotate overlay, tuning panel, menus, world map, story c
 4. ~~Math Mode~~ first pass done: Rainbow Gates with bubbles, hints, spaced repetition, grown-ups screen. Still to come: other gate types (stepping stones, missing factor, treasure chest, finale), number-pad answers, speedy star
 5. Offline packaging: manifest, service worker and icons are in; only the airplane-mode check on a phone is left
 6. ~~World 1 levels and rhythm run~~ done, ~~world map~~ done. Still to come: save slots, wardrobe, level editor, Night versions (the moon shards)
-7. ~~World 2~~ done, with wings instead of the dash, a sky level and a boss in each world, and the story. ~~World 3~~ and ~~World 4~~ done (glide, updrafts, wall-kick, Pip). Still to come: Worlds 5–20 as laid out in ROADMAP.md, Wish Stars, Night versions, Herd Replay
+7. ~~World 2~~ done, with wings instead of the dash, a sky level and a boss in each world, and the story. ~~World 3~~, ~~World 4~~ and ~~World 5~~ done (glide, updrafts, wall-kick, Pip, horn shine, the Grumble Storm). Still to come: Worlds 6–20 as laid out in ROADMAP.md, Wish Stars, Night versions, Herd Replay
 8. Polish: music, juice, performance pass on a real iPhone
 
 Still open from the handover: whether to add same-device co-op later.

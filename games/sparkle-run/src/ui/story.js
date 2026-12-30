@@ -5,7 +5,7 @@
 const BANDS = [['#ff5c8a', '#ffb35c'], ['#ffe066', '#7fe08a'], ['#6fc8ff', '#4f8bff'], ['#b98cff', '#ff9fd6']];
 
 // A rainbow (pieces lit = `lit`, cracked = broken) over the Rainbow Castle
-function art({ lit = 4, broken = false, storm = false, unicorn = false }) {
+function art({ lit = 4, broken = false, storm = false, unicorn = false, night = false, empty = false }) {
   let bands = '';
   BANDS.forEach(([a, b], i) => {
     const r = 150 - i * 22, on = i < lit;
@@ -18,8 +18,12 @@ function art({ lit = 4, broken = false, storm = false, unicorn = false }) {
     <path d="M138 96l13-22 13 22zM236 96l13-22 13 22zM186 84l14-26 14 26z" fill="#ff9fd6"/><path d="M188 190v-26a12 12 0 0 1 24 0v26z" fill="#b98cff"/></g>`;
   const cloud = storm ? `<g fill="#7d74a3"><ellipse cx="90" cy="60" rx="60" ry="26"/><ellipse cx="130" cy="44" rx="40" ry="26"/><ellipse cx="60" cy="48" rx="30" ry="20"/>
     <path d="M110 80l-14 24h12l-10 22 26-32h-13l10-14z" fill="#ffe066"/></g>` : '';
+  // night: a dark sky with a pale, fading moon; empty: the castle door stands open
+  const sky = night ? `<rect width="400" height="200" fill="#1d1538" opacity=".82"/><g fill="#fff"><circle cx="40" cy="30" r="1.5"/><circle cx="330" cy="24" r="1.5"/><circle cx="260" cy="50" r="1"/><circle cx="90" cy="80" r="1"/></g>
+    <circle cx="340" cy="56" r="26" fill="#e8e6f5" opacity=".45"/><circle cx="352" cy="50" r="24" fill="#1d1538" opacity=".7"/>` : '';
+  const door = empty ? `<path d="M188 190v-26a12 12 0 0 1 24 0v26z" fill="#2a2148"/>` : '';
   const uni = unicorn ? `<image href="icons/icon-192.png" x="290" y="110" width="80" height="80" clip-path="inset(0 round 18px)"/>` : '';
-  return `<svg viewBox="0 0 400 200" class="art"><ellipse cx="200" cy="196" rx="190" ry="16" fill="#9fd889"/>${bands}${castle}${cloud}${uni}</svg>`;
+  return `<svg viewBox="0 0 400 200" class="art"><ellipse cx="200" cy="196" rx="190" ry="16" fill="#9fd889"/>${bands}${castle}${door}${cloud}${sky}${uni}</svg>`;
 }
 
 export const INTRO = [
@@ -42,6 +46,11 @@ export const BOSS_STORY = {
     { title: 'Big Bonbon giggles!', text: '“All that bouncing made me dizzy, but I feel sweet again! This fell into my wrapper.” The third rainbow piece: blue!', art: { lit: 3, broken: true } },
     { title: 'Into the Whispering Woods', text: 'The last piece fell into the Whispering Woods, where the trees grow tall and the paths are dark. A little star-owl called Pip will light the way.', art: { lit: 3, broken: true, storm: true } },
     { title: 'Wall-kick!', text: 'Sparklemane can now kick off walls: jump at a wall and press Jump again to bounce off it and climb higher.', art: { lit: 3, broken: true, unicorn: true } },
+  ],
+  'w5-boss': [
+    { title: 'The Grumble Storm smiles', text: 'It rains one last soft little rain and turns into a fluffy white cloud. “I’m sorry. I was just so grumpy.” The rainbow over the castle is whole again!', art: { lit: 4 } },
+    { title: 'But where is everyone?', text: 'Sparklemane runs inside to tell the herd. The halls are quiet. The castle is empty. Her whole unicorn family is gone!', art: { lit: 4, empty: true } },
+    { title: 'The Moon is fading', text: 'Up in the sky the Moon grows pale, and night falls over every land. Pip whispers: “The moon shards! The Moon needs them back.” The adventure goes on…', art: { lit: 4, empty: true, night: true, unicorn: true } },
   ],
   'w4-boss': [
     { title: 'Old Grumblebark yawns and smiles', text: '“Hoo! I have not slept so well in a hundred years. This was tangled in my branches.” The last rainbow piece: purple!', art: { lit: 4, broken: true } },
