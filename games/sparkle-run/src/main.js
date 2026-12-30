@@ -55,6 +55,21 @@ async function boot() {
   // Dark caves: a warm glow around Sparklemane, and a few lights that hop to the nearest glowing mushrooms
   const lantern = new THREE.PointLight('#fff0c8', 0, 11, 1.2);
   scene.add(lantern);
+  // Pip the star-owl (World 4 on): flies along with Sparklemane and carries the light
+  const pip = new THREE.Group();
+  {
+    const feather = new THREE.MeshStandardMaterial({ color: '#b9a2ff', roughness: 0.7, emissive: '#5a3fb0', emissiveIntensity: 0.25 });
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.32, 14, 10), feather); body.scale.set(1, 1.1, 0.9); pip.add(body);
+    for (const sd of [-1, 1]) {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), new THREE.MeshBasicMaterial({ color: '#fff7c0' })); eye.position.set(sd * 0.12, 0.08, 0.26); pip.add(eye);
+      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), new THREE.MeshBasicMaterial({ color: '#2b1d3a' })); pupil.position.set(sd * 0.12, 0.08, 0.35); pip.add(pupil);
+      const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.22, 5), feather); tuft.position.set(sd * 0.18, 0.36, 0); tuft.rotation.z = -sd * 0.4; pip.add(tuft);
+      const wing = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 6), feather); wing.scale.set(0.5, 1, 0.8); wing.position.set(sd * 0.32, -0.02, 0); wing.name = 'wing'; pip.add(wing);
+    }
+    const beak = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.12, 5), new THREE.MeshBasicMaterial({ color: '#ffb35c' })); beak.rotation.x = Math.PI / 2 + 0.6; beak.position.set(0, -0.02, 0.32); pip.add(beak);
+    const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.12, 0), new THREE.MeshBasicMaterial({ color: '#ffe066' })); star.position.set(0, 0.5, 0); star.name = 'star'; pip.add(star);
+    pip.visible = false; scene.add(pip);
+  }
   const shroomLights = Array.from({ length: 5 }, () => { const l = new THREE.PointLight('#7fe8ff', 0, 8, 1.3); scene.add(l); return l; });
   const cart = buildCart();
   cart.visible = false;
@@ -95,13 +110,15 @@ async function boot() {
     // and from World 3 on, holding Jump while falling glides
     player.maxFlaps = level.id === 'sandbox' ? 2 : Math.min(2, Math.max(1, level.world || 1));
     player.canGlide = (level.world || 1) >= 3;
+    player.canWallKick = (level.world || 1) >= 4;
     player.flying = !!level.flight;
     player.reset(spawn.x, spawn.y);
     // Light and abilities follow the world
     const L = themeOf(level).light, dark = !!level.dark;
     hemi.intensity = dark ? 0.07 : L.hemi; sun.intensity = dark ? 0 : L.sun; fill.intensity = dark ? 0.14 : L.fill; rim.intensity = dark ? 0.35 : L.rim;
     hemi.groundColor.set(L.ground); scene.background.set(dark ? '#05030c' : L.bg);
-    lantern.intensity = dark ? 4 : level.theme === 'cave' ? 1.2 : 0;
+    lantern.intensity = dark ? 4 : level.theme === 'cave' ? 1.2 : level.theme === 'woods' ? 1.0 : 0;
+    pip.visible = (level.world || 1) >= 4 && !boss; pip.userData.on = false;
     shroomLights.forEach(l => (l.intensity = 0));
     window.sparkle = { player, toggles, cam, engine, gates, items, enemies, tiles, world, moving, boss };
   }
@@ -390,8 +407,11 @@ async function boot() {
       toast(`${w.ability}!`, w.abilityHint);
     } else if (level.flight) toast('Fly, Sparklemane!', 'Tap anywhere to flap up. Let go to float down.');
     else if (level.rhythm) toast('Run to the music!', 'Sparklemane runs by herself. Jump where the gems arc.');
+    else if (level.dark && level.theme === 'woods') toast('Pip lights the way', 'Stay close to Pip the star-owl. The glowing mushrooms show the path.');
     else if (level.dark) toast('It is dark in here', 'The glowing mushrooms show the way.');
     else if (level.gimmick === 'updraft') toast('Warm candy air!', 'Jump into a pink updraft and hold Jump to float up.');
+    else if (level.gimmick === 'whirlwind') toast('Leaf whirlwinds!', 'Jump into the green swirl and hold Jump to float up.');
+    else if (level.gimmick === 'wallKick') toast('Kick off the walls!', 'Jump at a wall, then tap Jump again. Keep pushing toward it to climb. Not on thorns!');
     else if (boss) toast(`${boss.name}!`, BOSS_TIPS[boss.kind] || BOSS_TIPS.grumblecloud);
   };
   const toastEl = document.getElementById('toast');
@@ -543,6 +563,16 @@ async function boot() {
       cart.rotation.z += (d - cart.rotation.z) * Math.min(1, dt * 12);
     }
     if (lantern.intensity > 0) lantern.position.set(rx + player.facing * 0.6, ry + 1.6, 1.5);
+    if (pip.visible) {
+      // Pip flutters a little behind and above, and turns the way Sparklemane runs
+      const tx = rx - player.facing * 1.3, ty = ry + 2.3 + Math.sin(time * 3) * 0.15;
+      if (!pip.userData.on) { pip.position.set(tx, ty, 0.6); pip.userData.on = true; }
+      pip.position.x += (tx - pip.position.x) * Math.min(1, dt * 4);
+      pip.position.y += (ty - pip.position.y) * Math.min(1, dt * 4);
+      pip.rotation.y = player.facing * 0.5;
+      pip.children.forEach(c => { if (c.name === 'wing') c.rotation.z = Math.sin(time * 18) * 0.6 * Math.sign(c.position.x); if (c.name === 'star') c.rotation.y = time * 3; });
+      if (lantern.intensity > 0) lantern.position.set(pip.position.x, pip.position.y, 1.5);
+    }
     if (moving.shrooms.length) {
       const near = [...moving.shrooms].sort((a, b) => Math.abs(a.x - cam.x) - Math.abs(b.x - cam.x));
       shroomLights.forEach((l, i) => {

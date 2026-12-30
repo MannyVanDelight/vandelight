@@ -37,6 +37,17 @@ SCENERY.candy = `<defs><linearGradient id="skyK" x1="0" y1="0" x2="0" y2="1"><st
     <g><rect x="227" y="232" width="5" height="40" fill="#fff"/><circle cx="230" cy="226" r="18" fill="#7fe08a"/><circle cx="230" cy="226" r="9" fill="#fff" opacity=".6"/>
        <rect x="657" y="236" width="5" height="40" fill="#fff"/><circle cx="660" cy="230" r="18" fill="#6fc8ff"/><circle cx="660" cy="230" r="9" fill="#fff" opacity=".6"/></g>`;
 
+SCENERY.woods = `<defs><linearGradient id="skyW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26245a"/><stop offset=".65" stop-color="#6b5aa6"/><stop offset="1" stop-color="#f4b6c6"/></linearGradient></defs>
+    <rect width="1000" height="420" fill="url(#skyW)"/>
+    <g fill="#fff7c0"><circle cx="840" cy="70" r="26"/></g><circle cx="852" cy="62" r="24" fill="#3d3478"/>
+    <g fill="#3c4f6a"><ellipse cx="200" cy="300" rx="380" ry="120"/><ellipse cx="800" cy="300" rx="400" ry="120"/></g>
+    <g fill="#2a2148"><rect x="40" y="90" width="26" height="330"/><rect x="300" y="60" width="30" height="360"/><rect x="590" y="80" width="24" height="340"/><rect x="900" y="70" width="30" height="350"/></g>
+    <g fill="#2f5a4a"><circle cx="53" cy="90" r="60"/><circle cx="315" cy="70" r="70"/><circle cx="602" cy="85" r="58"/><circle cx="915" cy="80" r="66"/></g>
+    <ellipse cx="480" cy="520" rx="620" ry="230" fill="#2f4a3f"/>
+    <g fill="#fff4a0"><circle cx="150" cy="200" r="3"/><circle cx="420" cy="160" r="2.5"/><circle cx="520" cy="230" r="3"/><circle cx="760" cy="190" r="2.5"/><circle cx="250" cy="260" r="2"/><circle cx="880" cy="250" r="3"/><circle cx="680" cy="140" r="2"/></g>
+    <g><circle cx="150" cy="352" r="10" fill="#7fd8ff"/><rect x="147" y="358" width="6" height="14" fill="#e8f6ff"/><circle cx="700" cy="360" r="12" fill="#b9a2ff"/><rect x="697" y="368" width="6" height="14" fill="#efe6ff"/></g>`;
+const DARK_MAP = { cave: true, woods: true };
+
 export function initLevelSelect(h) {
   const box = document.getElementById('levels');
   const done = document.getElementById('done');
@@ -66,7 +77,7 @@ export function initLevelSelect(h) {
       html += `<g class="node${open ? '' : ' locked'}" data-i="${i}" transform="translate(${x} ${y})">
         <circle r="${l.boss ? 34 : 30}" fill="${fill}" stroke="#7a4fb3" stroke-width="5"/>
         <text y="9" text-anchor="middle" font-size="${num.length > 2 ? 22 : 26}" font-weight="900" fill="#4a2f73">${open ? num : '🔒'}</text>
-        <text y="-40" text-anchor="middle" font-size="17" font-weight="900" fill="${w.theme === 'cave' ? '#f3ecff' : '#3d2763'}" stroke="${w.theme === 'cave' ? '#1d1538' : '#ffffff'}" stroke-width="4" paint-order="stroke">${l.name}</text>
+        <text y="-40" text-anchor="middle" font-size="17" font-weight="900" fill="${DARK_MAP[w.theme] ? '#f3ecff' : '#3d2763'}" stroke="${DARK_MAP[w.theme] ? '#1d1538' : '#ffffff'}" stroke-width="4" paint-order="stroke">${l.name}</text>
         ${l === w.practice ? '' : [0, 1, 2].map(k => `<circle cx="${-22 + k * 15}" cy="44" r="6" fill="${p?.apples?.[k] ? '#ffcc33' : 'rgba(255,255,255,.45)'}" stroke="#7a4fb3" stroke-width="1.5"/>`).join('') +
           `<circle cx="26" cy="44" r="6" fill="${p?.moon ? '#c9d6ff' : 'rgba(255,255,255,.3)'}" stroke="#7a4fb3" stroke-width="1.5"/>`}
       </g>`;

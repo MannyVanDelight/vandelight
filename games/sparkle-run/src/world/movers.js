@@ -5,7 +5,7 @@
 //             under it, then drops. Grows back after a moment.
 //
 // Level entities:
-//   { "type": "mover", "x": left, "y": top, "w": width, "axis": "x" | "y", "range": tiles, "period": s, "phase": 0..1 }
+//   { "type": "mover", "x": left, "y": top, "w": width, "axis": "x" | "y", "range": tiles, "period": s, "phase": 0..1, "pause": 0..0.4 }
 //   { "type": "icicle", "x": tile, "y": height of its root (the ceiling underside) }
 
 import * as THREE from '../../lib/three.module.min.js';
@@ -18,19 +18,26 @@ export function buildMovers(level, world, scene) {
     if (e.type === 'mover') {
       const w = e.w ?? 3;
       const g = new THREE.Group();
-      const top = new THREE.Mesh(new THREE.BoxGeometry(w, 0.32, 1.6), mat('#b9a2ff', { roughness: 0.3, emissive: '#7f5cff', emissiveIntensity: 0.35 }));
+      const leaf = level.theme === 'woods';   // (Whispering Woods: a floating leaf instead of a crystal)
+      const top = new THREE.Mesh(new THREE.BoxGeometry(w, 0.32, 1.6), leaf ? mat('#5fc77a', { roughness: 0.6, emissive: '#1f6f3f', emissiveIntensity: 0.3 }) : mat('#b9a2ff', { roughness: 0.3, emissive: '#7f5cff', emissiveIntensity: 0.35 }));
       top.position.set(w / 2, -0.16, 0);
       g.add(top);
       const n = Math.max(2, Math.round(w * 1.5));
-      for (let i = 0; i < n; i++) {
+      for (let i = 0; i < (leaf ? 0 : n); i++) {
         const c = new THREE.Mesh(slab, mat(['#7ff0ff', '#c9a2ff', '#ff9fd6'][i % 3], { emissive: ['#3cc7e6', '#8f6cff', '#ff6fb3'][i % 3], emissiveIntensity: 0.6, flatShading: true, roughness: 0.2 }));
         const h = 0.4 + ((i * 37) % 7) / 10;
         c.scale.set(0.35, h, 0.35); c.rotation.x = Math.PI;
         c.position.set((i + 0.5) * w / n, -0.32 - h / 2, ((i % 3) - 1) * 0.35);
         g.add(c);
       }
+      if (leaf) {   // a leaf vein and a curled tip
+        const vein = new THREE.Mesh(new THREE.BoxGeometry(w * 0.9, 0.05, 0.08), mat('#c8f5a0'));
+        vein.position.set(w / 2, 0.01, 0.3); g.add(vein);
+        const tip = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.12, 6, 10, Math.PI), mat('#5fc77a'));
+        tip.position.set(w + 0.05, 0.1, 0); g.add(tip);
+      }
       scene.add(g);
-      movers.push({ bx: e.x, by: e.y, w, axis: e.axis ?? 'x', range: e.range ?? 4, period: e.period ?? 4, phase: e.phase ?? 0,
+      movers.push({ bx: e.x, by: e.y, w, axis: e.axis ?? 'x', range: e.range ?? 4, period: e.period ?? 4, phase: e.phase ?? 0, pause: e.pause ?? 0,
         x0: e.x, x1: e.x + w, top: e.y, dx: 0, dy: 0, mesh: g, t: 0 });
     } else if (e.type === 'icicle') {
       const g = new THREE.Group();
@@ -70,7 +77,15 @@ export function buildMovers(level, world, scene) {
   }
 
   const place = (m) => {
-    const k = 0.5 - 0.5 * Math.cos((m.t / m.period + m.phase) * Math.PI * 2);
+    // `pause` (0..0.4): share of the period spent resting at each end (World 4 leaf lifts)
+    let u = (m.t / m.period + m.phase) % 1, k;
+    if (m.pause) {
+      const p = m.pause, run = 0.5 - p;
+      if (u < p) k = 0;
+      else if (u < p + run) k = 0.5 - 0.5 * Math.cos((u - p) / run * Math.PI);
+      else if (u < 2 * p + run) k = 1;
+      else k = 0.5 + 0.5 * Math.cos((u - 2 * p - run) / run * Math.PI);
+    } else k = 0.5 - 0.5 * Math.cos(u * Math.PI * 2);
     return m.axis === 'x' ? [m.bx + k * m.range, m.by] : [m.bx, m.by + k * m.range];
   };
   return {

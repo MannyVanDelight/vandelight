@@ -37,6 +37,13 @@ export const THEMES = {
     pebbles: ['#6fc8ff', '#ffe066', '#7fe08a'], chasm: ['#c0608f', '#3a1030'], bramble: '#7a2a4a',
     light: { hemi: 0.9, sun: 1.4, fill: 1.1, rim: 1.0, bg: '#ffd6ec', ground: '#ffc2dc' },
   },
+  // Whispering Woods: dark loam, moss on top, glowing blue flowers and mushrooms
+  woods: {
+    earth: { h: 0.05, hd: 0.03, s: 0.32, l: 0.36 }, grass: { h: 0.36, s: 0.45, l: 0.34 }, drip: '#3f8f5f', tuft: '#4fa070',
+    flowers: ['#7fd8ff', '#b9a2ff', '#9fffe0', '#fff4a0'], flowerGlow: 0.7, shroom: '#7fd8ff', shroomGlow: 0.9,
+    pebbles: ['#8fa0c0', '#b9a2ff', '#6f8f7f'], chasm: ['#2a2050', '#06030f'], bramble: '#7a4faf',
+    light: { hemi: 0.6, sun: 0.85, fill: 0.9, rim: 1.4, bg: '#3d3a70', ground: '#2f4a3f' },
+  },
 };
 export const themeOf = (level) => THEMES[level.theme] || THEMES.meadow;
 const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -256,6 +263,9 @@ const SKIES = {
   // Candy Cliffs: strawberry ice-cream mountains with cream tops, pink and peach hills, gumdrop trees, candy canes
   candy: { top: '#7cc4ff', mid: '#ffc8e6', horizon: '#fff0d6', fog: '#ffe2f0', mtn: ['#f7a8d0', '#e99ac8'], cap: '#fff6e6',
     hills: ['#ffb3d1', '#ffd3ae'], trees: ['#ff5c8a', '#7fe08a', '#ffe066', '#6fc8ff', '#b98cff'], trunk: '#ffffff', bush: ['#ffc2e0', '#bff0d6'], canes: true },
+  // Whispering Woods: a dusky purple sky, tall dark trees close behind, fireflies
+  woods: { top: '#26245a', mid: '#6b5aa6', horizon: '#f4b6c6', fog: '#4a4680', fogNear: 30, fogFar: 160, mtn: ['#3d3a70', '#35325f'], cap: '#8a7fc0',
+    hills: ['#2f5a4a', '#3c4f6a'], trees: ['#2f7a5a', '#3b8f6a', '#4a6fa0', '#5a4f90'], trunk: '#4a3328', bush: ['#2f6a50', '#3f7f5f'], forest: true, fireflies: true, sun: false, cloud: '#9d8fd0' },
 };
 
 // Red-and-white stripes for candy canes
@@ -271,7 +281,9 @@ function stripeTexture() {
 
 export function buildBackdrop(scene, level) {
   if (level.theme === 'cave') return buildCaveBackdrop(scene, level);
-  const P = SKIES[level.theme] || SKIES.meadow;
+  let P = SKIES[level.theme] || SKIES.meadow;
+  // A dark level outside the caves: the same land at night
+  if (level.dark) P = { ...P, top: '#07061a', mid: '#15123a', horizon: '#2a2050', fog: '#0b0920', fogNear: 18, fogFar: 100, sun: false, cloud: '#3a3466' };
   const [W] = level.size;
   const group = new THREE.Group();
   const horizon = new THREE.Color(P.horizon);
@@ -281,15 +293,16 @@ export function buildBackdrop(scene, level) {
     side: THREE.BackSide, depthWrite: false, fog: false,
     uniforms: { top: { value: new THREE.Color(P.top) }, mid: { value: new THREE.Color(P.mid) }, bot: { value: horizon }, sun: { value: new THREE.Vector3(-0.35, 0.35, -1).normalize() } },
     vertexShader: 'varying vec3 v; void main(){ v = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
-    fragmentShader: `uniform vec3 top, mid, bot, sun; varying vec3 v;
+    fragmentShader: `#define SUNK ${P.sun === false ? '0.25' : '1.0'}
+      uniform vec3 top, mid, bot, sun; varying vec3 v;
       void main(){ float h = v.y; vec3 c = mix(bot, mid, smoothstep(-0.02, 0.18, h)); c = mix(c, top, smoothstep(0.18, 0.6, h));
-        float s = max(dot(normalize(v), sun), 0.); c += vec3(1.,.93,.78) * (pow(s, 600.) * 1.2 + pow(s, 12.) * 0.25);
+        float s = max(dot(normalize(v), sun), 0.); c += SUNK * vec3(1.,.93,.78) * (pow(s, 600.) * 1.2 + pow(s, 12.) * 0.25);
         gl_FragColor = vec4(c, 1.); }`,
   }));
   sky.renderOrder = -10;
   scene.add(sky);
   scene.userData.sky = sky;
-  scene.fog = new THREE.Fog(P.fog, 50, 230);
+  scene.fog = new THREE.Fog(P.fog, P.fogNear ?? 50, P.fogFar ?? 230);
 
   const m = (c, o) => mat(c, o);
 
@@ -313,8 +326,24 @@ export function buildBackdrop(scene, level) {
     const c = new THREE.Mesh(new THREE.ConeGeometry(r * 1.35, r * 2.6, 12), roof); c.position.set(x, h + r * 1.3, 0); castle.add(c);
   });
   const wall = new THREE.Mesh(new THREE.BoxGeometry(24, 7, 3), cm); wall.position.y = 3.5; castle.add(wall);
-  castle.position.set(W * 0.75, 4, -120); castle.scale.setScalar(1.3);
+  // (it comes a little closer with every world, and the Grumble Storm hangs
+  // over it until World 5)
+  const wn = Math.min(5, level.world || 1);
+  castle.position.set(W * 0.75, 4, -132 + wn * 8); castle.scale.setScalar(1.1 + wn * 0.2);
   group.add(castle);
+  if (wn < 5) {
+    const storm = new THREE.Group(), sm = new THREE.MeshBasicMaterial({ color: '#5d547f', transparent: true, opacity: 0.85, fog: false });
+    for (let i = 0; i < 9; i++) {
+      const p = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), sm);
+      const s = 5 + rnd(i * 13) * 5;
+      p.scale.set(s * 1.5, s * 0.8, s); p.position.set((i - 4) * 6 + rnd(i) * 3, rnd(i * 3) * 4, rnd(i * 5) * 4);
+      storm.add(p);
+    }
+    const bolt = new THREE.Mesh(new THREE.ConeGeometry(1.2, 9, 4), new THREE.MeshBasicMaterial({ color: '#ffe066', fog: false }));
+    bolt.rotation.z = Math.PI + 0.3; bolt.position.set(-4, -6, 3); storm.add(bolt);
+    storm.position.set(W * 0.75 + 22, 58 + wn * 2, -140 + wn * 8);
+    group.add(storm); scene.userData.stormBolt = bolt;
+  }
 
   // Rainbow arc behind the castle
   ['#ff7aa2', '#ffb35c', '#ffe066', '#7fe08a', '#6fd0ff', '#a98bff'].forEach((c, i) => {
@@ -373,9 +402,35 @@ export function buildBackdrop(scene, level) {
     }
   }
 
+  // Whispering Woods: tall trunks with dark round canopies just behind the path,
+  // and fireflies that drift and blink
+  const flies = [];
+  if (P.forest) {
+    const tr = new THREE.CylinderGeometry(0.7, 1.1, 1, 9), crown = new THREE.SphereGeometry(1, 14, 10);
+    const tm = m(P.trunk), cms = P.trees.map(c => m(c));
+    for (let x = -10, i = 0; x < W + 20; x += 6 + rnd(i * 11) * 7, i++) {
+      const z = -9 - rnd(i * 3) * 18, h = 22 + rnd(i * 5) * 14, s = 0.8 + rnd(i * 7) * 0.8;
+      const t = new THREE.Mesh(tr, tm); t.scale.set(s, h, s); t.position.set(x, -2 + h / 2, z); group.add(t);
+      for (let k = 0; k < 3; k++) {
+        const c = new THREE.Mesh(crown, cms[(i + k) % cms.length]);
+        const r = 4 + rnd(i * 17 + k) * 3;
+        c.scale.set(r * 1.2, r * 0.8, r); c.position.set(x + (k - 1) * 3, h - 3 + rnd(i + k) * 3, z - 1); group.add(c);
+      }
+    }
+  }
+  if (P.fireflies) {
+    const fg = new THREE.SphereGeometry(0.09, 6, 4);
+    for (let i = 0; i < Math.round(W / 3); i++) {
+      const f = new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ color: '#fff4a0', transparent: true, fog: false }));
+      f.userData = { x: rnd(i * 3.1) * W, y: 4 + rnd(i * 5.3) * 9, z: -1.5 - rnd(i * 7.7) * 8, ph: rnd(i) * 6.28 };
+      f.position.set(f.userData.x, f.userData.y, f.userData.z);
+      group.add(f); flies.push(f);
+    }
+  }
+
   // Drifting clouds at several depths
   const clouds = [];
-  const puff = new THREE.SphereGeometry(1, 16, 12), cmat = m('#ffffff', { roughness: 1, emissive: '#ffffff', emissiveIntensity: 0.35 });
+  const puff = new THREE.SphereGeometry(1, 16, 12), cmat = m(P.cloud || '#ffffff', { roughness: 1, emissive: P.cloud || '#ffffff', emissiveIntensity: 0.35 });
   for (let i = 0; i < 16; i++) {
     const c = new THREE.Group();
     const n = 4 + Math.floor(rnd(i) * 3);
@@ -395,6 +450,14 @@ export function buildBackdrop(scene, level) {
   return {
     update(dt, camX) {
       sky.position.x = camX;
+      if (flies.length) {
+        const t = performance.now() / 1000;
+        for (const f of flies) {
+          const u = f.userData;
+          f.position.set(u.x + Math.sin(t * 0.5 + u.ph) * 1.2, u.y + Math.sin(t * 0.8 + u.ph * 2) * 0.6, u.z);
+          f.material.opacity = 0.35 + 0.65 * Math.max(0, Math.sin(t * 2 + u.ph * 3));
+        }
+      }
       for (const c of clouds) {
         c.position.x += c.userData.speed * dt;
         if (c.position.x > W + 50) c.position.x = -40;

@@ -22,6 +22,7 @@ export class Player {
     this.maxFlaps = tuning.flaps;   // wing flaps per jump (main.js sets it from the world)
     this.flying = false;     // sky flight level: always in the air, tap to rise
     this.canGlide = false;   // World 3 on: hold Jump while falling to glide
+    this.canWallKick = false; // World 4 on: jump at a wall, press Jump again to kick off it
     this.draft = 0;          // steps left in a candy updraft (set by the updraft object)
     this.reset(spawn.x, spawn.y);
   }
@@ -172,7 +173,7 @@ export class Player {
           this.buffer = 0;
         } else this.doJump(d.jumpVelocity, 'jump');
       }
-    } else if (this.buffer > 0 && toggles.wallKick && !this.grounded && this.wallDir !== 0) {
+    } else if (this.buffer > 0 && (toggles.wallKick || this.canWallKick) && !this.flying && !this.grounded && this.wallDir !== 0) {
       this.lastJump = 'wall-kick';
       this.doJump(d.wallKickVelocity, 'wallkick');
       this.vx = -this.wallDir * tuning.runSpeed;
@@ -241,7 +242,7 @@ export class Player {
 
       // ---- Fall caps: wall slide, glide ----
       let maxFall = this.flying ? tuning.flightMaxFall : tuning.maxFallSpeed;
-      this.sliding = toggles.wallKick && !this.grounded && this.vy < 0 &&
+      this.sliding = (toggles.wallKick || this.canWallKick) && !this.flying && !this.grounded && this.vy < 0 &&
                      this.wallDir !== 0 && moveX === this.wallDir;
       if (this.sliding) maxFall = tuning.maxFallSpeed * tuning.wallSlide;
       this.gliding = (toggles.glide || this.canGlide) && !this.flying && !this.grounded && this.vy < 0 && input.jumpHeld && !this.sliding;

@@ -17,6 +17,10 @@
 // Big Bonbon (World 3): squishes (warning), then hops high and lands where you
 //   stood. Each landing rolls two gumballs out along the floor: jump them.
 //   After two big hops it is out of breath and sticky: hop on top.
+// Old Grumblebark (World 4): a grumpy old tree. It shakes its crown (warning)
+//   and pinecones drop where the sparkles show; then it rumbles and roots poke
+//   up from the ground under little dirt puffs. Then it yawns and bends down,
+//   sleepy: hop on its head.
 
 import * as THREE from '../../lib/three.module.min.js';
 import { derived } from '../tuning.js';
@@ -26,9 +30,10 @@ export const HITS = 3;
 export const BOSS_TIPS = {
   grumblecloud: 'Stay out of the rain. When it is tired and low, hop on top. 3 hops!',
   rumblestone: 'Jump over it when it charges. When it is dizzy, hop on its head. 3 hops!',
+  grumblebark: 'Dodge the pinecones and the roots. When it bends down sleepy, hop on its head. 3 hops!',
   bonbon: 'Run away when it squishes, jump the gumballs. When it is out of breath, hop on top. 3 hops!',
 };
-export const BOSS_NAMES = { grumblecloud: 'King Grumblecloud', rumblestone: 'Rumblestone', bonbon: 'Big Bonbon' };
+export const BOSS_NAMES = { grumblecloud: 'King Grumblecloud', rumblestone: 'Rumblestone', bonbon: 'Big Bonbon', grumblebark: 'Old Grumblebark' };
 
 const overlap = (p, x0, y0, x1, y1) => p.x + p.hw > x0 && p.x - p.hw < x1 && p.y + p.h > y0 && p.y < y1;
 
@@ -124,6 +129,50 @@ function buildBonbon() {
   return g;
 }
 
+function buildGrumblebark() {
+  const g = new THREE.Group();
+  const body = new THREE.Group(); g.add(body);   // bends down when sleepy (pivot at the roots)
+  const bark = mat('#6b4a36', { roughness: 0.95, flatShading: true });
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.35, 4.2, 10), bark);
+  trunk.position.y = 2.1; body.add(trunk);
+  const leaves = mat('#3f8f5f', { roughness: 0.9, flatShading: true });
+  for (const [x, y, r] of [[0, 5.0, 1.7], [-1.3, 4.5, 1.2], [1.3, 4.6, 1.25], [-0.6, 5.9, 1.1], [0.7, 5.8, 1.15]]) {
+    const c = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 0), leaves); c.position.set(x, y, -0.2); body.add(c);
+  }
+  // Branch arms
+  for (const sd of [-1, 1]) {
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.26, 1.6, 6), bark);
+    arm.position.set(sd * 1.4, 3.0, 0.1); arm.rotation.z = -sd * 1.0; body.add(arm);
+  }
+  // Root feet
+  for (const sd of [-1, 0, 1]) {
+    const rt = new THREE.Mesh(new THREE.ConeGeometry(0.35, 1.2, 6), bark);
+    rt.position.set(sd * 1.1, 0.25, 0.3); rt.rotation.z = Math.PI / 2 * sd * 0.9; g.add(rt);
+  }
+  const f = face(body, 2.6, 1.0, 1.2);
+  // a mossy beard
+  const moss = new THREE.Mesh(new THREE.SphereGeometry(0.5, 10, 8), mat('#7fbf5f', { roughness: 1 }));
+  moss.scale.set(1.2, 0.5, 0.5); moss.position.set(0, 1.75, 1.0); body.add(moss);
+  g.userData = { body, leaves, ...f };
+  return g;
+}
+
+function buildPinecone() {
+  const m = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.75, 7), mat('#8a5a3a', { roughness: 0.8, flatShading: true }));
+  m.rotation.z = Math.PI;
+  return m;
+}
+
+function buildRoot() {
+  const g = new THREE.Group();
+  const r = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.8, 6), mat('#7a5238', { roughness: 0.9, flatShading: true }));
+  r.position.y = 0.9; g.add(r);
+  const dirt = new THREE.Mesh(new THREE.SphereGeometry(0.5, 8, 6), mat('#5a4030', { roughness: 1 }));
+  dirt.scale.set(1.3, 0.35, 0.8); g.add(dirt);
+  g.userData = { r, dirt };
+  return g;
+}
+
 function buildGumball(color) {
   return new THREE.Mesh(new THREE.SphereGeometry(0.45, 14, 10), mat(color, { roughness: 0.25 }));
 }
@@ -139,7 +188,7 @@ export function buildBoss(level, world, scene) {
   const e = level.entities.find(o => o.type === 'boss');
   if (!e) return null;
   const kind = e.kind || 'grumblecloud';
-  const mesh = kind === 'rumblestone' ? buildRumblestone() : kind === 'bonbon' ? buildBonbon() : buildGrumblecloud();
+  const mesh = kind === 'rumblestone' ? buildRumblestone() : kind === 'bonbon' ? buildBonbon() : kind === 'grumblebark' ? buildGrumblebark() : buildGrumblecloud();
   scene.add(mesh);
   const floor = e.y, ceil = e.ceil ?? world.h - 1;
   const b = {
@@ -149,7 +198,7 @@ export function buildBoss(level, world, scene) {
   };
   const shardRoot = new THREE.Group(); scene.add(shardRoot);
   const pool = Array.from({ length: 6 }, () => {
-    const m = buildShard(); m.visible = false; shardRoot.add(m);
+    const m = kind === 'grumblebark' ? buildPinecone() : buildShard(); m.visible = false; shardRoot.add(m);
     const glint = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), new THREE.MeshBasicMaterial({ color: '#ffffff' }));
     glint.visible = false; shardRoot.add(glint);
     return { m, glint, state: 'off', x: 0, y: 0, vy: 0, t: 0 };
@@ -161,9 +210,15 @@ export function buildBoss(level, world, scene) {
     return { m, on: false, x: 0, dir: 1, sp: 6 };
   });
   b.gums = gums;
+  const roots = Array.from({ length: 3 }, () => {
+    const m = buildRoot(); m.visible = false; shardRoot.add(m);
+    return { m, state: 'off', x: 0, t: 0 };
+  });
+  b.roots = roots;
 
-  const W = kind === 'rumblestone' ? 2.4 : kind === 'bonbon' ? 2.4 : 3.6, H = kind === 'rumblestone' ? 2.3 : kind === 'bonbon' ? 2.4 : 2.0;
-  const ground = kind === 'rumblestone' || kind === 'bonbon';
+  const W = kind === 'rumblestone' ? 2.4 : kind === 'bonbon' ? 2.4 : kind === 'grumblebark' ? 2.4 : 3.6;
+  const H = kind === 'rumblestone' ? 2.3 : kind === 'bonbon' ? 2.4 : kind === 'grumblebark' ? 6.5 : 2.0;
+  const ground = kind === 'rumblestone' || kind === 'bonbon' || kind === 'grumblebark';
   const hoverY = floor + 5.8, tiredY = floor + 1.25;   // (hover low enough to stay on screen)
   b.w = W; b.h = H;
 
@@ -172,11 +227,14 @@ export function buildBoss(level, world, scene) {
     b.y = ground ? floor : hoverY; b.jumps = 0;
     for (const s of pool) { s.state = 'off'; s.m.visible = false; s.glint.visible = false; }
     for (const gm of gums) { gm.on = false; gm.m.visible = false; }
+    for (const r of roots) { r.state = 'off'; r.m.visible = false; }
+    b.bend = 0; b.cycle = 0;
     const u = mesh.userData;
     if (u.cm) u.cm.color.set('#8f86b8');
     if (u.rock) u.rock.color.set('#8370b5');
     if (u.candy) u.candy.color.set('#ff7ab8');
-    u.mouth.rotation.z = 0; u.mouth.position.y = (ground ? 1.3 - 0.38 * 1.1 : 0.15 - 0.38 * 1.3);
+    if (u.leaves) u.leaves.color.set('#3f8f5f');
+    u.mouth.rotation.z = 0; u.mouth.position.y = kind === 'grumblebark' ? 2.6 - 0.38 * 1.2 : (ground ? 1.3 - 0.38 * 1.1 : 0.15 - 0.38 * 1.3);
   };
   b.reset();
 
@@ -186,6 +244,7 @@ export function buildBoss(level, world, scene) {
     go('happy');
     for (const s of pool) { s.state = 'off'; s.m.visible = false; s.glint.visible = false; }
     for (const gm of gums) { gm.on = false; gm.m.visible = false; }
+    for (const r of roots) { r.state = 'off'; r.m.visible = false; }
     ctx.emit('bossHappy', { x: b.x, y: b.y + (ground ? H : 0), name: b.name });
   };
   const hopOff = (p, top, ctx) => {
@@ -247,6 +306,67 @@ export function buildBoss(level, world, scene) {
       gm.x += gm.dir * gm.sp * dt;
       if (gm.x < b.x0 + 0.5 || gm.x > b.x1 - 0.5) { gm.on = false; continue; }
       if (!p.dead && !p.rescue && overlap(p, gm.x - 0.38, floor, gm.x + 0.38, floor + 0.8)) p.kill('hazard');
+    }
+
+    // ---- roots poking up ----
+    for (const r of roots) {
+      if (r.state === 'warn') { r.t += dt; if (r.t > 0.75) { r.state = 'up'; r.t = 0; ctx.emit('bossStamp', { x: r.x, y: floor }); } }
+      else if (r.state === 'up') {
+        r.t += dt;
+        if (!p.dead && !p.rescue && r.t > 0.05 && overlap(p, r.x - 0.35, floor, r.x + 0.35, floor + 1.6)) p.kill('hazard');
+        if (r.t > 0.9) r.state = 'off';
+      }
+    }
+
+    if (kind === 'grumblebark') {
+      // the tree stays put; its height shrinks as it bends down to sleep
+      const sleepy = b.state === 'sleepy' || b.state === 'nod';
+      const h = H - b.bend * 4.1;
+      const touching = !p.dead && !p.rescue && overlap(p, b.x - W / 2 + 0.2, floor, b.x + W / 2 - 0.2, floor + h);
+      const top = floor + h;
+      const fromAbove = p.vy < 0 && p.py >= top - 0.5;
+      b.bend += ((b.state === 'sleepy' ? 1 : 0) - b.bend) * Math.min(1, dt * 4);
+      const drop = (n) => {
+        for (let i = 0; i < n; i++) {
+          const s = pool.find(o => o.state === 'off'); if (!s) break;
+          let x = i === 0 ? p.x : b.x0 + 2 + Math.random() * (b.x - W - b.x0 - 3);
+          x = Math.max(b.x0 + 1, Math.min(b.x - W / 2 - 0.8, x));
+          Object.assign(s, { state: 'warn', t: -i * 0.3, x, y: ceil - 0.6, vy: 0 });
+        }
+      };
+      const poke = () => {
+        const xs = [p.x, p.x - 3.5, p.x + 3.5].map(x => Math.max(b.x0 + 1, Math.min(b.x - W / 2 - 0.8, x)));
+        roots.forEach((r, i) => Object.assign(r, { state: 'warn', t: -i * 0.2, x: xs[i] }));
+      };
+      if (b.state === 'intro') { if (b.t > 1.2) go('idle'); }
+      else if (b.state === 'idle') {
+        if (b.t > 1.1 - k * 0.2) { go(b.cycle % 2 === 0 ? 'shake' : 'rumble'); ctx.emit(b.cycle % 2 === 0 ? 'bossRain' : 'bossStamp', { x: b.x, y: floor }); }
+      } else if (b.state === 'shake') {
+        if (b.t > 0.8) { drop(3 + k); b.cycle++; go('idle'); }
+      } else if (b.state === 'rumble') {
+        if (b.t > 0.3) { poke(); b.cycle++; go('wait'); }
+      } else if (b.state === 'wait') {
+        if (b.t > 1.8) { go('sleepy'); ctx.emit('bossTired', { x: b.x, y: floor + 4 }); }
+      } else if (b.state === 'sleepy') {
+        if (b.t > 4.2 - k * 0.4) go('idle');
+      } else if (b.state === 'hurt') {
+        if (b.t > 1.0) go('idle');
+      }
+      if (touching) {
+        if (fromAbove) {
+          hopOff(p, top, ctx);
+          if (b.state === 'sleepy' && b.bend > 0.6) {
+            b.hits++;
+            ctx.emit('bossHit', { x: b.x, y: top, hits: b.hits });
+            if (b.hits >= HITS) happy(ctx); else go('hurt');
+          } else ctx.emit('boing', { x: p.x, y: p.y });
+        } else {
+          const side = p.x < b.x ? -1 : 1;
+          p.x = b.x + side * (W / 2 - 0.2 + p.hw + 0.01);
+          if (Math.sign(p.vx) === -side) p.vx = 0;
+        }
+      }
+      return;
     }
 
     if (kind === 'bonbon') {
@@ -352,14 +472,14 @@ export function buildBoss(level, world, scene) {
 
   b.animate = (dt, time) => {
     const u = mesh.userData;
-    const angry = b.state === 'warn' || b.state === 'rain' || b.state === 'charge' || b.state === 'hop';
-    const dazed = b.state === 'tired' || b.state === 'sink' || b.state === 'dizzy' || b.state === 'hurt';
+    const angry = b.state === 'warn' || b.state === 'rain' || b.state === 'charge' || b.state === 'hop' || b.state === 'shake' || b.state === 'rumble';
+    const dazed = b.state === 'tired' || b.state === 'sink' || b.state === 'dizzy' || b.state === 'hurt' || b.state === 'sleepy';
     const isHappy = b.state === 'happy';
     // Face: eyes follow, brows frown, stars when dazed, smile when happy
     u.stars.visible = dazed;
     if (dazed) u.stars.children.forEach((s, i) => {
       const a = time * 4 + s.userData.a;
-      s.position.set(Math.cos(a) * 0.7, (ground ? 2.6 : 1.1) + Math.sin(a * 2) * 0.05, Math.sin(a) * 0.4);
+      s.position.set(Math.cos(a) * 0.7, (kind === 'grumblebark' ? 3.6 : ground ? 2.6 : 1.1) + Math.sin(a * 2) * 0.05, Math.sin(a) * 0.4);
       s.rotation.y = time * 6;
     });
     u.brows.forEach((br, i) => { const side = i ? 1 : -1; br.rotation.z = side * (isHappy ? -0.15 : dazed ? -0.45 : angry ? 0.6 : 0.35); });
@@ -370,6 +490,13 @@ export function buildBoss(level, world, scene) {
       mesh.position.set(b.x, b.y + Math.sin(time * 1.6) * 0.12 + (b.state === 'warn' ? Math.sin(time * 45) * 0.05 : 0), 0.2);
       if (isHappy) mesh.position.y = b.y + Math.min(3, b.happyT * 1.2) + Math.sin(time * 2) * 0.15;
       mesh.rotation.z = dazed ? Math.sin(time * 3) * 0.08 : 0;
+    } else if (kind === 'grumblebark') {
+      const target = isHappy ? '#6fdc8a' : b.state === 'shake' ? '#2f7a4a' : '#3f8f5f';
+      u.leaves.color.lerp(new THREE.Color(target), Math.min(1, dt * 4));
+      mesh.position.set(b.x, b.y, 0.2);
+      u.body.rotation.z = b.bend * 0.0 + (b.state === 'shake' ? Math.sin(time * 40) * 0.04 : 0) + (isHappy ? Math.sin(time * 4) * 0.08 : 0);
+      u.body.scale.y = 1 - b.bend * 0.6;
+      u.body.rotation.x = b.bend * 0.25;
     } else if (kind === 'bonbon') {
       const target = isHappy ? '#ffb3d9' : b.state === 'tired' ? '#ff9fcb' : '#ff7ab8';
       u.candy.color.lerp(new THREE.Color(target), Math.min(1, dt * 4));
@@ -388,6 +515,14 @@ export function buildBoss(level, world, scene) {
       u.feet.forEach((f, i) => { f.position.y = 0.22 + Math.max(0, Math.sin(time * run + i * Math.PI)) * 0.2; });
       u.body.position.y = isHappy ? Math.abs(Math.sin(time * 6)) * 0.4 : b.state === 'charge' ? Math.abs(Math.sin(time * 18)) * 0.12 : 0;
       u.body.rotation.z = b.state === 'dizzy' ? Math.sin(time * 5) * 0.12 : 0;
+    }
+    for (const r of roots) {
+      r.m.visible = r.state === 'warn' && r.t > 0 || r.state === 'up';
+      if (!r.m.visible) continue;
+      r.m.position.set(r.x, floor, 0.1);
+      const up = r.state === 'up' ? Math.min(1, r.t * 8) : 0;
+      r.m.userData.r.scale.y = Math.max(0.05, up); r.m.userData.r.position.y = 0.9 * up;
+      r.m.userData.dirt.scale.y = 0.35 + (r.state === 'warn' ? Math.abs(Math.sin(time * 20)) * 0.2 : 0);
     }
     for (const gm of gums) {
       gm.m.visible = gm.on;
