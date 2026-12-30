@@ -1245,3 +1245,377 @@ L.gem_row(19, 26, 12, 1)                                   # 8
 L.e("goldenApple", 12.5, 12, index=0); L.e("goldenApple", 33.5, 12, index=1); L.e("goldenApple", 22.5, 14, index=2)
 L.e("goal", 22, 3, locked=True)
 L.save()
+
+
+# ================================================================ WORLD 4
+# Whispering Woods. New move: wall-kick. In the air against a wall, press Jump
+# again: Sparklemane kicks off it, 2.8 tiles up. Keep pushing toward the wall and
+# tapping Jump to climb it. Two flaps and the glide still work. Walls with
+# brambles on them can't be climbed.
+
+def W4(lid, name, gimmick, W, **k):
+    return Level(lid, name, gimmick, W, world=4, theme="woods", **k)
+
+def climb(L, x, y0, y1):
+    """Gems up the left face of a wall at tile x (the wall's first column)."""
+    y = y0
+    while y <= y1 + 1e-6:
+        L.gems.append((round(x - 0.5, 2), round(y, 2))); y += 2
+
+# ---------------------------------------------------------------- 4-1 Tall Trunks
+L = W4("w4-l1", "Tall Trunks", "wallKick", 300)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: a trunk too tall to jump: kick up its side
+L.ground(18, 24, 12)
+climb(L, 18, 5, 11)                                        # 4
+L.gem_row(19, 23, 12.8, 2)                                 # 3
+L.e("checkpoint", 30, 3)
+L.e("rainbowGate", 46, 3)                                  # bubbles at 38-42
+L.gem_row(31, 36, 4.2, 1.25)                               # 5
+# Develop: two stumps over a pit, then glide off the second one
+L.ground(52, 55, 10); L.gap(56, 61); L.ground(62, 66, 13); L.gap(67, 74)
+climb(L, 52, 5, 9)                                         # 3
+L.gem_row(52, 55, 10.8, 1.5); L.gem_arc(55, 62, 11, 3, 3); L.gem_row(62, 66, 13.8, 2)   # 3 + 3 + 3
+glide(L, 67, 13.5, 4)                                      # 4
+L.e("goldenApple", 64, 20, index=0)
+L.e("checkpoint", 84, 3); L.e("bee", 96, 6.3, range=2, axis="x")
+L.e("rainbowGate", 112, 3)                                 # bubbles at 104-108
+L.gem_row(85, 93, 4.2, 2)                                  # 5
+# Twist: a giant tree to climb, then a long glide past a bee over a deep gap
+L.ground(118, 124, 20); L.gap(125, 152)
+climb(L, 118, 5, 19)                                       # 8
+L.gem_row(119, 123, 20.8, 2)                               # 3
+glide(L, 125, 20, 7)                                       # 7
+L.e("bee", 139, 15, range=2, axis="y", speed=1.2)
+L.e("goldenApple", 121, 25, index=1)
+L.ground(153, 245, 5)
+L.ground(168, 174, 14); L.fill(168, 168, 5, 7, '*'); L.fill(169, 173, 5, 7, '.')   # a tree with a crystal door at its foot
+L.e("moonShard", 171, 5.6)
+climb(L, 168, 9, 13)                                       # 3
+L.e("checkpoint", 180, 5)
+L.e("rainbowGate", 200, 5)                                 # bubbles at 192-196
+L.gem_row(181, 189, 6.2, 2)                                # 5
+# Victory lap: three trunks, each taller, then one long glide to the finish
+L.ground(208, 211, 9); L.ground(218, 221, 13); L.ground(228, 231, 17); L.gap(232, 268)
+climb(L, 208, 7, 8); climb(L, 218, 10, 12); climb(L, 228, 14, 16)   # 1 + 2 + 2
+L.gem_row(208, 211, 9.8, 1.5); L.gem_row(218, 221, 13.8, 1.5); L.gem_row(228, 231, 17.8, 1.5)   # 9
+glide(L, 232, 17.5, 9)                                     # 9
+L.e("goldenApple", 229.5, 22.5, index=2)
+L.ground(269, 298, 3)
+L.e("goal", 290, 3)
+L.top_up([(x + 0.5, 4.2) for x in range(270, 288, 2)] + [(x + 0.5, 6.2) for x in range(154, 166, 2)] + [(x + 0.5, 4.2) for x in range(25, 30)] + [(x + 0.5, 4.2) for x in range(75, 83)])
+L.save()
+
+def thorny(L, x, y0, y1):
+    """Brambles on the left face of a wall (column x, rows y0..y1): no kicking up here."""
+    L.fill(x, x, y0, y1, 'x')
+
+# ---------------------------------------------------------------- 4-2 Leaf Lifts
+# Floating leaves (moving platforms, from World 2) carry you up past thorny walls.
+L = W4("w4-l2", "Leaf Lifts", "mover", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 11, 4.2, 2)                                   # 4
+# Introduce: a thorny cliff; ride the leaf up beside it
+L.ground(18, 32, 15); thorny(L, 18, 7, 13)
+L.e("mover", 14, 3, w=3, axis="y", range=12.6, period=8, pause=0.2)
+L.ground(14, 16, 1)                                        # (a shallow dip under the leaf, so you step onto it)
+L.gem_col(15.5, 6, 14)                                     # 9
+L.gem_row(19, 31, 15.8, 3)                                 # 5
+L.gap(33, 44); glide(L, 33, 15.5, 4)                       # 4
+L.e("checkpoint", 48, 3)
+L.e("rainbowGate", 64, 3)                                  # bubbles at 56-60
+L.gem_row(49, 54, 4.2, 1.25)                               # 5
+# Develop: drifting leaves across a wide pit
+L.gap(68, 104)
+L.e("mover", 68, 3, w=3, axis="x", range=12, period=7, pause=0.15)   # step on at the edge...
+L.e("mover", 86, 4, w=4, axis="y", range=3, period=3)      # ...hop across to a bobbing leaf
+L.gem_row(69, 82, 4.0, 3.25); glide(L, 90, 10, 5, step=4)   # 5 + 5
+L.e("goldenApple", 88, 13, index=0)
+L.ground(105, 150, 5); L.ground(105, 111, 3)              # a low landing, then a step up
+L.e("checkpoint", 116, 5); L.e("puffball", 128, 5)
+L.e("rainbowGate", 146, 5)                                 # bubbles at 138-142
+L.gem_row(118, 126, 6.2, 2)                                # 5
+# Twist: a tall thorny cliff with a leaf lift, a bee beside it, and a crystal room under it
+L.ground(151, 154, 5)
+L.e("mover", 155, 5, w=3, axis="y", range=15.6, period=8, pause=0.2)
+L.ground(159, 175, 20); thorny(L, 159, 8, 18)
+L.fill(160, 166, 5, 7, '.'); L.fill(167, 167, 5, 7, '*'); L.fill(168, 175, 5, 7, '.')   # a tunnel into the cliff from the right, crystal door inside
+L.ground(176, 179, 5)
+L.e("moonShard", 163, 5.6)
+L.e("bee", 152, 15, range=2, axis="y", speed=1.2)
+L.gem_col(156.5, 8, 19)                                    # 12
+L.gem_row(160, 174, 20.8, 3.5)                             # 5
+L.e("goldenApple", 172, 25, index=1)
+L.gap(180, 214); glide(L, 176, 20.5, 9)                    # 9
+L.ground(215, 250, 5)
+L.e("checkpoint", 218, 5)
+L.e("rainbowGate", 240, 5)                                 # bubbles at 232-236
+L.gem_row(219, 229, 6.2, 2.5)                              # 5
+# Victory lap: kick up a trunk, ride a last leaf down to the finish
+L.ground(252, 256, 13)
+climb(L, 252, 7, 12)                                       # 3
+L.gap(257, 275)
+L.e("mover", 257, 13, w=3, axis="x", range=14, period=7, pause=0.15)
+L.gem_row(259, 273, 13.8, 3.5)                             # 5
+L.e("goldenApple", 265, 18, index=2)
+L.ground(276, 288, 3)
+L.e("goal", 284, 3)
+L.top_up([(x + 0.5, 4.2) for x in range(45, 48)] + [(x + 0.5, 6.2) for x in range(130, 137)] + [(x + 0.5, 4.2) for x in range(277, 281)] + [(x + 0.5, 6.2) for x in range(242, 250)])
+L.save()
+
+# ---------------------------------------------------------------- 4-3 Glow Path
+# The woods at night. Pip the star-owl carries the light; glowing mushrooms
+# mark the path. Wall-kicks up dark trunks, with thorns on some of them.
+L = W4("w4-l3", "Glow Path", "dark", 290)
+L.extra = {"dark": True}
+def glow(x, y=3, h=1.4): L.e("glowShroom", x, y, h=h)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+for x in (8, 16): glow(x)
+# Introduce: a trunk to kick up; a mushroom glows at its foot and on top
+L.ground(20, 26, 11); glow(19); glow(24, 11)
+climb(L, 20, 5, 10)                                        # 3
+L.gem_row(21, 25, 11.8, 2)                                 # 3
+L.gap(27, 36); glide(L, 27, 11.5, 3)                       # 3
+L.e("checkpoint", 40, 3); glow(44)
+L.e("rainbowGate", 58, 3)                                  # bubbles at 50-54
+L.gem_row(41, 48, 4.2, 1.75)                               # 5
+# Develop: thorny trunks: kick up the clean side only
+L.ground(62, 66, 7); thorny(L, 62, 3, 6)                   # thorns on the near side: jump over...
+L.ground(58, 60, 3)
+L.ground(67, 70, 3)
+L.ground(71, 75, 14); climb(L, 71, 5, 13)                  # 5  ...climb the next trunk instead
+glow(69); glow(73, 14)
+L.gem_row(62, 66, 7.8, 2)                                  # 3
+L.e("goldenApple", 64, 12, index=0)
+L.gap(76, 96); glide(L, 76, 14.5, 6)                       # 6
+L.ground(97, 140, 5)
+L.e("checkpoint", 100, 5); glow(104, 5); L.e("puffball", 116, 5)
+L.e("rainbowGate", 136, 5)                                 # bubbles at 128-132
+L.gem_row(102, 112, 6.2, 2.5)                              # 5
+# Twist: a deep well: drop in, kick back up the far wall, thorns low on it
+L.gap(141, 147); L.ground(141, 147, 0)
+L.fill(141, 147, 0, 0, 'x')                                # thorny floor: don't fall in!
+L.ground(148, 154, 17); thorny(L, 148, 3, 6)
+glow(139, 5, 1.8); glow(151, 17)
+climb(L, 148, 9, 16)                                       # 4
+L.gem_row(149, 153, 17.8, 2)                               # 3
+L.e("bee", 170, 19.5, range=1.5, axis="x", speed=1.2)
+L.gap(155, 180); glide(L, 155, 17.5, 7)                    # 7
+L.e("goldenApple", 151, 22, index=1)
+L.ground(181, 240, 5)
+L.ground(196, 201, 13); L.fill(196, 196, 5, 7, '*'); L.fill(197, 200, 5, 7, '.'); L.e("moonShard", 199, 5.6)   # a hollow trunk
+climb(L, 196, 9, 12)                                       # 2
+glow(184, 5); glow(194, 5); glow(204, 5)
+L.e("checkpoint", 186, 5)
+L.e("rainbowGate", 236, 5)                                 # bubbles at 228-232
+L.gem_row(205, 225, 6.2, 2.5)                              # 9
+# Victory lap: a stair of glowing trunks and a glide to the finish
+for i, x in enumerate((243, 252, 261)):
+    L.ground(x, x + 3, 9 + 4 * i); climb(L, x, 7 + 4 * i, 8 + 4 * i); glow(x + 2, 9 + 4 * i)   # 3
+    L.gem_row(x, x + 3, 9.8 + 4 * i, 1.5)                  # 3 each = 9
+L.gap(265, 275); glide(L, 265, 17.5, 4)                    # 4
+L.e("goldenApple", 262.5, 22, index=2)
+L.ground(276, 288, 3); glow(280)
+L.e("goal", 284, 3)
+L.top_up([(x + 0.5, 4.2) for x in range(37, 40)] + [(x + 0.5, 6.2) for x in range(182, 186)] + [(x + 0.5, 6.2) for x in range(114, 126, 2)] + [(x + 0.5, 4.2) for x in range(277, 283)] + [(x + 0.5, 6.2) for x in range(241, 243)])
+L.save()
+
+# ---------------------------------------------------------------- 4-4 Thorn Hollow
+# Bramble thickets: thorny floors, thorny walls, kick off the clean bark.
+L = W4("w4-l4", "Thorn Hollow", "thorns", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: a bramble patch with a tall clean trunk after it
+L.fill(17, 19, 3, 3, 'x'); L.gem_arc(14, 22, 4.2, 3, 5)    # 5
+L.ground(24, 28, 12); climb(L, 24, 5, 11)                  # 4
+L.gem_row(25, 27, 12.8, 1)                                 # 3
+L.fill(29, 37, 3, 3, 'x'); glide(L, 29, 12.5, 3)           # 3
+L.e("checkpoint", 42, 3)
+L.e("rainbowGate", 58, 3)                                  # bubbles at 50-54
+L.gem_row(43, 48, 4.2, 1.25)                               # 5
+# Develop: a thorn-floored hollow between two trunks: kick up and over
+L.ground(62, 65, 10); climb(L, 62, 5, 9)                   # 3
+L.fill(66, 75, 3, 3, 'x')
+L.ground(76, 79, 15); thorny(L, 76, 3, 8)                  # thorns low on the far trunk: glide in high, kick from above them
+L.gem_arc(66, 76, 10.8, 3, 4)                              # 4
+climb(L, 76, 10, 14)                                       # 3
+L.gem_row(76, 79, 15.8, 1.5)                               # 3
+L.e("bee", 71, 15, range=1.5, axis="x", speed=1.2)
+L.e("goldenApple", 71, 18.5, index=0)
+L.gap(80, 98); glide(L, 80, 15.5, 6)                       # 6
+L.ground(99, 140, 5)
+L.e("checkpoint", 102, 5); L.e("puffball", 118, 5)
+L.e("rainbowGate", 136, 5)                                 # bubbles at 128-132
+L.gem_row(104, 114, 6.2, 2.5)                              # 5
+# Twist: a thorn ceiling over a low passage, then a kick up through a gap in it
+L.fill(141, 158, 3, 4, 'x')                                # brambles on the floor...
+L.ground(141, 145, 5)
+L.fill(146, 158, 5, 5, '=')                                # ...with a branch over them
+L.fill(146, 155, 10, 10, 'x')                              # thorny ceiling: no big jumps here
+L.gem_row(147, 157, 6, 2.5)                                # 5
+L.ground(159, 162, 18)                                     # kick up from the branch
+climb(L, 159, 6, 9)                                        # 2
+L.gem_row(159, 162, 18.8, 1.5)                             # 3
+L.gap(163, 186); glide(L, 163, 18.5, 7)                    # 7
+L.ground(187, 240, 5)
+L.ground(200, 205, 12); L.fill(205, 205, 5, 7, '*'); L.fill(201, 204, 5, 7, '.'); L.e("moonShard", 202, 5.6)
+climb(L, 200, 7, 11)                                       # 3
+L.e("goldenApple", 160.5, 23, index=1)
+L.e("checkpoint", 190, 5)
+L.e("rainbowGate", 236, 5)                                 # bubbles at 228-232
+L.gem_row(209, 225, 6.2, 2.5)                              # 7
+# Victory lap: hop the bramble patches, kick up a last trunk, glide home
+for x in (243, 251): L.fill(x, x + 3, 5, 5, 'x'); L.gem_arc(x - 2, x + 5, 6.2, 3, 4)   # 8
+L.ground(258, 262, 16); climb(L, 258, 7, 15)               # 5
+L.gap(263, 280); glide(L, 263, 16.5, 5)                    # 5
+L.e("goldenApple", 260, 21, index=2)
+L.ground(281, 288, 3)
+L.e("goal", 284, 3)
+L.top_up([(x + 0.5, 4.2) for x in range(38, 42)] + [(x + 0.5, 6.2) for x in range(188, 199, 2)] + [(x + 0.5, 4.2) for x in range(282, 284)] + [(x + 0.5, 6.2) for x in range(120, 127, 2)])
+L.save()
+
+# ---------------------------------------------------------------- 4-5 Whirlwind Glade
+# Leaf whirlwinds (the World 3 updrafts, now green) between tall trunks.
+L = W4("w4-l5", "Whirlwind Glade", "whirlwind", 300)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 11, 4.2, 2)                                   # 4
+# Introduce: a whirlwind beside a tall trunk
+draft(L, 14, 3, 14, gems=5)                                # 5
+L.ground(18, 30, 11)
+L.gem_row(19, 29, 11.8, 2.5)                               # 5
+L.gap(31, 42); glide(L, 31, 12, 4)                         # 4
+L.e("checkpoint", 50, 3)
+L.e("rainbowGate", 66, 3)                                  # bubbles at 58-62
+L.gem_row(51, 56, 4.2, 1.25)                               # 5
+# Develop: whirlwinds in a pit, then kick up a trunk at the far side
+L.gap(70, 104)
+draft(L, 76, 0, 13, w=3, gems=4); draft(L, 90, 0, 13, w=3, gems=4)   # 8
+glide(L, 79, 12.5, 3); glide(L, 93, 12.5, 3)               # 6
+L.e("goldenApple", 84, 17, index=0)
+L.ground(105, 108, 14); climb(L, 105, 9, 13)               # 3
+L.ground(109, 150, 5)
+L.e("checkpoint", 112, 5)
+L.e("rainbowGate", 146, 5)                                 # bubbles at 138-142
+L.gem_row(114, 134, 6.2, 2.5)                              # 9
+# Twist: a whirlwind beside a tall trunk with thorns low down: ride up, then kick the rest of the way
+L.ground(151, 156, 5)
+draft(L, 152, 5, 19, gems=6)                               # 6
+L.ground(157, 175, 20); thorny(L, 157, 5, 10)
+L.e("bee", 166, 23.5, range=2, axis="x", speed=1.2)
+L.gem_row(160, 175, 20.8, 3.5)                             # 5
+L.e("moonShard", 154, 26.5)                                # ride the whirl all the way up
+L.gap(176, 200); glide(L, 176, 20.5, 7)                    # 7
+L.e("moonShard", 159, 26)                                  # ride the whirl all the way up
+L.ground(201, 240, 5)
+L.e("checkpoint", 204, 5); L.e("puffball", 218, 5)
+L.e("rainbowGate", 236, 5)                                 # bubbles at 228-232
+L.gem_row(206, 216, 6.2, 2.5)                              # 5
+L.e("goldenApple", 170, 24.5, index=1)
+# Victory lap: whirl, glide, whirl, glide to the finish
+L.gap(243, 285)
+for x in (245, 262):
+    draft(L, x, 0, 14, w=3, gems=4)                        # 8
+    glide(L, x + 3, 13.5, 4)                               # 8
+L.e("goldenApple", 263.5, 18, index=2)
+L.ground(286, 298, 3)
+L.e("goal", 292, 3)
+L.top_up([(x + 0.5, 4.2) for x in range(45, 50)] + [(x + 0.5, 6.2) for x in range(220, 226)] + [(x + 0.5, 4.2) for x in range(287, 291)] + [(x + 0.5, 6.2) for x in range(136, 138)])
+L.save()
+
+# ---------------------------------------------------------------- 4-6 Treetop Flight
+# Flight over the forest roof: bramble tops poke up from the treetops,
+# storm clouds hang above them, fireflies everywhere (in the backdrop).
+L = W4("w4-sky", "Treetop Flight", "flight", 330, H=20)
+L.extra = {"flight": True, "noGates": True}
+L.fill(1, 12, 3, 7, '#')
+L.fill(13, 313, 2, 2, '~')                                 # a soft roof of leaves (bouncy)
+L.fill(314, 328, 3, 5, '#')
+L.e("spawn", 4, 8); L.e("checkpoint", 4, 8)
+def gate(x, gc, gap=6, w=2):
+    a = int(round(gc - gap / 2))
+    L.fill(x, x + w - 1, 3, a - 1, 'x')                   # brambles up from the treetops
+    L.storm(x + w / 2, (gc + gap / 2 + 19) / 2, w=w + 0.4, h=19 - (gc + gap / 2))   # a storm cloud above
+L.gem_arc(14, 40, 8, 3, 10)                                # 10
+L.fill(48, 49, 3, 6, 'x'); L.gem_arc(44, 53, 9.5, 2, 5)    # 5
+L.storm(62, 14.5, w=3, h=3); L.gem_row(58, 66, 8, 2)       # 5
+L.e("checkpoint", 72, 9, float=True)
+for x, gc in ((84, 10), (97, 8), (110, 11), (123, 8.5), (136, 10.5), (149, 8.5)):
+    gate(x, gc); L.gem_row(x - 1, x + 1, gc, 1)            # 18
+L.e("goldenApple", 129.5, 13.5, index=0)
+L.e("checkpoint", 162, 9.5, float=True)
+# Twist: bees between drifting clouds
+L.e("bee", 174, 9, range=2.5, axis="y", speed=1.6)
+L.gem_row(170, 178, 14, 2)                                 # 5
+L.storm(190, 6, w=2.6, h=3, range=2, axis="y", speed=2.2)
+L.storm(204, 14.8, w=2.6, h=3, range=2, axis="y", speed=2.2, phase=1.5)
+L.gem_row(186, 194, 12, 2); L.gem_row(200, 208, 8, 2)      # 10
+L.e("bee", 218, 13, range=1.5, axis="y", speed=1.4, phase=1)
+L.e("goldenApple", 218, 6, index=1)
+L.e("checkpoint", 232, 9.5, float=True)
+L.fill(244, 253, 3, 12, "#"); L.fill(245, 252, 4, 11, "."); L.fill(244, 244, 4, 11, "*"); L.fill(253, 253, 4, 11, "*")   # a hollow tree to fly through
+L.e("moonShard", 248.5, 7.6)
+L.gem_ring(266, 9, 2.2, 8); L.gem_ring(280, 7.5, 2.2, 8); L.gem_ring(294, 10, 2.2, 8)   # 24
+L.e("goldenApple", 287, 13.8, index=2)
+L.e("goal", 322, 6)
+L.top_up([(300 + i * 1.2, 9 - i * 0.25) for i in range(12)] + [(16 + i * 2, 5) for i in range(20)])
+L.save()
+
+# ---------------------------------------------------------------- 4-7 Woods Beat
+# Rhythm run in the woods: hops, glide gaps, and tall trunks to kick up on the beat.
+L = W4("w4-l6", "Woods Beat", "rhythm", 345)
+L.extra = {"rhythm": {"bpm": 140, "x0": X0, "tilesPerBeat": B, "tune": "woods"}, "noGates": True}
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(bx(0), bx(3), 4.2, 3)                            # 4
+def hop4(k, top=3, n=4, h=3.2): L.gem_arc(bx(k), bx(k + 2), top + 0.9, h, n)
+for k in (4, 8, 12):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop4(k)       # 12
+L.e("checkpoint", bx(17), 3)
+# B: trunks: jump on the beat, kick, kick, over the top and down
+for k in (20, 28):
+    L.ground(bx(k) + 3, bx(k) + 5, 11)
+    L.gem_col(bx(k) + 2, 5, 10)                            # 6 each
+    L.gem_row(bx(k) + 3, bx(k) + 5, 11.8, 1)               # 3 each
+L.e("goldenApple", bx(28) + 4, 16, index=0)
+L.e("checkpoint", bx(35), 3)
+# C: glide gaps
+for k in (38, 46):
+    L.gap(bx(k) + 2, bx(k) + 10)
+    L.gem_arc(bx(k), bx(k) + 6, 3.9, 3.2, 3); glide(L, bx(k) + 7, 6.2, 2, step=3)   # 5 each
+# D: hop-hop-hop
+L.e("checkpoint", bx(53), 3)
+for k in (56, 58, 60, 62):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop4(k, n=3)  # 12
+# E: a tall trunk, then a long glide from its top
+L.e("checkpoint", bx(67), 3)
+L.ground(bx(70) + 3, bx(70) + 5, 14)
+L.gem_col(bx(70) + 2, 5, 13)                               # 9
+L.gap(bx(70) + 6, bx(70) + 30); glide(L, bx(70) + 6, 14.5, 7)   # 7
+L.e("moonShard", bx(70) + 4, 20)
+# F: finale hops and a trunk
+L.e("checkpoint", bx(84), 3)
+for k in (86, 88):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop4(k, n=3)  # 6
+L.ground(bx(92) + 3, bx(92) + 5, 11); L.gem_col(bx(92) + 2, 5, 10); L.gem_row(bx(92) + 3, bx(92) + 5, 11.8, 1)   # 9
+L.e("goldenApple", bx(96), 8, index=1)
+L.e("goldenApple", bx(58) + 4, 8.4, index=2)
+L.gem_row(bx(100), bx(108), 4.2, 3)
+L.e("goal", bx(110), 3)
+L.top_up([(bx(k) + 0.5, 4.2) for k in range(15, 20)] + [(bx(k) + 0.5, 4.2) for k in range(64, 70)] + [(bx(k) + 0.5, 4.2) for k in range(81, 86)])
+L.save()
+
+# ---------------------------------------------------------------- 4-8 Old Grumblebark
+L = W4("w4-boss", "Old Grumblebark", "boss", 34, H=20)
+L.want = 40
+L.extra = {"noGates": True, "boss": "grumblebark"}
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.e("boss", 26, 3, kind="grumblebark", x0=7, x1=33, ceil=15)
+L.fill(9, 12, 8, 8, '='); L.fill(16, 19, 8, 8, '=')       # two branches to wait on
+L.gem_arc(7, 14, 4, 4, 8); L.gem_arc(15, 22, 4, 4, 8)     # 16
+L.gem_row(9, 12, 9.2, 1); L.gem_row(16, 19, 9.2, 1)        # 8
+L.gem_row(9, 21, 12, 1)                                    # 13
+L.gem_row(29, 31, 4.2, 1)                                  # 3
+L.e("goldenApple", 10.5, 12.5, index=0); L.e("goldenApple", 17.5, 12.5, index=1); L.e("goldenApple", 26, 13.5, index=2)
+L.e("goal", 20, 3, locked=True)
+L.save()

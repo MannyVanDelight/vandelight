@@ -6,7 +6,7 @@ fully offline on iPhone in landscape once it has been opened once.
 
 The unicorn is called **Sparklemane**.
 
-**Current stage:** three worlds of eight stops each, picked from a **world map**,
+**Current stage:** four worlds of eight stops each, picked from a **world map**,
 with a story that runs through them. The plan for all 20 worlds is in
 [ROADMAP.md](ROADMAP.md).
 
@@ -18,6 +18,9 @@ with a story that runs through them. The plan for all 20 worlds is in
 - **World 3 (Candy Cliffs):** five levels with the new **glide** and pink candy
   **updrafts**, the sky level **Sprinkle Skies**, the rhythm run **Candy Beat**
   and the boss **Big Bonbon**. Opens after Rumblestone.
+- **World 4 (Whispering Woods):** the new **wall-kick**, Pip the star-owl, five
+  levels, the sky level **Treetop Flight**, the rhythm run **Woods Beat** and the
+  boss **Old Grumblebark**. Opens after Big Bonbon.
 - **Wings** instead of the old Rainbow Dash: press Jump in the air to flap
   (once in World 1, twice in World 2).
 - The movement sandbox stays in as the **Practice field**.
@@ -119,6 +122,7 @@ Hold the phone sideways. If it's upright, the game pauses and asks you to turn i
 | Jump | Round button bottom right. Tap for a hop, hold for a big jump | Space |
 | Flap (wings) | Press Jump again in the air. Tapping anywhere on the right half works too | Space, ↑ or W in the air |
 | Glide (World 3 on) | Keep holding Jump while falling. Let go to drop | hold Space |
+| Wall-kick (World 4 on) | In the air against a wall, tap Jump. Keep pushing toward the wall and tapping to climb it. Walls with thorns can't be climbed | Space against a wall |
 | Drop through a cloud | – | ↓ + Space |
 | Pause, levels | ❚❚ button, top right | – |
 | Tuning panel | ⚙ button, top right | ` key |
@@ -225,6 +229,27 @@ stay counted. A row of hearts at the top shows the hops. In Rainbow Gates mode
 the bosses are the same, with the usual bounce-back instead of a poof. In the
 sky levels, touching a storm cloud always poofs you back to the last well.
 
+## World 4: Whispering Woods
+
+Tall dark trees at dusk, glowing blue flowers and mushrooms, fireflies. From here
+on Sparklemane can **wall-kick**: in the air against a wall, tap Jump and she
+kicks off it 2.8 tiles up. Holding toward the wall and tapping Jump climbs it.
+Thorny walls (brambles on the bark) can't be climbed. **Pip the star-owl**
+flies along and carries a little light. Floating leaves are the moving
+platforms here; they rest for a moment at each end. Green leaf whirlwinds work
+like the candy updrafts.
+
+| Level | New idea | Secrets |
+|---|---|---|
+| 4-1 Tall Trunks | **Wall-kick**: up a trunk, over stumps (kick back up if you drop into the pit), up a giant tree and a long glide | Apples above the second stump, above the giant tree and above the last trunk; the moon shard behind a crystal door at the foot of a tree |
+| 4-2 Leaf Lifts | **Leaf lifts** past thorny cliffs, a drifting leaf and a bobbing one over a pit, a tall lift with a bee | Apples over the pit, on the tall cliff and above the last leaf; the moon shard in a tunnel under the tall cliff |
+| 4-3 Glow Path | **At night**: Pip and glowing mushrooms show the way; jump over a thorny stump, kick up out of a deep well | Apples above the thorny stump, the tall trunk and the last trunk; the moon shard inside a hollow trunk |
+| 4-4 Thorn Hollow | **Thorns**: bramble floors, thorny walls (glide in above the thorns, then kick), a branch under a thorn ceiling | Apples above the thorny hollow, the tall trunk and the last trunk; the moon shard behind a crystal door |
+| 4-5 Whirlwind Glade | **Leaf whirlwinds**: beside a trunk, in a pit, and one that lifts you most of the way up a cliff with thorns low on it (kick the rest) | Apples between the pit whirlwinds, on the cliff and above the last whirlwind; the moon shard at the very top of the cliff whirlwind |
+| 4-6 Treetop Flight | **Sky level** over the treetops: bramble tops below, storm clouds above, bees, a hollow tree to fly through | Apples between gates, low under a bee and in the victory rings; the moon shard inside the hollow tree |
+| 4-7 Woods Beat | **Rhythm run** with a flute tune: kick up trunks on the beat, glide gaps, a long glide from a tall trunk | Apples above a trunk and in the hops; the moon shard above the tall trunk |
+| 4-8 Old Grumblebark | **Boss**: a grumpy old tree. It shakes its crown and pinecones drop where the sparkles show, then roots poke up under little dirt puffs (move away). Then it yawns and bends down: hop on its head. | Apples on the two branches and above the tree |
+
 ## The Practice field (sandbox)
 
 Left to right, each section tests one thing:
@@ -281,6 +306,7 @@ levels/w1-l1..l6.json    World 1 levels (made by tools/make_levels.py)
 levels/w2-l1..l6.json    World 2 levels (made by tools/make_levels.py)
 levels/w1-sky, w2-sky    sky levels; w1-boss, w2-boss: boss arenas
 levels/w3-*.json         World 3 levels, sky level, rhythm run and boss arena
+levels/w4-*.json         World 4 (Whispering Woods)
 tools/make_levels.py     builds the level files
 src/main.js              boot and game loop (fixed 60 Hz physics, interpolated drawing)
 src/tuning.js            every movement number, plus the debug panel slider ranges
@@ -315,7 +341,7 @@ src/ui/                  rotate overlay, tuning panel, menus, world map, story c
 4. ~~Math Mode~~ first pass done: Rainbow Gates with bubbles, hints, spaced repetition, grown-ups screen. Still to come: other gate types (stepping stones, missing factor, treasure chest, finale), number-pad answers, speedy star
 5. Offline packaging: manifest, service worker and icons are in; only the airplane-mode check on a phone is left
 6. ~~World 1 levels and rhythm run~~ done, ~~world map~~ done. Still to come: save slots, wardrobe, level editor, Night versions (the moon shards)
-7. ~~World 2~~ done, with wings instead of the dash, a sky level and a boss in each world, and the story. ~~World 3~~ done (glide, updrafts, Big Bonbon). Still to come: Worlds 4–20 as laid out in ROADMAP.md, Wish Stars, Night versions, Herd Replay
+7. ~~World 2~~ done, with wings instead of the dash, a sky level and a boss in each world, and the story. ~~World 3~~ and ~~World 4~~ done (glide, updrafts, wall-kick, Pip). Still to come: Worlds 5–20 as laid out in ROADMAP.md, Wish Stars, Night versions, Herd Replay
 8. Polish: music, juice, performance pass on a real iPhone
 
 Still open from the handover: whether to add same-device co-op later.

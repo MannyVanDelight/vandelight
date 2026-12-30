@@ -43,6 +43,11 @@ export const BOSS_STORY = {
     { title: 'Into the Whispering Woods', text: 'The last piece fell into the Whispering Woods, where the trees grow tall and the paths are dark. A little star-owl called Pip will light the way.', art: { lit: 3, broken: true, storm: true } },
     { title: 'Wall-kick!', text: 'Sparklemane can now kick off walls: jump at a wall and press Jump again to bounce off it and climb higher.', art: { lit: 3, broken: true, unicorn: true } },
   ],
+  'w4-boss': [
+    { title: 'Old Grumblebark yawns and smiles', text: '“Hoo! I have not slept so well in a hundred years. This was tangled in my branches.” The last rainbow piece: purple!', art: { lit: 4, broken: true } },
+    { title: 'All four pieces!', text: 'Pip hoots with joy. Up ahead, the Rainbow Castle shines through the trees. But the Grumble Storm is still sitting right on top of it.', art: { lit: 4, broken: true, storm: true } },
+    { title: 'The horn shines', text: 'With all four pieces, Sparklemane’s horn starts to glow and lights up dark places. Now: up to the castle!', art: { lit: 4, unicorn: true } },
+  ],
 };
 
 export function initStory(h) {

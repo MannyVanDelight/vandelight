@@ -66,20 +66,21 @@ export function buildEntities(level, gradient, scene) {
     } else if (e.type === 'updraft') {
       const w = e.w ?? 2, h = e.h ?? 8;
       g.position.set(e.x + w / 2, e.y, -0.2);
-      // a candy vent at the bottom
-      const vent = new THREE.Mesh(new THREE.CylinderGeometry(w * 0.42, w * 0.5, 0.35, 18), toon('#ff8fc0'));
+      // a candy vent at the bottom (Whispering Woods: a mossy stump and a whirl of green air)
+      const woods = level.theme === 'woods';
+      const vent = new THREE.Mesh(new THREE.CylinderGeometry(w * 0.42, w * 0.5, 0.35, 18), toon(woods ? '#6a4a35' : '#ff8fc0'));
       vent.position.y = 0.17;
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(w * 0.42, 0.08, 8, 24), toon('#ffffff'));
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(w * 0.42, 0.08, 8, 24), toon(woods ? '#5fc77a' : '#ffffff'));
       rim.rotation.x = Math.PI / 2; rim.position.y = 0.35;
       g.add(vent, rim);
       // the soft column of air
       const col = new THREE.Mesh(new THREE.CylinderGeometry(w * 0.45, w * 0.45, h, 20, 1, true),
-        new THREE.MeshBasicMaterial({ color: '#ff9fd0', transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide }));
+        new THREE.MeshBasicMaterial({ color: woods ? '#9fffc0' : '#ff9fd0', transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide }));
       col.position.y = h / 2;
       g.add(col);
       // rising rings of sugar air
       const rings = [];
-      const rm = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.5, depthWrite: false });
+      const rm = new THREE.MeshBasicMaterial({ color: woods ? '#c8f5a0' : '#ffffff', transparent: true, opacity: 0.5, depthWrite: false });
       for (let i = 0; i < 5; i++) {
         const r = new THREE.Mesh(new THREE.TorusGeometry(w * 0.36, 0.08, 6, 24), rm.clone());
         r.rotation.x = Math.PI / 2; r.userData.k = i / 5; g.add(r); rings.push(r);

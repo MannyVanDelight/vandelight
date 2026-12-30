@@ -7,7 +7,7 @@ next open item, ticks it off here, and notes anything left unfinished under
 ## Size of the game
 
 - 20 worlds, 8 stops each: 5 levels, 1 sky level, 1 rhythm run, 1 boss.
-- 160 stops in total. Done so far: 24 (Worlds 1–3).
+- 160 stops in total. Done so far: 32 (Worlds 1–4).
 - Pace: about one world per build session.
 
 ## The story in one breath
@@ -27,7 +27,7 @@ Goal: find the four rainbow pieces and climb to the castle.
 | 1 | Sunny Meadow ✅ | Wings (1 flap) | King Grumblecloud ✅ | Red/orange piece |
 | 2 | Glimmer Caves ✅ | 2 flaps | Rumblestone ✅ | Yellow/green piece |
 | 3 | Candy Cliffs ✅ | Glide, pink updrafts | Big Bonbon ✅ | Blue piece |
-| 4 | Whispering Woods (the dark forest) | Wall-kick | Old Grumblebark | Purple piece |
+| 4 | Whispering Woods ✅ | Wall-kick | Old Grumblebark ✅ | Purple piece |
 | 5 | Rainbow Castle | Horn shine (lights dark rooms) | The Grumble Storm | Rainbow restored |
 
 - World 4: Pip the star-owl joins as a guide and gives hints in the dark.
@@ -109,4 +109,4 @@ Goal: reach Gloom and make friends, not fight.
 
 Unfinished work goes here so the next session can pick it up.
 
-- Foreshadowing in Worlds 1–3 backdrops.
+- Foreshadowing: done for the castle (it comes closer each world, with the Grumble Storm over it). Still open: cave paintings in World 2, a hint line from each boss.

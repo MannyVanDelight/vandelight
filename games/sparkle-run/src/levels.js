@@ -47,6 +47,19 @@ export const WORLDS = [
       { id: 'w3-boss', name: 'Big Bonbon', blurb: 'Cheer up the sweet', node: [915, 175], boss: true },
     ],
   },
+  {
+    n: 4, name: 'Whispering Woods', theme: 'woods', ability: 'Wall-kick', abilityHint: 'Jump at a wall, then tap Jump again to kick off it. Keep pushing toward the wall to climb.', piece: 'purple',
+    levels: [
+      { id: 'w4-l1', name: 'Tall Trunks', blurb: 'Kick up the trees', node: [75, 300] },
+      { id: 'w4-l2', name: 'Leaf Lifts', blurb: 'Ride the leaves', node: [195, 185] },
+      { id: 'w4-l3', name: 'Glow Path', blurb: 'Pip lights the way', node: [315, 300] },
+      { id: 'w4-l4', name: 'Thorn Hollow', blurb: 'Not on the thorns!', node: [435, 185] },
+      { id: 'w4-l5', name: 'Whirlwind Glade', blurb: 'Leaf whirlwinds', node: [555, 300] },
+      { id: 'w4-sky', name: 'Treetop Flight', blurb: 'Fly!', node: [675, 185], sky: true },
+      { id: 'w4-l6', name: 'Woods Beat', blurb: 'Run to the music', node: [795, 300], beat: true },
+      { id: 'w4-boss', name: 'Old Grumblebark', blurb: 'Cheer up the tree', node: [915, 175], boss: true },
+    ],
+  },
 ];
 export const CHAIN = WORLDS.flatMap(w => w.levels);
 export const ALL_LEVELS = [PRACTICE, ...CHAIN];
