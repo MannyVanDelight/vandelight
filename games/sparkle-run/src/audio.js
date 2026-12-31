@@ -131,6 +131,7 @@ export class Sfx {
         // cheerful major chord, then a sparkle run
         [0, 4, 7].forEach((s) => this.tone(261.63 * Math.pow(2, (s + 12) / 12), 0.6, { type: 'triangle', vol: 0.1 }));
         [0, 2, 4, 5, 7].forEach((s, i) => this.tone(this.note(s + 5, 5), 0.2, { vol: 0.07, delay: 0.12 + i * 0.06 })); break;
+      case 'zap': this.puff(0.4, { freq: 2400, vol: 0.16, q: 0.4, sweep: 0.15 }); this.tone(110, 0.35, { type: 'square', vol: 0.05, slide: 0.5 }); break;   // (Storm's Eye: a soft crackle, not too loud)
       case 'pop': this.tone(520, 0.12, { type: 'sine', vol: 0.12, slide: 0.6 }); this.puff(0.08, { freq: 1200, vol: 0.08 }); break;
       case 'whee': this.tone(330, 0.5, { type: 'sine', vol: 0.12, slide: 2 }); this.tone(495, 0.5, { type: 'sine', vol: 0.06, slide: 2, delay: 0.05 }); break;
       case 'railOn': this.tone(660, 0.18, { type: 'triangle', vol: 0.1, slide: 1.5 }); this.puff(0.2, { freq: 4000, vol: 0.08, q: 1.2 }); break;
@@ -168,6 +169,7 @@ const MUSIC = {
   candy: { roots: [0, 9, 5, 7], notes: [7, 4, 7, 9, 12, 9, 7, 4, 5, 9, 12, 9, 7, 4, 2, 4], voice: 'pluck' },
   woods: { roots: [2, 10, 5, 0], notes: [2, 5, 9, 7, 5, 2, 0, 2, 5, 7, 9, 12, 10, 9, 7, 5], voice: 'flute' },
   castle: { roots: [0, 5, 7, 0], notes: [0, 4, 7, 12, 11, 7, 4, 7, 9, 5, 9, 12, 11, 7, 2, 7], voice: 'bell' },
+  storm: { roots: [0, 3, 5, 7], notes: [12, 15, 19, 15, 17, 14, 10, 14, 12, 15, 19, 22, 19, 17, 15, 14], voice: 'bell' },
   starlight: { roots: [0, 9, 4, 7], notes: [24, 19, 16, 19, 21, 16, 12, 16, 19, 23, 26, 23, 19, 16, 14, 16], voice: 'bell' },
   toybox: { roots: [0, 7, 5, 7], notes: [12, 14, 16, 19, 16, 14, 12, 7, 12, 14, 16, 12, 14, 11, 7, 11], voice: 'bell' },
   dream: { roots: [0, 5, 9, 7], notes: [12, 16, 19, 24, 19, 16, 12, 7, 9, 12, 16, 12, 9, 5, 7, 4], voice: 'bell' },

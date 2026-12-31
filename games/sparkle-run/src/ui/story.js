@@ -47,6 +47,10 @@ export const BOSS_STORY = {
     { title: 'Into the Whispering Woods', text: 'The last piece fell into the Whispering Woods, where the trees grow tall and the paths are dark. A little star-owl called Pip will light the way.', art: { lit: 3, broken: true, storm: true } },
     { title: 'Wall-kick!', text: 'Sparklemane can now kick off walls: jump at a wall and press Jump again to bounce off it and climb higher.', art: { lit: 3, broken: true, unicorn: true } },
   ],
+  'w19-boss': [
+    { title: 'Thundertot giggles', text: '“Boom! Hee hee, sorry. I am the storm’s littlest cloud. I only rumble because Gloom is so sad, and I do not know how to help.” The last friendship star pops out of his fluffy tummy.', art: { lit: 4, night: true, unicorn: true } },
+    { title: 'Four friendship stars', text: 'The four stars spin together into a bright bridge of light. It leads up, past the eye of the storm, to the very Heart of the Sky. Gloom is waiting there, all alone. Time to go and make a friend.', art: { lit: 4, night: true, storm: true } },
+  ],
   'w18-boss': [
     { title: 'Nebula sings', text: 'The star whale gives a long, happy song that echoes across the sky. “You came all this way just to play with me?” A third friendship star twinkles out of its spout.', art: { lit: 4, night: true, unicorn: true } },
     { title: 'Three friendship stars', text: '“Gloom lives in the eye of the old storm,” Nebula whispers. “It is dark and windy there. But I think Gloom is waiting for somebody to come.” One more star to find, in Storm’s Eye…', art: { lit: 4, night: true, storm: true } },

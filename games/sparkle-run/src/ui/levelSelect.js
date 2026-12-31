@@ -141,7 +141,12 @@ SCENERY.starlight = `<defs><linearGradient id="skySl" x1="0" y1="0" x2="0" y2="1
     <circle cx="760" cy="90" r="24" fill="#9fe8d8"/>
     <g fill="#fff27a"><path d="M560 200 l6 14 15 1 -12 9 4 15 -13 -8 -13 8 4 -15 -12 -9 15 -1z"/><path d="M660 170 l4 9 10 1 -8 6 3 10 -9 -6 -9 6 3 -10 -8 -6 10 -1z"/></g>
     <g fill="#3a4a8a"><ellipse cx="180" cy="470" rx="420" ry="190"/><ellipse cx="820" cy="480" rx="420" ry="190" fill="#44559a"/></g>`;
-const DARK_MAP = { cave: true, woods: true, moon: true, manor: true, starlight: true };
+SCENERY.storm = `<defs><radialGradient id="skySt" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#e8e0ff"/><stop offset=".25" stop-color="#8a86b8"/><stop offset="1" stop-color="#2a2a50"/></radialGradient></defs>
+    <rect width="1000" height="420" fill="url(#skySt)"/>
+    <g fill="none" stroke-width="22" opacity=".55"><ellipse cx="500" cy="126" rx="170" ry="60" stroke="#6a6890"/><ellipse cx="500" cy="126" rx="300" ry="105" stroke="#55537a"/><ellipse cx="500" cy="126" rx="440" ry="150" stroke="#4a4870"/></g>
+    <g fill="#ffe04a"><path d="M180 60 l22 0 -12 30 16 0 -34 50 10 -36 -14 0z"/><path d="M820 80 l18 0 -10 24 13 0 -28 40 8 -29 -11 0z"/></g>
+    <g fill="#3a3a58"><ellipse cx="180" cy="470" rx="420" ry="190"/><ellipse cx="820" cy="480" rx="420" ry="190" fill="#454566"/></g>`;
+const DARK_MAP = { cave: true, woods: true, moon: true, manor: true, starlight: true, storm: true };
 
 export function initLevelSelect(h) {
   const box = document.getElementById('levels');

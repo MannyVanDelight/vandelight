@@ -44,6 +44,13 @@ export const THEMES = {
     pebbles: ['#ffe066', '#b9a2ff', '#ffffff'], chasm: ['#7a6ab0', '#1d1538'], bramble: '#6a3f8f',
     light: { hemi: 0.75, sun: 1.1, fill: 1.0, rim: 1.2, bg: '#8f7fc8', ground: '#d9cdf0' },
   },
+  // Storm's Eye: dark slate rock, silver-blue grass bent by the wind, little yellow flowers
+  storm: {
+    earth: { h: 0.7, hd: 0.02, s: 0.12, l: 0.4 }, strata: 0.06, grass: { h: 0.58, s: 0.25, l: 0.62 }, drip: '#9ab0d0', tuft: '#b0c4e0',
+    flowers: ['#ffe04a', '#ffffff', '#9ab0ff'], flowerGlow: 0.4, shroom: '#ffe04a', shroomGlow: 0.8,
+    pebbles: ['#7a7a9a', '#5a5a7a', '#9a9ab8'], chasm: ['#2a2a40', '#08081a'], bramble: '#4a3a5a',
+    light: { hemi: 0.8, sun: 0.9, fill: 1.0, rim: 1.3, bg: '#5a5a80', ground: '#4a4a66' },
+  },
   // Starlight Garden: pale blue moon rock, glowing teal moss, flowers that shine
   starlight: {
     earth: { h: 0.65, hd: 0.03, s: 0.25, l: 0.55 }, strata: 0.05, grass: { h: 0.47, s: 0.6, l: 0.55 }, drip: '#5ae0d0', tuft: '#8af0e0',
@@ -364,6 +371,9 @@ const SKIES = {
   // Rainbow Castle: above the clouds, under the Grumble Storm; towers just behind the path
   castle: { top: '#3d3478', mid: '#8f7fc8', horizon: '#ffd6ec', fog: '#b9a8e0', fogNear: 40, fogFar: 200, mtn: ['#ffffff', '#f4ecff'], cap: '#ffffff',
     hills: ['#ffffff', '#f4ecff'], trees: ['#ff9fd6', '#b9a2ff'], trunk: '#ffffff', bush: ['#ffffff', '#f4ecff'], towers: true, sun: false, cloud: '#8a80b8', noCastle: true, stormSky: true },
+  // Storm's Eye: a dark swirling storm all around, a calm bright eye far above
+  storm: { top: '#2a2a50', mid: '#5a5a88', horizon: '#a8a0c8', fog: '#5a5878', fogNear: 35, fogFar: 180, mtn: ['#3a3a5a', '#444466'], cap: '#8a8ab0',
+    hills: ['#3a3a58', '#454566'], trees: ['#5a5a80', '#6a6a90'], trunk: '#3a3a50', bush: ['#3a3a58', '#454566'], stormSky: true, vortex: true, sun: false, cloud: '#6a6890', noCastle: true },
   // Starlight Garden: deep space blue, a starfield, pastel planets with rings, glowing flower trees
   starlight: { top: '#0e0e3a', mid: '#3a3a8a', horizon: '#9a8ae0', fog: '#3a3a7a', fogNear: 40, fogFar: 200, mtn: ['#3a3a7a', '#44448a'], cap: '#c8d8ff',
     hills: ['#3a4a8a', '#44559a'], trees: ['#ff9fe0', '#9fe0ff', '#fff27a'], trunk: '#c8d8ff', bush: ['#3a4a8a', '#4a5aa0'], starfield: true, planets: true, sun: false, cloud: '#8a8ad8', noCastle: true },
@@ -562,6 +572,15 @@ export function buildBackdrop(scene, level) {
     const scope = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 1.1, 8, 10), m('#c9a050'));
     base.position.set(W * 0.75, 3, -45); dome.position.set(W * 0.75, 6, -45); scope.position.set(W * 0.75 + 2, 10, -45); scope.rotation.z = -0.7;
     group.add(base, dome, scope);
+  }
+  // Storm's Eye: great rings of storm cloud far behind, round the bright calm eye
+  if (P.vortex) {
+    for (let k = 0; k < 4; k++) {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(30 + k * 16, 5 + k, 8, 40), new THREE.MeshBasicMaterial({ color: ['#4a4870', '#55537a', '#605e88', '#6a6890'][k], fog: false, transparent: true, opacity: 0.85 }));
+      ring.position.set(W * 0.5, 50, -150 - k * 8); ring.rotation.x = -0.25; group.add(ring);
+    }
+    const eye = new THREE.Mesh(new THREE.CircleGeometry(24, 32), new THREE.MeshBasicMaterial({ color: '#d8d0f0', fog: false }));
+    eye.position.set(W * 0.5, 50, -175); group.add(eye);
   }
   // Starlight Garden: two pastel planets, one with a ring
   if (P.planets) {

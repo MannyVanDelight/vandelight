@@ -6269,3 +6269,321 @@ L.gem_row(24, 31, 11, 1)                                   # 8
 L.e("goldenApple", 13.5, 11, index=0); L.e("goldenApple", 40.5, 11, index=1); L.e("goldenApple", 27.5, 12, index=2)
 L.e("goal", 27, 3, locked=True)
 L.save()
+
+
+# ================================================================ WORLD 19
+# Storm's Eye: everything learned so far, mixed, in the old storm's centre.
+# New: little thunderclouds (zap) that flicker for 0.9 s and then strike a
+# lightning bolt straight down for 0.45 s. Wait for the bolt, then dash under.
+# Thorns are brambles.
+
+def W19(lid, name, gimmick, W, **k):
+    return Level(lid, name, gimmick, W, world=19, theme="storm", **k)
+
+def zap(L, x, y=3, h=7, period=2.4, phase=0):
+    L.e("zap", x, y, h=h, period=period, phase=phase)
+
+def top_up19(L, extra=()):
+    L.top_up(list(extra) + [(x + 0.5, 4.2) for x in range(2, 4)] + [(x + 0.25, 5.4) for x in range(5, 14)] + [(x + 0.75, 6.6) for x in range(5, 14)] + [(x + 0.5, 4.2) for x in range(201, 224, 2)])
+
+# ---------------------------------------------------------------- 19-1 Thunder Road
+L = W19("w19-l1", "Thunder Road", "storm", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: thunderclouds on flat ground: wait, then run under
+for k, x in enumerate((20, 30, 40)): zap(L, x, phase=0.3 * k)
+L.gem_row(16, 46, 4.2, 2)                                  # 16
+L.e("checkpoint", 48, 3)
+L.e("rainbowGate", 58, 3)                                  # bubbles at 50-54
+# Develop: springs and crumbly clouds between thunderclouds
+L.gap(63, 96)
+blocks(L, 63, 74); L.ground(75, 79, 3); zap(L, 77, 3, h=8, phase=0.5); blocks(L, 80, 96)   # crumbly cushions, a safe island to wait on
+L.gem_row(64, 73, 3.8, 3); L.gem_row(81, 95, 3.8, 3)       # 4 + 5
+L.e("goldenApple", 77.5, 13, index=0)
+L.ground(97, 140, 3)
+L.e("checkpoint", 104, 3)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+L.gem_row(105, 126, 4.2, 2)                                # 11
+# Twist: a wind current pushes back while thunderclouds strike
+wind(L, 144, 3, 42, 6, d=-1, s=2.5)
+L.ground(141, 240, 3)
+for k, x in enumerate((150, 158, 166, 174, 182)): zap(L, x, phase=0.2 * k)
+L.gem_row(145, 185, 4.2, 2)                                # 21
+L.e("moonShard", 166.5, 12)
+L.e("checkpoint", 192, 3)
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+L.gem_row(193, 224, 4.2, 4)                                # 8
+L.e("goldenApple", 154.5, 9, index=1)
+# Victory lap
+L.e("spring", 243, 3)
+L.gap(246, 266); glide(L, 245, 13, 5, step=4)              # 5
+L.e("goldenApple", 243.5, 17, index=2)
+L.ground(267, 288, 3)
+L.e("goal", 282, 3)
+top_up19(L, [(x + 0.5, 4.2) for x in range(268, 281)])
+L.save()
+
+# ---------------------------------------------------------------- 19-2 Whirlwind
+L = W19("w19-l2", "Whirlwind", "storm", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: a tail wind carries you over a wide gap
+L.gap(20, 28); wind(L, 16, 3, 14, 7, d=1, s=5)
+L.gem_arc(18, 30, 6, 3, 8)                                 # 8
+L.ground(29, 60, 3)
+L.e("checkpoint", 40, 3)
+L.e("rainbowGate", 58, 3)                                  # bubbles at 50-54
+L.gem_row(41, 54, 4.2, 2)                                  # 7
+# Develop: wall-kick up a storm pillar, an updraft of wind across the top
+L.ground(63, 66, 3); L.ground(67, 96, 12); L.fill(67, 96, 3, 11, '#'); climb(L, 67, 4, 12)   # 5
+for k, x in enumerate((76, 84, 92)): zap(L, x, 12, h=6, phase=0.3 * k)
+L.gem_row(71, 95, 12.8, 2)                                 # 13
+L.e("goldenApple", 84.5, 16, index=0)
+L.ground(97, 140, 3)
+L.e("checkpoint", 104, 3)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+L.gem_row(105, 126, 4.2, 2)                                # 11
+# Twist: gusts that come and go over a pit, with moving plates
+L.gap(144, 178)
+L.e("mover", 144, 3, w=3, axis="x", range=12, period=4.5)
+wind(L, 144, 2, 34, 8, d=-1, s=2.5, period=3, on=0.5)
+L.ground(160, 162, 3)                                      # a little rock to rest on between rides
+L.e("mover", 163, 3, w=3, axis="x", range=11, period=4.5)
+L.gem_row(147, 158, 4.6, 2); L.gem_row(165, 176, 4.6, 2)   # 6 + 6
+L.e("moonShard", 165, 9)
+L.ground(179, 240, 3)
+L.e("checkpoint", 192, 3)
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+L.gem_row(193, 224, 4.2, 3)                                # 11
+L.e("goldenApple", 152, 8, index=1)
+# Victory lap
+L.e("spring", 243, 3)
+L.gap(246, 266); glide(L, 245, 13, 5, step=4)              # 5
+L.e("goldenApple", 243.5, 17, index=2)
+L.ground(267, 288, 3)
+L.e("goal", 282, 3)
+top_up19(L, [(x + 0.5, 4.2) for x in range(268, 281)])
+L.save()
+
+# ---------------------------------------------------------------- 19-3 Mixed-Up Sky
+L = W19("w19-l3", "Mixed-Up Sky", "storm", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: bouncy clouds and a rail
+L.gap(19, 38)
+for x in (19, 26, 33): L.fill(x, x + 2, 2, 2, '~')
+L.gem_arc(18, 26, 7, 3, 4); L.gem_arc(25, 33, 7, 3, 4); L.gem_arc(32, 39, 7, 3, 4)   # 12
+L.ground(39, 60, 3)
+L.e("checkpoint", 46, 3)
+L.e("rainbowGate", 58, 3)                                  # bubbles at 50-54
+# Develop: a jack-in-the-box and a geyser up to a high ledge, a thundercloud above
+L.ground(61, 70, 3); jack(L, 64, 3)
+L.ground(71, 78, 10); L.fill(71, 78, 3, 9, '#'); L.e("geyser", 75, 10, period=2.6, h=8)
+L.ground(80, 96, 17); L.fill(80, 96, 3, 16, '#'); zap(L, 88, 17, h=6)
+L.gem_col(64.5, 6, 10); L.gem_row(81, 95, 17.8, 2)         # 5 + 8
+L.e("goldenApple", 88.5, 21, index=0)
+L.ground(97, 140, 3)
+L.e("checkpoint", 104, 3)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+L.gem_row(105, 126, 4.2, 2)                                # 11
+# Twist: hop stars over a pit, between thunderclouds
+L.gap(143, 184)
+for k in range(8): L.e("hopStar", round(147 + 4.7 * k, 1), 6.5)   # (normal gravity: a hop is about 4.7 tiles)
+L.gem_row(147, 185, 9, 3)                                  # 13
+L.e("moonShard", 164.5, 11)
+L.ground(185, 240, 3)
+L.e("checkpoint", 192, 3)
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+L.gem_row(193, 224, 4.2, 3)                                # 11
+L.e("goldenApple", 176.5, 11, index=1)
+# Victory lap
+L.e("spring", 243, 3)
+L.gap(246, 266); glide(L, 245, 13, 5, step=4)              # 5
+L.e("goldenApple", 243.5, 17, index=2)
+L.ground(267, 288, 3)
+L.e("goal", 282, 3)
+top_up19(L, [(x + 0.5, 4.2) for x in range(268, 281)])
+L.save()
+
+# ---------------------------------------------------------------- 19-4 Gale Tower
+L = W19("w19-l4", "Gale Tower", "storm", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: a dream bubble flips you up past thunderclouds on the floor
+L.ground(0, 60, 3)
+L.e("flipOrb", 16, 3, dir="up"); L.fill(14, 44, 10, 11, '#')
+for k, x in enumerate((22, 30, 38)): L.fill(x, x + 1, 3, 4, 'x')
+L.gem_row(18, 40, 9.2, 2)                                  # 12
+L.e("flipOrb", 42, 8.6, dir="down")
+L.e("checkpoint", 48, 3)
+L.e("rainbowGate", 58, 3)                                  # bubbles at 50-54
+# Develop: magic mirrors in the storm
+L.e("mirror", 62, 3, h=3.2)
+L.gap(66, 92); L.e("swBlock", 66, 2, w=27, h=1, color="moon")
+L.e("swBlock", 74, 3, w=2, h=8, color="sun"); L.e("swBlock", 84, 3, w=2, h=8, color="sun")
+L.gem_row(66, 92, 3.8, 2)                                  # 14
+L.ground(93, 140, 3); L.e("mirror", 96, 3, h=3.2)
+L.e("goldenApple", 79.5, 9, index=0)
+L.e("checkpoint", 104, 3)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+L.gem_row(105, 126, 4.2, 2)                                # 11
+# Twist: wind-up cars past thunderclouds
+L.gap(144, 186)
+L.e("mover", 144, 3, w=3, axis="wind", range=17, period=3.5)
+L.ground(165, 169, 3); zap(L, 167, 3, h=8)                 # a rock with a thundercloud: wait for the bolt, then hop on the next car
+L.e("mover", 170, 3, w=3, axis="wind", range=13, period=3)
+L.gem_row(145, 164, 4.6, 2); L.gem_row(170, 186, 4.6, 2)   # 10 + 9
+L.e("moonShard", 166.5, 9)
+L.ground(187, 240, 3)
+L.e("checkpoint", 192, 3)
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+L.gem_row(193, 224, 4.2, 4)                                # 8
+L.e("goldenApple", 160, 9, index=1)
+# Victory lap
+L.e("spring", 243, 3)
+L.gap(246, 266); glide(L, 245, 13, 5, step=4)              # 5
+L.e("goldenApple", 243.5, 17, index=2)
+L.ground(267, 288, 3)
+L.e("goal", 282, 3)
+top_up19(L, [(x + 0.5, 4.2) for x in range(268, 281)])
+L.save()
+
+# ---------------------------------------------------------------- 19-5 Blackout
+L = W19("w19-l5", "Blackout", "dark", 290)
+L.extra = {"dark": True}
+def lamp19(x, y=3): L.e("glowShroom", x, y, h=1.3)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+for x in (8, 46): lamp19(x)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: thunderclouds light up the dark
+for k, x in enumerate((20, 28, 36)): zap(L, x, phase=0.3 * k)
+L.gem_row(16, 42, 4.2, 2)                                  # 14
+L.e("checkpoint", 44, 3)
+L.e("rainbowGate", 58, 3)                                  # bubbles at 50-54
+# Develop: crystal doors and a sleepy ghost bridge
+L.gap(64, 92)
+for k, x in enumerate((66, 73, 80, 87)): L.e("sleepy", x, 3, w=4, period=4, phase=0.65 - 0.15 * k, awake=3.0); L.gem_row(x, x + 3, 4.2, 1)   # 16
+L.ground(93, 140, 3)
+for x in (98, 106): L.fill(x, x, 3, 15, '*')
+lamp19(94); lamp19(112); lamp19(130)
+L.e("goldenApple", 79, 8, index=0)
+L.e("checkpoint", 110, 3)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+L.gem_row(111, 126, 4.2, 2)                                # 8
+# Twist: a jack up to a hidden ledge with the moon shard, thunderclouds below
+L.ground(141, 240, 3); jack(L, 146, 3)
+L.fill(150, 158, 11, 11, '=')
+L.e("moonShard", 154, 12.5); L.gem_row(150, 158, 12.2, 2)   # 5
+for k, x in enumerate((162, 170, 178)): zap(L, x, phase=0.3 * k)
+L.gem_row(160, 184, 4.2, 2)                                # 13
+L.e("goldenApple", 156, 15, index=1)
+for x in (150, 175, 196, 220, 256, 276): lamp19(x)
+L.e("checkpoint", 192, 3)
+L.e("rainbowGate", 222, 3)                                 # bubbles at 214-218
+L.gem_row(193, 210, 4.2, 3)                                # 6
+L.ground(141, 288, 3)
+L.e("goldenApple", 262, 8, index=2)
+L.e("goal", 280, 3)
+top_up19(L, [(x + 0.5, 4.2) for x in range(226, 278, 2)])
+L.save()
+
+# ---------------------------------------------------------------- 19-6 Lightning Flight (sky, like 6-6)
+L = W19("w19-sky", "Lightning Flight", "flight", 330, H=20)
+L.extra = {"flight": True, "noGates": True}
+L.fill(1, 12, 3, 7, '#')
+L.fill(13, 313, 2, 2, '~')                                 # soft clouds below (bouncy)
+L.fill(314, 328, 3, 5, '#')
+L.e("spawn", 4, 8); L.e("checkpoint", 4, 8)
+def pillar19(x, gc, gap=6.5, w=2):
+    a = int(round(gc - gap / 2))
+    L.fill(x, x + w - 1, 3, a - 1, '#')                    # a storm pillar
+    L.storm(x + w / 2, (gc + gap / 2 + 19) / 2, w=w + 0.4, h=19 - (gc + gap / 2))   # a rain cloud above
+L.gem_arc(14, 40, 8, 3, 10)                                # 10
+L.fill(48, 49, 3, 7, '#'); L.gem_arc(44, 53, 10, 2, 5)     # 5
+L.storm(62, 14.5, w=3, h=3); L.gem_row(58, 66, 8, 2)       # 5
+L.e("checkpoint", 72, 9, float=True)
+for x, gc in ((84, 10.5), (97, 9.5), (110, 9), (123, 10), (136, 10.5), (149, 9.5)):
+    pillar19(x, gc); L.gem_row(x - 1, x + 1, gc, 1)          # 18
+L.e("goldenApple", 129.5, 13.5, index=0)
+L.e("checkpoint", 162, 9.5, float=True)
+L.e("bee", 174, 9, range=2.5, axis="y", speed=1.6)
+L.gem_row(170, 178, 14, 2)                                 # 5
+L.storm(190, 6, w=2.6, h=3, range=2, axis="y", speed=2.2)
+L.storm(204, 14.8, w=2.6, h=3, range=2, axis="y", speed=2.2, phase=1.5)
+L.gem_row(186, 194, 12, 2); L.gem_row(200, 208, 8, 2)      # 10
+L.e("bee", 218, 13, range=1.5, axis="y", speed=1.4, phase=1)
+L.e("goldenApple", 218, 6, index=1)
+L.e("checkpoint", 232, 9.5, float=True)
+L.fill(244, 253, 3, 12, "#"); L.fill(245, 252, 4, 11, "."); L.fill(244, 244, 4, 11, "*"); L.fill(253, 253, 4, 11, "*")   # the storm arch
+L.e("moonShard", 248.5, 7.6)
+L.gem_ring(266, 9, 2.2, 8); L.gem_ring(280, 7.5, 2.2, 8); L.gem_ring(294, 10, 2.2, 8)   # 24
+L.e("goldenApple", 287, 13.8, index=2)
+L.e("goal", 322, 6)
+L.top_up([(300 + i * 1.2, 9 - i * 0.25) for i in range(12)] + [(16 + i * 2, 5) for i in range(20)])
+L.save()
+
+# ---------------------------------------------------------------- 19-7 Thunder Drums
+L = W19("w19-l6", "Thunder Drums", "rhythm", 345)
+L.extra = {"rhythm": {"bpm": 140, "x0": X0, "tilesPerBeat": B, "tune": "storm"}, "noGates": True}
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(bx(0), bx(3), 4.2, 3)                            # 4
+def hop19(k, top=3, n=4, h=3.2): L.gem_arc(bx(k), bx(k + 2), top + 0.9, h, n)
+for k in (4, 8, 12):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop19(k)       # 12
+L.e("checkpoint", bx(17), 3)
+for k in (20, 28):
+    L.ground(bx(k) + 3, bx(k) + 5, 11)
+    L.gem_col(bx(k) + 2, 5, 10)                            # 6 each
+    L.gem_row(bx(k) + 3, bx(k) + 5, 11.8, 1)               # 3 each
+L.e("goldenApple", bx(28) + 4, 16, index=0)
+L.e("checkpoint", bx(35), 3)
+for k in (38, 46):
+    L.gap(bx(k) + 2, bx(k) + 10); L.fill(bx(k) + 2, bx(k) + 10, 0, 0, '~')
+    L.gem_arc(bx(k), bx(k) + 6, 3.9, 3.2, 3); glide(L, bx(k) + 7, 6.2, 2, step=3)   # 5 each
+L.e("checkpoint", bx(53), 3)
+for k in (56, 58, 60, 62):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop19(k, n=3)  # 12
+L.e("checkpoint", bx(67), 3)
+L.ground(bx(70) + 3, bx(70) + 5, 14)
+L.gem_col(bx(70) + 2, 5, 13)                               # 9
+L.gap(bx(70) + 6, bx(70) + 30); L.fill(bx(70) + 6, bx(70) + 30, 0, 0, '~'); glide(L, bx(70) + 6, 14.5, 7)   # 7
+L.e("moonShard", bx(70) + 4, 20)
+L.e("checkpoint", bx(84), 3)
+for k in (86, 88):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop19(k, n=3)  # 6
+L.ground(bx(92) + 3, bx(92) + 5, 11); L.gem_col(bx(92) + 2, 5, 10); L.gem_row(bx(92) + 3, bx(92) + 5, 11.8, 1)   # 9
+L.e("goldenApple", bx(96), 8, index=1)
+L.e("goldenApple", bx(58) + 4, 8.4, index=2)
+L.gem_row(bx(100), bx(108), 4.2, 3)
+L.e("goal", bx(110), 3)
+L.top_up([(bx(k) + 0.5, 4.2) for k in range(15, 20)] + [(bx(k) + 0.5, 4.2) for k in range(64, 70)] + [(bx(k) + 0.5, 4.2) for k in range(81, 86)])
+L.save()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# ---------------------------------------------------------------- 19-8 Thundertot
+L = W19("w19-boss", "Thundertot", "boss", 36, H=20)
+L.want = 40
+L.extra = {"noGates": True, "boss": "puff"}
+L.fill(2, 4, 3, 3, 'x')                                    # the thorny roses the yawn pushes you toward
+L.e("spawn", 9, 3); L.e("checkpoint", 9, 3)
+L.e("boss", 30, 3, kind="puff", look="thunder", x0=5, x1=35)
+L.fill(12, 15, 8, 8, '='); L.fill(19, 22, 8, 8, '=')       # two bookshelf ledges
+L.gem_arc(6, 14, 4, 4, 8); L.gem_arc(15, 24, 4, 4, 8)     # 16
+L.gem_row(12, 15, 9.2, 1); L.gem_row(19, 22, 9.2, 1)       # 8
+L.gem_row(9, 25, 12, 1.5)                                  # 11
+L.e("goldenApple", 13.5, 12.8, index=0); L.e("goldenApple", 20.5, 12.8, index=1); L.e("goldenApple", 30, 9.5, index=2)
+L.e("goal", 22, 3, locked=True)
+L.top_up([(x + 0.5, 4.2) for x in range(6, 26)])
+L.save()

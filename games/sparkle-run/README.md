@@ -6,7 +6,7 @@ fully offline on iPhone in landscape once it has been opened once.
 
 The unicorn is called **Sparklemane**.
 
-**Current stage:** eighteen worlds of eight stops each (Acts 1, 2 and 3 are complete: the rainbow and the Moon are restored; Act 4 has begun), picked from a **world map**,
+**Current stage:** nineteen worlds of eight stops each (Acts 1, 2 and 3 are complete: the rainbow and the Moon are restored; Act 4 has begun), picked from a **world map**,
 with a story that runs through them. The plan for all 20 worlds is in
 [ROADMAP.md](ROADMAP.md).
 
@@ -543,6 +543,27 @@ are brambles.
 | 18-7 Star Song | **Rhythm run** (normal gravity) | As in 6-7 |
 | 18-8 Nebula the Star Whale | **Boss**: a round little sky whale with star freckles. Like King Grumblecloud it floats above and sprinkles falling stars; stay out from under them, and when it gets tired and floats low, hop on its head. 3 hops. | Apples on the crystal ledges and above the boss |
 
+## World 19: Storm's Eye
+
+The centre of the old storm: slate rock, silver-blue grass and great rings
+of storm cloud wheeling around a bright, calm eye in the sky. Almost every
+move from the earlier worlds comes back here, mixed together. New:
+**thunderclouds** hang above the path. One flickers yellow (and a spot on
+the ground glows) for about a second, then zaps a lightning bolt straight
+down. Wait for the zap, then dash under before the next one. Thorns are
+brambles.
+
+| Level | Mix | Secrets |
+|---|---|---|
+| 19-1 Thunder Road | **Thunderclouds** on flat ground, crumbly cushions with a safe rock under a thundercloud, then a head wind with five thunderclouds | Apples above the safe rock, above the head wind and above the spring; the moon shard above the middle thundercloud |
+| 19-2 Whirlwind | A tail wind over a gap, a wall-kick up a tall tower with thunderclouds on top, moving plates and a rest rock under gusts that come and go | Apples on the tower, above the first plate and above the spring; the moon shard above the second plate |
+| 19-3 Mixed-Up Sky | Bouncy clouds, a jack-in-the-box, a geyser to a high ledge under a thundercloud, a long chain of hop stars (normal gravity, so they are close together) | Apples on the high ledge, above the star chain and above the spring; the moon shard above the chain |
+| 19-4 Gale Tower | A dream bubble up to walk on the ceiling over thorns, magic mirrors that swap sun and moon blocks, wind-up cars and a rock with a thundercloud | Apples above the mirror bridge, above the first car and above the spring; the moon shard above the rock |
+| 19-5 Blackout | **Dark**: thunderclouds, a sleepy ghost bridge, crystal doors, a jack up to a hidden ledge | Apples above the ghost bridge, above the ledge and near the exit; the moon shard on the ledge |
+| 19-6 Lightning Flight | **Sky level** | As in 6-6 |
+| 19-7 Thunder Drums | **Rhythm run** | As in 6-7 |
+| 19-8 Thundertot | **Boss**: the storm's littlest grey cloud with a lightning-bolt cap. Like Captain Puff he takes a big breath and blows, sends little rain clouds, and sags when he runs out of breath. Hop on him 3 times. | Apples on the ledges and above the boss |
+
 ## The Practice field (sandbox)
 
 Left to right, each section tests one thing:
@@ -614,6 +635,7 @@ levels/w15-*.json        World 15 (Silver Lake)
 levels/w16-*.json        World 16 (Dreamy Clouds)
 levels/w17-*.json        World 17 (Toybox Tower)
 levels/w18-*.json        World 18 (Starlight Garden)
+levels/w19-*.json        World 19 (Storm's Eye)
 tools/make_levels.py     builds the level files
 src/main.js              boot and game loop (fixed 60 Hz physics, interpolated drawing)
 src/tuning.js            every movement number, plus the debug panel slider ranges
@@ -648,7 +670,7 @@ src/ui/                  rotate overlay, tuning panel, menus, world map, story c
 4. ~~Math Mode~~ first pass done: Rainbow Gates with bubbles, hints, spaced repetition, grown-ups screen. Still to come: other gate types (stepping stones, missing factor, treasure chest, finale), number-pad answers, speedy star
 5. Offline packaging: manifest, service worker and icons are in; only the airplane-mode check on a phone is left
 6. ~~World 1 levels and rhythm run~~ done, ~~world map~~ done. Still to come: save slots, wardrobe, level editor, Night versions (the moon shards)
-7. ~~World 2~~ done, with wings instead of the dash, a sky level and a boss in each world, and the story. ~~World 3~~, ~~World 4~~ and ~~World 5~~, ~~World 6~~, ~~World 7~~, ~~World 8~~, ~~World 9~~, ~~World 10~~, ~~World 11~~, ~~World 12~~, ~~World 13~~, ~~World 14~~, ~~World 15~~, ~~World 16~~, ~~World 17~~ and ~~World 18~~ done (glide, updrafts, wall-kick, Pip, horn shine, the Grumble Storm, wind, ice, horn stomp, swimming, bubbles, gears, switches, star steps, telescopes, lily pads, fireflies, sand slides, sinking sand, steam geysers, friendly ghosts, see-through walls, magic mirrors, gravity flip, wind-up toys, jack-in-the-boxes, low gravity, hop stars). Acts 1, 2 and 3 are complete. Still to come: Worlds 19–20 as laid out in ROADMAP.md, Wish Stars, Night versions, Herd Replay
+7. ~~World 2~~ done, with wings instead of the dash, a sky level and a boss in each world, and the story. ~~World 3~~, ~~World 4~~ and ~~World 5~~, ~~World 6~~, ~~World 7~~, ~~World 8~~, ~~World 9~~, ~~World 10~~, ~~World 11~~, ~~World 12~~, ~~World 13~~, ~~World 14~~, ~~World 15~~, ~~World 16~~, ~~World 17~~, ~~World 18~~ and ~~World 19~~ done (glide, updrafts, wall-kick, Pip, horn shine, the Grumble Storm, wind, ice, horn stomp, swimming, bubbles, gears, switches, star steps, telescopes, lily pads, fireflies, sand slides, sinking sand, steam geysers, friendly ghosts, see-through walls, magic mirrors, gravity flip, wind-up toys, jack-in-the-boxes, low gravity, hop stars, thunderclouds). Acts 1, 2 and 3 are complete. Still to come: World 20 as laid out in ROADMAP.md, Wish Stars, Night versions, Herd Replay
 8. Polish: music, juice, performance pass on a real iPhone
 
 Still open from the handover: whether to add same-device co-op later.

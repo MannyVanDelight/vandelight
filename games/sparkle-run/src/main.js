@@ -280,6 +280,10 @@ async function boot() {
         addGems(e.gems);
         factsEl.textContent = engine.data.practised.length;
         break;
+      case 'zap':
+        sfx.play('zap');
+        sparks.burst(e.x, e.y + 0.2, 10, { speed: 4, life: 0.35, size: 0.35, colors: ['#fff4a0', '#ffffff', '#ffe04a'] });
+        break;
       case 'hopStar':
         sfx.play('flap'); sfx.play('gem');
         sparks.burst(e.x, e.y, 16, { speed: 3.5, life: 0.6, size: 0.4, colors: ['#fff27a', '#ffffff', '#ffcc33'] });
@@ -492,6 +496,8 @@ async function boot() {
     else if (level.rhythm) toast('Run to the music!', 'Sparklemane runs by herself. Jump where the gems arc.');
     else if (level.dark && level.theme === 'castle') toast('Your horn shines', 'Sparklemane’s horn lights up the dark halls. Bump the crystal doors open.');
     else if (level.gimmick === 'gust') toast('Gusts!', 'Some winds come and go. When the white streaks fade, the wind is resting: go!');
+    else if (level.gimmick === 'storm') toast('Storm’s Eye', 'Little thunderclouds flicker before they zap: wait for the bolt, then dash under. Everything you have learned comes back here!');
+    else if (level.dark && level.theme === 'storm') toast('Into the dark storm', 'Only the lightning and the glowing mushrooms light the way.');
     else if (level.gimmick === 'stars') toast('Starlight Garden', 'Gravity is light here: you jump higher and float down slowly. Touch a golden star in the air for a fresh jump, and hop from star to star!');
     else if (level.dark && level.theme === 'starlight') toast('The garden at night', 'The stars and glowing flowers show the way.');
     else if (level.gimmick === 'toys') toast('Wind-up toys', 'Hop on a toy car and it drives off with you! Stand on a jack-in-the-box: when it wobbles, it is about to pop you up high. Colourful toy blocks tumble down soon after you step on them.');

@@ -242,6 +242,19 @@ export const WORLDS = [
       { id: 'w18-boss', name: 'Nebula the Star Whale', blurb: 'Win a friendship star', node: [915, 175], boss: true },
     ],
   },
+  {
+    n: 19, name: 'Storm’s Eye', theme: 'storm', ability: 'Everything mixed, and lightning', abilityHint: 'Every move you have learned comes back here. Little thunderclouds flicker before they zap: wait for the bolt, then dash under!', star: true,
+    levels: [
+      { id: 'w19-l1', name: 'Thunder Road', blurb: 'Wait, then dash', node: [75, 300] },
+      { id: 'w19-l2', name: 'Whirlwind', blurb: 'Wind and gusts', node: [195, 185] },
+      { id: 'w19-l3', name: 'Mixed-Up Sky', blurb: 'A bit of everything', node: [315, 300] },
+      { id: 'w19-l4', name: 'Gale Tower', blurb: 'Flips, mirrors and toys', node: [435, 185] },
+      { id: 'w19-l5', name: 'Blackout', blurb: 'Lightning in the dark', node: [555, 300] },
+      { id: 'w19-sky', name: 'Lightning Flight', blurb: 'Fly!', node: [675, 185], sky: true },
+      { id: 'w19-l6', name: 'Thunder Drums', blurb: 'Run to the music', node: [795, 300], beat: true },
+      { id: 'w19-boss', name: 'Thundertot', blurb: 'Win the last friendship star', node: [915, 175], boss: true },
+    ],
+  },
 ];
 export const CHAIN = WORLDS.flatMap(w => w.levels);
 export const ALL_LEVELS = [PRACTICE, ...CHAIN];

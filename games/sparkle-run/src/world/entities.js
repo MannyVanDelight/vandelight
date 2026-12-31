@@ -90,6 +90,20 @@ export function buildEntities(level, gradient, scene) {
       }
       ent.rings = rings; ent.h = h; ent.w = w;
       ent.box = [e.x + 0.15, e.y + 0.3, e.x + w - 0.15, e.y + h];
+    } else if (e.type === 'zap') {       // Storm's Eye: a little thundercloud. It flickers, then a lightning bolt strikes straight down
+      const h = e.h ?? 7;
+      const cloud = new THREE.Group(); cloud.position.y = h;
+      const cm = new THREE.MeshStandardMaterial({ color: '#9a9ac4', roughness: 0.9, emissive: '#ffe04a', emissiveIntensity: 0 });
+      [[-0.5, 0, 0.55], [0.1, 0.15, 0.7], [0.65, 0, 0.5]].forEach(([x, y, r]) => { const c = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 8), cm); c.position.set(x, y, 0); cloud.add(c); });
+      const bolt = new THREE.Mesh(new THREE.BoxGeometry(0.35, h, 0.2), new THREE.MeshBasicMaterial({ color: '#fff4a0', transparent: true, opacity: 0.95 }));
+      bolt.position.y = h / 2; bolt.visible = false;
+      const glow = new THREE.Mesh(new THREE.BoxGeometry(1.0, h, 0.1), new THREE.MeshBasicMaterial({ color: '#ffe04a', transparent: true, opacity: 0.3, depthWrite: false }));
+      glow.position.y = h / 2; glow.visible = false;
+      const mark = new THREE.Mesh(new THREE.CircleGeometry(0.5, 16), new THREE.MeshBasicMaterial({ color: '#ffe04a', transparent: true, opacity: 0, depthWrite: false }));
+      mark.rotation.x = -Math.PI / 2; mark.position.y = 0.05;
+      g.add(cloud, bolt, glow, mark); g.position.set(e.x + 0.5, e.y, 0);
+      ent.cm = cm; ent.bolt = bolt; ent.glow = glow; ent.mark = mark; ent.t = (e.phase ?? 0) * (e.period ?? 3); ent.was = false;
+      ent.box = [e.x + 0.2, e.y, e.x + 0.8, e.y + h];
     } else if (e.type === 'hopStar') {   // Starlight Garden: a floating star. Touch it in the air for a fresh jump (it comes back soon)
       const shape = new THREE.Shape();
       for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 0.22 : 0.5; i ? shape.lineTo(Math.cos(a) * r, Math.sin(a) * r) : shape.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
@@ -325,6 +339,17 @@ export function stepEntities(list, p, dt, emit) {
       }
     } else if (e.type === 'updraft') {
       if (!p.grounded && !p.rail && overlap(p, e.box)) p.draft = 2;
+    } else if (e.type === 'zap') {
+      const period = e.period ?? 3, on = e.on ?? 0.45;
+      e.t += dt;
+      const u = e.t % period, active = u > period - on, warn = !active && u > period - on - 0.9;
+      e.bolt.visible = e.glow.visible = active;
+      if (active) e.bolt.scale.x = 0.7 + Math.random() * 0.6;
+      e.cm.emissiveIntensity = active ? 0.9 : warn ? (Math.floor(e.t * 12) % 2 ? 0.5 : 0) : 0;
+      e.mark.material.opacity = warn ? 0.35 + Math.sin(e.t * 20) * 0.15 : active ? 0.6 : 0;
+      if (active && !e.was) emit('zap', { x: e.x + 0.5, y: e.y });
+      e.was = active;
+      if (active && !p.dead && overlap(p, e.box)) p.kill('hazard');
     } else if (e.type === 'hopStar') {
       e.t += dt;
       if (e.wait > 0) { e.wait -= dt; e.mesh.visible = e.wait < 0.4 ? Math.floor(e.wait * 20) % 2 === 0 : false; if (e.wait <= 0) e.mesh.visible = true; continue; }
