@@ -47,6 +47,10 @@ export const BOSS_STORY = {
     { title: 'Into the Whispering Woods', text: 'The last piece fell into the Whispering Woods, where the trees grow tall and the paths are dark. A little star-owl called Pip will light the way.', art: { lit: 3, broken: true, storm: true } },
     { title: 'Wall-kick!', text: 'Sparklemane can now kick off walls: jump at a wall and press Jump again to bounce off it and climb higher.', art: { lit: 3, broken: true, unicorn: true } },
   ],
+  'w11-boss': [
+    { title: 'Old Croaker smiles', text: '“Ribbit! Sorry. The marsh got so dark that I got grumpy.” Under his lily crown a silver light is glowing: the first moonbeam!', art: { lit: 4, night: true, unicorn: true } },
+    { title: 'One moonbeam of five', text: 'Stella says the Moon needs five moonbeams to shine again. The fireflies point the way to the next one: across the Starsand Desert…', art: { lit: 4, night: true } },
+  ],
   'w10-boss': [
     { title: 'Duskwing flutters down', text: '“Oh! I only wanted to be close to the Moon. Its light was going out, and I was so scared of the dark.” Duskwing opens the dome, and Stella steps out.', art: { lit: 4, empty: true, night: true, unicorn: true } },
     { title: 'Stella shows the Moon', text: 'Through the big telescope the Moon is pale and cracked. “Its light broke into pieces,” says Stella. “The moon shards! Every one you found is a piece of the Moon.”', art: { lit: 4, empty: true, night: true } },

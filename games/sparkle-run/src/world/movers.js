@@ -90,6 +90,25 @@ export function buildMovers(level, world, scene) {
     shrooms.push({ x: e.x + 0.5, y: e.y + h, color: col, mesh: g, halo: sp });
   }
 
+  // Fireflies (Firefly Marsh): a little cloud of lights that waits for Sparklemane,
+  // then flies on to the next spot along its path. They light up the dark like the mushrooms.
+  for (const e of level.entities) {
+    if (e.type !== 'fireflies') continue;
+    halo ||= makeHalo();
+    const g = new THREE.Group();
+    const bugs = [];
+    for (let i = 0; i < 9; i++) {
+      const b = new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 4), new THREE.MeshBasicMaterial({ color: '#fff27a' }));
+      g.add(b); bugs.push(b);
+    }
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: halo, color: '#fff27a', transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending }));
+    sp.scale.setScalar(4); g.add(sp);
+    const path = e.path.map(([x, y]) => [x + 0.5, y]);
+    g.position.set(path[0][0], path[0][1], 0.4);
+    scene.add(g);
+    shrooms.push({ x: path[0][0], y: path[0][1] - 0.6, color: '#fff27a', mesh: g, halo: sp, ff: { path, i: 0, bugs } });
+  }
+
   const place = (m) => {
     // `pause` (0..0.4): share of the period spent resting at each end (World 4 leaf lifts)
     let u = (m.t / m.period + m.phase) % 1, k;
@@ -110,10 +129,22 @@ export function buildMovers(level, world, scene) {
     movers, icicles, shrooms,
     reset() {
       for (const m of movers) { m.t = 0; [m.x0, m.top] = place(m); m.x1 = m.x0 + m.w; m.dx = m.dy = 0; }
+      for (const sh of shrooms) if (sh.ff) { sh.ff.i = 0; [sh.x, sh.y] = sh.ff.path[0]; sh.y -= 0.6; }
       for (const c of icicles) { c.state = 'hang'; c.t = 0; c.ty = c.y; c.vy = 0; c.mesh.visible = true; c.mesh.scale.setScalar(1); }
     },
     // Fixed step, before the player moves (so riders are carried).
     step(dt, p, emit) {
+      for (const sh of shrooms) {
+        const f = sh.ff; if (!f) continue;
+        const [tx, ty] = f.path[f.i];
+        // waiting at a spot: fly on when Sparklemane comes close
+        if (Math.abs(sh.x - tx) < 0.05 && Math.abs(sh.y + 0.6 - ty) < 0.05) {
+          if (f.i < f.path.length - 1 && Math.hypot(p.x - sh.x, p.y + 0.6 - sh.y) < 4.5) { f.i++; emit('fireflies', { x: sh.x, y: sh.y }); }
+        } else {
+          const dx = tx - sh.x, dy = ty - 0.6 - sh.y, d = Math.hypot(dx, dy), s = Math.min(d, 7 * dt);
+          sh.x += dx / d * s; sh.y += dy / d * s;
+        }
+      }
       for (const m of movers) {
         m.t += dt;
         const [x, y] = place(m);
@@ -136,7 +167,13 @@ export function buildMovers(level, world, scene) {
       }
     },
     animate(dt, time) {
-      shrooms.forEach((sh, i) => { sh.halo.material.opacity = 0.45 + Math.sin(time * 2 + i) * 0.1; });
+      shrooms.forEach((sh, i) => {
+        sh.halo.material.opacity = 0.45 + Math.sin(time * 2 + i) * 0.1;
+        if (sh.ff) {
+          sh.mesh.position.set(sh.x, sh.y + 0.6, 0.4);
+          sh.ff.bugs.forEach((b, k) => b.position.set(Math.sin(time * (1.3 + k * 0.17) + k) * 0.7, Math.cos(time * (1.1 + k * 0.13) + k * 2) * 0.5, Math.sin(time * 0.9 + k) * 0.3));
+        }
+      });
       for (const m of movers) { m.mesh.position.set(m.x0, m.top, 0); if (m.mesh.userData.gear) m.mesh.userData.gear.rotation.z = (m.t / m.period + m.phase) * Math.PI * 2 * m.dir; }
       for (const c of icicles) {
         c.mesh.visible = c.state !== 'gone' || c.t > 2.0;

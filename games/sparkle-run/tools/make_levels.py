@@ -3655,3 +3655,320 @@ L.gem_row(24, 31, 11, 1)                                   # 8
 L.e("goldenApple", 13.5, 11, index=0); L.e("goldenApple", 40.5, 11, index=1); L.e("goldenApple", 27.5, 12, index=2)
 L.e("goal", 27, 3, locked=True)
 L.save()
+
+
+# ================================================================ WORLD 11
+# Firefly Marsh (Act 3 begins: gather the moonlight). New: lily pads that sink
+# a second after you stand on them (they come back), murky bog water over the
+# pits, and fireflies that fly ahead to light the way in the dark.
+
+def W11(lid, name, gimmick, W, **k):
+    return Level(lid, name, gimmick, W, world=11, theme="marsh", **k)
+
+def bog(L, x0, x1, pads=(), w=3, sink=None):
+    """A pit of murky water from x0 to x1 with lily pads at the given x."""
+    L.gap(x0, x1); L.e("bog", x0, 3, w=x1 - x0 + 1)
+    for x in pads:
+        if sink: L.e("lily", x, 3, w=w, sink=sink)
+        else: L.e("lily", x, 3, w=w)
+
+def top_up11(L, extra=()):
+    L.top_up(list(extra) + [(x + 0.5, 4.2) for x in range(2, 4)] + [(x + 0.25, 5.4) for x in range(5, 14)] + [(x + 0.75, 6.6) for x in range(5, 14)] + [(x + 0.5, 4.2) for x in range(201, 224, 2)])
+
+# ---------------------------------------------------------------- 11-1 Lily Pond
+L = W11("w11-l1", "Lily Pond", "lily", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: lily pads close together over the bog
+bog(L, 18, 40, pads=(21, 26, 31, 36))
+for x in (21, 26, 31, 36): L.gem_row(x, x + 1, 4.2, 1)    # 8
+L.e("checkpoint", 46, 3)
+L.e("rainbowGate", 64, 3)                                  # bubbles at 56-60
+L.gem_row(47, 54, 4.2, 2)                                  # 4
+# Develop: a wider bog, pads further apart, a mossy log in the middle
+bog(L, 70, 110, pads=(73, 79, 98, 104))
+L.ground(85, 92, 5); L.fill(85, 92, 0, 4, '#')
+for x in (73, 79, 98, 104): L.gem_arc(x - 1, x + 3, 4.2, 1.5, 3)   # 12
+L.gem_row(86, 91, 5.8, 1)                                  # 6
+L.e("goldenApple", 88.5, 10, index=0)
+L.ground(111, 140, 3)
+L.e("checkpoint", 114, 3)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+L.gem_row(115, 126, 4.2, 2)                                # 6
+# Twist: quick-sinking pads and a bee over the bog
+bog(L, 144, 190, pads=(147, 153, 159, 165, 171, 177, 183), sink=0.6)
+L.e("bee", 165, 9.5, range=2, axis="x", speed=1.2)
+for x in (147, 153, 159, 165, 171, 177, 183): L.gem_row(x, x + 1, 4.2, 1)   # 14
+L.e("moonShard", 162, 9)
+L.ground(191, 240, 3)
+L.e("checkpoint", 194, 3)
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+L.gem_row(195, 224, 4.2, 3)                                # 10
+L.e("goldenApple", 174, 9, index=1)
+# Victory lap: a spring and a glide over the bog
+L.e("spring", 243, 3)
+bog(L, 246, 266, pads=(256,))
+glide(L, 245, 13, 3, step=3.6); L.gem_row(256, 257, 4.2, 1)   # 3 + 2
+L.e("goldenApple", 243.5, 17, index=2)
+L.ground(267, 288, 3)
+L.e("goal", 282, 3)
+top_up11(L, [(x + 0.5, 4.2) for x in range(268, 281)] + [(x + 0.5, 4.2) for x in range(41, 46)])
+L.save()
+
+# ---------------------------------------------------------------- 11-2 Reed Ridge
+L = W11("w11-l2", "Reed Ridge", "lily", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: thorny reeds (brambles) to hop, then a bog with pads
+L.fill(18, 19, 3, 3, 'x'); L.fill(26, 27, 3, 3, 'x'); L.gem_arc(16, 22, 4.5, 2.5, 4); L.gem_arc(24, 30, 4.5, 2.5, 4)   # 8
+bog(L, 34, 50, pads=(37, 43))
+L.gem_row(37, 38, 4.2, 1); L.gem_row(43, 44, 4.2, 1)       # 4
+L.e("checkpoint", 54, 3)
+L.e("rainbowGate", 72, 3)                                  # bubbles at 64-68
+L.gem_row(55, 62, 4.2, 2)                                  # 4
+# Develop: a ridge of ledges above the bog, lily pads to rest on below
+bog(L, 78, 124, pads=(85, 101, 117))
+for x, y in ((80, 6), (90, 8), (95, 6), (106, 8), (111, 6), (121, 7)): L.fill(x, x + 2, y - 1, y - 1, '='); L.gem_row(x, x + 2, y + 0.8, 1)   # 18
+L.e("goldenApple", 92, 12, index=0)
+L.ground(125, 150, 3)
+L.e("checkpoint", 128, 3)
+L.e("rainbowGate", 146, 3)                                 # bubbles at 138-142
+L.gem_row(129, 136, 4.2, 2)                                # 4
+# Twist: a high ridge with reed beds below; one lily pad halfway
+L.ground(154, 160, 7); L.fill(154, 160, 3, 6, '#')
+bog(L, 161, 192, pads=(176,))
+L.fill(166, 168, 6, 6, '='); L.fill(183, 185, 5, 5, '=')
+L.gem_row(166, 168, 6.8, 1); L.gem_row(183, 185, 5.8, 1); L.gem_row(177, 178, 4.2, 1)   # 8
+L.e("moonShard", 177.5, 10)
+L.ground(193, 240, 3)
+L.e("checkpoint", 200, 3)
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+L.gem_row(201, 224, 4.2, 3)                                # 8
+L.e("goldenApple", 167, 10, index=1)
+# Victory lap
+L.e("spring", 243, 3)
+bog(L, 246, 266); glide(L, 245, 13, 5, step=4)             # 5
+L.e("goldenApple", 243.5, 17, index=2)
+L.ground(267, 288, 3)
+L.e("goal", 282, 3)
+top_up11(L, [(x + 0.5, 4.2) for x in range(268, 281)])
+L.save()
+
+# ---------------------------------------------------------------- 11-3 Willow Hollow
+L = W11("w11-l3", "Willow Hollow", "lily", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: floating logs (moving plates) over the bog
+bog(L, 18, 44)
+L.e("mover", 18, 3, w=3, axis="x", range=23, period=6)
+L.gem_row(22, 40, 4.6, 3)                                  # 7
+L.e("checkpoint", 50, 3)
+L.e("rainbowGate", 68, 3)                                  # bubbles at 60-64
+L.gem_row(51, 58, 4.2, 2)                                  # 4
+# Develop: a willow wall to wall-kick, lily pads at the bottom
+L.ground(74, 76, 3); L.ground(77, 79, 12); L.fill(77, 79, 3, 11, '#'); climb(L, 77, 4, 11)   # 5
+bog(L, 80, 106, pads=(84, 90, 96, 102))
+for x in (84, 90, 96, 102): L.gem_row(x, x + 1, 4.2, 1)   # 8
+L.gem_arc(80, 92, 12.5, 2, 6)                              # 6
+L.e("goldenApple", 86, 14, index=0)
+L.ground(107, 140, 3)
+L.e("checkpoint", 110, 3)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+L.gem_row(111, 126, 4.2, 2)                                # 8
+# Twist: logs and lily pads in turn
+bog(L, 144, 187, pads=(180,)); L.ground(160, 162, 3)          # a mossy island to wait on for the next log
+L.e("mover", 144, 3, w=3, axis="x", range=13, period=4.5)
+L.e("mover", 163, 3, w=3, axis="x", range=14, period=4.5)
+L.gem_row(147, 157, 4.6, 2); L.gem_row(165, 177, 4.6, 2); L.gem_row(180, 181, 4.2, 1)   # 6 + 7 + 2
+L.e("moonShard", 170, 9)
+L.ground(188, 240, 3)
+L.e("checkpoint", 196, 3)
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+L.gem_row(197, 224, 4.2, 3)                                # 10
+L.e("goldenApple", 161.5, 9, index=1)
+# Victory lap
+L.e("spring", 243, 3)
+bog(L, 246, 266, pads=(256,)); glide(L, 245, 13, 3, step=3.6)   # 3
+L.e("goldenApple", 243.5, 17, index=2)
+L.ground(267, 288, 3)
+L.e("goal", 282, 3)
+top_up11(L, [(x + 0.5, 4.2) for x in range(268, 281)])
+L.save()
+
+# ---------------------------------------------------------------- 11-4 Buzzing Bog
+L = W11("w11-l4", "Buzzing Bog", "lily", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: bees over the lily pads
+bog(L, 18, 44, pads=(21, 27, 33, 39))
+L.e("bee", 30, 9, range=2.5, axis="x", speed=1.4)       # high up: only a problem if you flap
+for x in (21, 27, 33, 39): L.gem_row(x, x + 1, 4.2, 1)    # 8
+L.e("checkpoint", 50, 3)
+L.e("rainbowGate", 68, 3)                                  # bubbles at 60-64
+L.gem_row(51, 58, 4.2, 2)                                  # 4
+# Develop: bouncy toadstools between the pads
+bog(L, 74, 112, pads=(78, 98))
+L.fill(86, 87, 3, 3, '~'); L.fill(92, 93, 3, 3, '~'); L.fill(86, 93, 0, 2, '#')
+L.fill(104, 106, 6, 6, '=')
+L.gem_col(86.5, 6, 10); L.gem_col(92.5, 6, 10); L.gem_row(78, 79, 4.2, 1); L.gem_row(98, 99, 4.2, 1); L.gem_row(104, 106, 6.8, 1)   # 10 + 4 + 3
+L.e("goldenApple", 89.5, 12, index=0)
+L.ground(113, 140, 3)
+L.e("checkpoint", 116, 3)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+L.gem_row(117, 126, 4.2, 2)                                # 5
+# Twist: a long bog: quick pads, bees and a log
+bog(L, 144, 194, pads=(147, 175, 181, 187), sink=0.7); L.ground(153, 156, 3)   # an island to wait on for the log
+L.e("mover", 157, 3, w=3, axis="x", range=13, period=4.5)
+L.e("bee", 164, 7, range=2, axis="y", speed=1.4); L.e("bee", 184, 9.2, range=2, axis="x", speed=1.2)
+for x in (147, 153, 175, 181, 187): L.gem_row(x, x + 1, 4.2, 1)   # 10
+L.gem_row(158, 170, 4.6, 2)                                # 7
+L.e("moonShard", 170, 10)
+L.ground(195, 240, 3)
+L.e("checkpoint", 198, 3)
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+L.gem_row(199, 224, 4.2, 3)                                # 9
+L.e("goldenApple", 178, 9, index=1)
+# Victory lap
+L.e("spring", 243, 3)
+bog(L, 246, 266); glide(L, 245, 13, 5, step=4)             # 5
+L.e("goldenApple", 243.5, 17, index=2)
+L.ground(267, 288, 3)
+L.e("goal", 282, 3)
+top_up11(L, [(x + 0.5, 4.2) for x in range(268, 281)])
+L.save()
+
+# ---------------------------------------------------------------- 11-5 Firefly Night
+L = W11("w11-l5", "Firefly Night", "dark", 290)
+L.extra = {"dark": True}
+def lamp11(x, y=3): L.e("glowShroom", x, y, h=1.3)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+lamp11(8)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: fireflies fly ahead over the lily pads
+L.e("fireflies", 14, 5, path=[[14, 5], [22, 5], [28, 5], [34, 5], [40, 5], [48, 5]])
+bog(L, 18, 44, pads=(21, 27, 33, 39))
+for x in (21, 27, 33, 39): L.gem_row(x, x + 1, 4.2, 1)    # 8
+L.e("checkpoint", 50, 3); lamp11(56)
+L.e("rainbowGate", 68, 3)                                  # bubbles at 60-64
+L.gem_row(51, 58, 4.2, 2)                                  # 4
+# Develop: fireflies show the way up a ridge of ledges
+L.e("fireflies", 74, 5, path=[[74, 5], [80, 8], [87, 10], [94, 12], [101, 10], [108, 7], [116, 5]])
+bog(L, 76, 112)
+for x, y in ((78, 6), (85, 8), (92, 10), (99, 8), (106, 6)): L.fill(x, x + 2, y - 1, y - 1, '='); L.gem_row(x, x + 2, y + 0.8, 1)   # 15
+L.e("goldenApple", 93, 14, index=0)
+L.ground(113, 140, 3)
+L.e("checkpoint", 116, 3); lamp11(120); lamp11(132)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+L.gem_row(117, 126, 4.2, 2)                                # 5
+# Twist: a long dark bog with pads, a log and fireflies
+L.e("fireflies", 142, 5, path=[[142, 5], [148, 5], [154, 5], [166, 5], [176, 5], [182, 5], [188, 5], [196, 5]])
+bog(L, 144, 192, pads=(147, 175, 181, 187)); L.ground(153, 156, 3)   # an island to wait on for the log
+L.e("mover", 157, 3, w=3, axis="x", range=13, period=4.5)
+for x in (147, 153, 175, 181, 187): L.gem_row(x, x + 1, 4.2, 1)   # 10
+L.gem_row(158, 170, 4.6, 2)                                # 7
+L.e("moonShard", 170, 9)
+L.ground(193, 240, 3)
+L.e("checkpoint", 196, 3); lamp11(204); lamp11(220)
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+L.gem_row(197, 224, 4.2, 3)                                # 10
+L.e("goldenApple", 178, 9, index=1)
+# Victory lap
+L.e("fireflies", 241, 5, path=[[241, 5], [250, 9], [258, 9], [268, 5], [280, 5]])
+L.e("spring", 243, 3)
+bog(L, 246, 266, pads=(256,)); glide(L, 245, 13, 3, step=3.6)   # 3
+L.e("goldenApple", 243.5, 17, index=2)
+L.ground(267, 288, 3); lamp11(276)
+L.e("goal", 282, 3)
+top_up11(L, [(x + 0.5, 4.2) for x in range(268, 281)])
+L.save()
+
+# ---------------------------------------------------------------- 11-6 Dragonfly Flight (sky, like 6-6)
+L = W11("w11-sky", "Dragonfly Flight", "flight", 330, H=20)
+L.extra = {"flight": True, "noGates": True}
+L.fill(1, 12, 3, 7, '#')
+L.fill(13, 313, 2, 2, '~')                                 # soft clouds below (bouncy)
+L.fill(314, 328, 3, 5, '#')
+L.e("spawn", 4, 8); L.e("checkpoint", 4, 8)
+def pillar11(x, gc, gap=6.5, w=2):
+    a = int(round(gc - gap / 2))
+    L.fill(x, x + w - 1, 3, a - 1, '#')                    # a willow trunk
+    L.storm(x + w / 2, (gc + gap / 2 + 19) / 2, w=w + 0.4, h=19 - (gc + gap / 2))   # a rain cloud above
+L.gem_arc(14, 40, 8, 3, 10)                                # 10
+L.fill(48, 49, 3, 7, '#'); L.gem_arc(44, 53, 10, 2, 5)     # 5
+L.storm(62, 14.5, w=3, h=3); L.gem_row(58, 66, 8, 2)       # 5
+L.e("checkpoint", 72, 9, float=True)
+for x, gc in ((84, 9.5), (97, 10.5), (110, 9), (123, 10), (136, 9.5), (149, 10.5)):
+    pillar11(x, gc); L.gem_row(x - 1, x + 1, gc, 1)          # 18
+L.e("goldenApple", 129.5, 13.5, index=0)
+L.e("checkpoint", 162, 9.5, float=True)
+L.e("bee", 174, 9, range=2.5, axis="y", speed=1.6)
+L.gem_row(170, 178, 14, 2)                                 # 5
+L.storm(190, 6, w=2.6, h=3, range=2, axis="y", speed=2.2)
+L.storm(204, 14.8, w=2.6, h=3, range=2, axis="y", speed=2.2, phase=1.5)
+L.gem_row(186, 194, 12, 2); L.gem_row(200, 208, 8, 2)      # 10
+L.e("bee", 218, 13, range=1.5, axis="y", speed=1.4, phase=1)
+L.e("goldenApple", 218, 6, index=1)
+L.e("checkpoint", 232, 9.5, float=True)
+L.fill(244, 253, 3, 12, "#"); L.fill(245, 252, 4, 11, "."); L.fill(244, 244, 4, 11, "*"); L.fill(253, 253, 4, 11, "*")   # the willow arch
+L.e("moonShard", 248.5, 7.6)
+L.gem_ring(266, 9, 2.2, 8); L.gem_ring(280, 7.5, 2.2, 8); L.gem_ring(294, 10, 2.2, 8)   # 24
+L.e("goldenApple", 287, 13.8, index=2)
+L.e("goal", 322, 6)
+L.top_up([(300 + i * 1.2, 9 - i * 0.25) for i in range(12)] + [(16 + i * 2, 5) for i in range(20)])
+L.save()
+
+# ---------------------------------------------------------------- 11-7 Frog Chorus
+L = W11("w11-l6", "Frog Chorus", "rhythm", 345)
+L.extra = {"rhythm": {"bpm": 140, "x0": X0, "tilesPerBeat": B, "tune": "marsh"}, "noGates": True}
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(bx(0), bx(3), 4.2, 3)                            # 4
+def hop11(k, top=3, n=4, h=3.2): L.gem_arc(bx(k), bx(k + 2), top + 0.9, h, n)
+for k in (4, 8, 12):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop11(k)       # 12
+L.e("checkpoint", bx(17), 3)
+for k in (20, 28):
+    L.ground(bx(k) + 3, bx(k) + 5, 11)
+    L.gem_col(bx(k) + 2, 5, 10)                            # 6 each
+    L.gem_row(bx(k) + 3, bx(k) + 5, 11.8, 1)               # 3 each
+L.e("goldenApple", bx(28) + 4, 16, index=0)
+L.e("checkpoint", bx(35), 3)
+for k in (38, 46):
+    L.gap(bx(k) + 2, bx(k) + 10); L.fill(bx(k) + 2, bx(k) + 10, 0, 0, '~')
+    L.gem_arc(bx(k), bx(k) + 6, 3.9, 3.2, 3); glide(L, bx(k) + 7, 6.2, 2, step=3)   # 5 each
+L.e("checkpoint", bx(53), 3)
+for k in (56, 58, 60, 62):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop11(k, n=3)  # 12
+L.e("checkpoint", bx(67), 3)
+L.ground(bx(70) + 3, bx(70) + 5, 14)
+L.gem_col(bx(70) + 2, 5, 13)                               # 9
+L.gap(bx(70) + 6, bx(70) + 30); L.fill(bx(70) + 6, bx(70) + 30, 0, 0, '~'); glide(L, bx(70) + 6, 14.5, 7)   # 7
+L.e("moonShard", bx(70) + 4, 20)
+L.e("checkpoint", bx(84), 3)
+for k in (86, 88):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop11(k, n=3)  # 6
+L.ground(bx(92) + 3, bx(92) + 5, 11); L.gem_col(bx(92) + 2, 5, 10); L.gem_row(bx(92) + 3, bx(92) + 5, 11.8, 1)   # 9
+L.e("goldenApple", bx(96), 8, index=1)
+L.e("goldenApple", bx(58) + 4, 8.4, index=2)
+L.gem_row(bx(100), bx(108), 4.2, 3)
+L.e("goal", bx(110), 3)
+L.top_up([(bx(k) + 0.5, 4.2) for k in range(15, 20)] + [(bx(k) + 0.5, 4.2) for k in range(64, 70)] + [(bx(k) + 0.5, 4.2) for k in range(81, 86)])
+L.save()
+
+
+
+
+
+
+# ---------------------------------------------------------------- 11-8 Old Croaker
+L = W11("w11-boss", "Old Croaker", "boss", 40, H=20)
+L.want = 40
+L.extra = {"noGates": True, "boss": "frog"}
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.e("boss", 30, 3, kind="frog", x0=7, x1=39)
+L.fill(11, 14, 8, 8, '='); L.fill(32, 35, 8, 8, '=')      # two mossy logs
+L.gem_arc(8, 17, 4, 4, 8); L.gem_arc(18, 27, 4, 4, 8); L.gem_arc(28, 37, 4, 4, 8)   # 24
+L.gem_row(11, 14, 9.2, 1); L.gem_row(32, 35, 9.2, 1)       # 8
+L.gem_row(19, 26, 12, 1)                                   # 8
+L.e("goldenApple", 12.5, 12, index=0); L.e("goldenApple", 33.5, 12, index=1); L.e("goldenApple", 22.5, 14, index=2)
+L.e("goal", 22, 3, locked=True)
+L.save()

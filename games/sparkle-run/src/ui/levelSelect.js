@@ -88,6 +88,13 @@ SCENERY.moon = `<defs><linearGradient id="skyM" x1="0" y1="0" x2="0" y2="1"><sto
     <g fill="#fff8e0"><circle cx="80" cy="50" r="2.5"/><circle cx="160" cy="110" r="2"/><circle cx="260" cy="40" r="3"/><circle cx="380" cy="90" r="2"/><circle cx="470" cy="30" r="2.5"/><circle cx="560" cy="120" r="2"/><circle cx="640" cy="60" r="3"/><circle cx="700" cy="150" r="2"/><circle cx="930" cy="170" r="2.5"/><circle cx="330" cy="170" r="2"/></g>
     <g><rect x="560" y="200" width="90" height="70" fill="#6a6a9a"/><path d="M552 200a53 53 0 0 1 106 0z" fill="#d8dcf0"/><rect x="616" y="150" width="14" height="60" fill="#c9a050" transform="rotate(35 623 180)"/></g>
     <g fill="#2a3a5a"><ellipse cx="200" cy="470" rx="420" ry="230"/><ellipse cx="760" cy="480" rx="460" ry="240" fill="#34466a"/><ellipse cx="480" cy="520" rx="520" ry="230" fill="#2f405f"/></g>`;
+SCENERY.marsh = `<defs><linearGradient id="skyMa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a70"/><stop offset=".6" stop-color="#8a6aa0"/><stop offset="1" stop-color="#ffb98a"/></linearGradient></defs>
+    <rect width="1000" height="420" fill="url(#skyMa)"/>
+    <circle cx="180" cy="90" r="34" fill="#fff2c8" opacity=".7"/>
+    <g fill="#fff27a"><circle cx="300" cy="200" r="3"/><circle cx="420" cy="160" r="2.5"/><circle cx="520" cy="230" r="3"/><circle cx="640" cy="180" r="2.5"/><circle cx="760" cy="220" r="3"/><circle cx="860" cy="150" r="2.5"/></g>
+    <g fill="#3f6a4a"><ellipse cx="120" cy="250" rx="70" ry="60"/><ellipse cx="880" cy="240" rx="80" ry="70"/><rect x="114" y="250" width="12" height="80" fill="#4a3a2a"/><rect x="874" y="240" width="12" height="90" fill="#4a3a2a"/></g>
+    <g fill="#3a6a5a"><ellipse cx="500" cy="440" rx="560" ry="150"/></g><g fill="#4a8a6a" opacity=".7"><ellipse cx="500" cy="380" rx="420" ry="40"/></g>
+    <g fill="#5fbf4a"><ellipse cx="300" cy="380" rx="30" ry="9"/><ellipse cx="460" cy="372" rx="26" ry="8"/><ellipse cx="640" cy="384" rx="32" ry="9"/></g>`;
 const DARK_MAP = { cave: true, woods: true, moon: true };
 
 export function initLevelSelect(h) {
@@ -99,7 +106,7 @@ export function initLevelSelect(h) {
   const draw = () => {
     const w = WORLDS[wi];
     box.querySelector('.wname').textContent = `World ${w.n} · ${w.name}`;
-    box.querySelector('.sub').textContent = (mode === 'math' ? 'Rainbow Gates' : 'Adventure') + (w.ability ? ` · new: ${w.ability}` : '') + (w.n >= 6 ? ` · friends found ${WORLDS.filter(x => x.friend && x.levels.some(l => l.boss && progress[l.id]?.done)).length} of 5` : ` · rainbow pieces ${Math.min(4, rainbowPieces())} of 4`);
+    box.querySelector('.sub').textContent = (mode === 'math' ? 'Rainbow Gates' : 'Adventure') + (w.ability ? ` · new: ${w.ability}` : '') + (w.n >= 11 ? ` · moonbeams ${WORLDS.filter(x => x.moonbeam && x.levels.some(l => l.boss && progress[l.id]?.done)).length} of 5` : w.n >= 6 ? ` · friends found ${WORLDS.filter(x => x.friend && x.levels.some(l => l.boss && progress[l.id]?.done)).length} of 5` : ` · rainbow pieces ${Math.min(4, rainbowPieces())} of 4`);
     box.querySelector('.prev').disabled = wi === 0;
     box.querySelector('.next').disabled = wi === WORLDS.length - 1;
     const nodes = [...(w.practice ? [w.practice] : []), ...w.levels];

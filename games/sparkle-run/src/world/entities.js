@@ -90,6 +90,20 @@ export function buildEntities(level, gradient, scene) {
       }
       ent.rings = rings; ent.h = h; ent.w = w;
       ent.box = [e.x + 0.15, e.y + 0.3, e.x + w - 0.15, e.y + h];
+    } else if (e.type === 'lily') {      // Firefly Marsh: a lily pad on the bog. Stand still too long and it sinks
+      const w = e.w ?? 2;
+      g.position.set(e.x + w / 2, e.y, 0);
+      const pad = new THREE.Mesh(new THREE.CylinderGeometry(w / 2 + 0.15, w / 2 + 0.1, 0.14, 20, 1, false, 0.3, Math.PI * 2 - 0.6), toon('#5fbf4a', { roughness: 0.6 }));
+      pad.position.y = -0.07; pad.scale.z = 0.75;
+      const fl = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), toon('#ffb3d9')); fl.position.set(w / 4, 0.1, 0.3);
+      g.add(pad, fl); ent.pad = g; ent.tx = e.x; ent.ty = e.y - 1; ent.w = w; ent.state = 'up'; ent.t = 0; ent.placed = false;
+    } else if (e.type === 'bog') {       // Firefly Marsh: murky water over a pit (falling in = a poof)
+      const w = e.w;
+      const front = new THREE.Mesh(new THREE.PlaneGeometry(w, 4), new THREE.MeshStandardMaterial({ color: '#3a6a4a', transparent: true, opacity: 0.8, roughness: 0.2 }));
+      front.position.set(e.x + w / 2, e.y - 2, 1.42);
+      const surf = new THREE.Mesh(new THREE.PlaneGeometry(w, 6), new THREE.MeshStandardMaterial({ color: '#4a8a5a', transparent: true, opacity: 0.85, roughness: 0.15, metalness: 0.2 }));
+      surf.rotation.x = -Math.PI / 2; surf.position.set(e.x + w / 2, e.y - 0.25, -1.5);
+      scene.add(front, surf); ent.front = front;
     } else if (e.type === 'starStep') {  // Moonrise Observatory: a starlight ledge that is only there while Sparklemane's horn is close
       const w = e.w ?? 3;
       g.position.set(e.x + w / 2, e.y, 0);
@@ -218,6 +232,17 @@ export function stepEntities(list, p, dt, emit) {
       }
     } else if (e.type === 'updraft') {
       if (!p.grounded && !p.rail && overlap(p, e.box)) p.draft = 2;
+    } else if (e.type === 'lily') {
+      if (!e.placed) { for (let x = e.tx; x < e.tx + e.w; x++) p.world.set(x, e.ty, ONEWAY); e.placed = true; }
+      const on = p.grounded && Math.abs(p.y - (e.ty + 1)) < 0.1 && p.x + p.hw > e.tx && p.x - p.hw < e.tx + e.w;
+      e.t += dt;
+      if (e.state === 'up') { if (on) { e.state = 'wobble'; e.t = 0; } }
+      else if (e.state === 'wobble') { if (e.t > (e.sink ?? 1.0)) { e.state = 'down'; e.t = 0; for (let x = e.tx; x < e.tx + e.w; x++) p.world.set(x, e.ty, EMPTY); emit('lilySink', { x: e.tx + e.w / 2, y: e.ty + 1 }); } }
+      else if (e.state === 'down') { if (e.t > 2.2) { e.state = 'up'; e.t = 0; for (let x = e.tx; x < e.tx + e.w; x++) p.world.set(x, e.ty, ONEWAY); } }
+      const dip = e.state === 'wobble' ? -0.05 - e.t * 0.12 : e.state === 'down' ? -1.2 : 0;
+      e.pad.position.y += ((e.ty + 1 + dip) - e.pad.position.y) * Math.min(1, dt * 10);
+      e.pad.rotation.z = e.state === 'wobble' ? Math.sin(e.t * 30) * 0.05 : 0;
+      e.pad.visible = !(e.state === 'down' && e.t < 1.8);
     } else if (e.type === 'starStep') {
       const cx = e.tx + e.w / 2;
       const near = Math.abs(p.x - cx) < e.w / 2 + 3.2 && p.y > e.ty - 5 && p.y < e.ty + 6;

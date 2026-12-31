@@ -6,7 +6,7 @@ fully offline on iPhone in landscape once it has been opened once.
 
 The unicorn is called **Sparklemane**.
 
-**Current stage:** ten worlds of eight stops each (Act 1 is complete: the rainbow is restored; Act 2 has begun), picked from a **world map**,
+**Current stage:** eleven worlds of eight stops each (Act 1 is complete: the rainbow is restored; Act 2 has begun), picked from a **world map**,
 with a story that runs through them. The plan for all 20 worlds is in
 [ROADMAP.md](ROADMAP.md).
 
@@ -376,6 +376,27 @@ the Moon. Act 3 (gathering moonlight) starts after this world.
 | 10-7 Moonlight Waltz | **Rhythm run** | As in 6-7 |
 | 10-8 Duskwing | **Boss**: a big night moth. Like King Grumblecloud it floats, sprinkles sleepy moon dust (stay out from under it), gets tired and sinks low: hop on its head. 3 hops. | Apples on the two ledges and above the boss |
 
+## World 11: Firefly Marsh (Act 3 begins)
+
+Act 3 is about gathering five **moonbeams** to relight the Moon; each Act 3
+boss gives one. A warm dusk over the marsh with willows and fireflies. The pits
+are murky **bog water** (falling in is a poof). **Lily pads** float on the bog:
+stand still on one for a second and it sinks, then comes back. **Floating logs**
+drift across, and small mossy islands give you a safe spot to wait for them.
+In the dark, **fireflies** wait for Sparklemane, then fly ahead to the next spot
+and light the way.
+
+| Level | New idea | Secrets |
+|---|---|---|
+| 11-1 Lily Pond | **Lily pads**: close together, further apart with a mossy log, quick-sinking pads | Apples on the mossy log, over the quick pads and above the spring; the moon shard above the quick pads |
+| 11-2 Reed Ridge | **Reeds** (brambles), ledges above the bog, a high ridge with logs and one pad | Apples above the ledges, above the first log and above the spring; the moon shard above the pad |
+| 11-3 Willow Hollow | **Floating logs**, a willow wall to wall-kick, logs and an island in turn | Apples on top of the willow, above the island and above the spring; the moon shard above the second log |
+| 11-4 Buzzing Bog | **Bees and toadstools**: bees high over the pads, bouncy toadstools, quick pads with a log | Apples between the toadstools, over the pads and above the spring; the moon shard above the log |
+| 11-5 Firefly Night | **Dark**: fireflies lead over the pads, up a ridge of ledges and across a long bog | Apples above the top ledge, over the pads and above the spring; the moon shard above the log |
+| 11-6 Dragonfly Flight | **Sky level** with willow trunks, clouds and bees | As in 6-6 |
+| 11-7 Frog Chorus | **Rhythm run** | As in 6-7 |
+| 11-8 Old Croaker | **Boss**: a big grumpy frog. Like Captain Pinch it hops toward you and seed pods roll out: run when it crouches, jump the pods, hop on its head when it is tired. 3 hops. | Apples on the two logs and above the boss |
+
 ## The Practice field (sandbox)
 
 Left to right, each section tests one thing:
@@ -439,6 +460,7 @@ levels/w7-*.json         World 7 (Frosty Peaks)
 levels/w8-*.json         World 8 (Bubble Lagoon)
 levels/w9-*.json         World 9 (Tinker Gardens)
 levels/w10-*.json        World 10 (Moonrise Observatory)
+levels/w11-*.json        World 11 (Firefly Marsh)
 tools/make_levels.py     builds the level files
 src/main.js              boot and game loop (fixed 60 Hz physics, interpolated drawing)
 src/tuning.js            every movement number, plus the debug panel slider ranges
@@ -473,7 +495,7 @@ src/ui/                  rotate overlay, tuning panel, menus, world map, story c
 4. ~~Math Mode~~ first pass done: Rainbow Gates with bubbles, hints, spaced repetition, grown-ups screen. Still to come: other gate types (stepping stones, missing factor, treasure chest, finale), number-pad answers, speedy star
 5. Offline packaging: manifest, service worker and icons are in; only the airplane-mode check on a phone is left
 6. ~~World 1 levels and rhythm run~~ done, ~~world map~~ done. Still to come: save slots, wardrobe, level editor, Night versions (the moon shards)
-7. ~~World 2~~ done, with wings instead of the dash, a sky level and a boss in each world, and the story. ~~World 3~~, ~~World 4~~ and ~~World 5~~, ~~World 6~~, ~~World 7~~, ~~World 8~~, ~~World 9~~ and ~~World 10~~ done (glide, updrafts, wall-kick, Pip, horn shine, the Grumble Storm, wind, ice, horn stomp, swimming, bubbles, gears, switches, star steps, telescopes). Acts 1 and 2 are complete. Still to come: Worlds 11–20 as laid out in ROADMAP.md, Wish Stars, Night versions, Herd Replay
+7. ~~World 2~~ done, with wings instead of the dash, a sky level and a boss in each world, and the story. ~~World 3~~, ~~World 4~~ and ~~World 5~~, ~~World 6~~, ~~World 7~~, ~~World 8~~, ~~World 9~~, ~~World 10~~ and ~~World 11~~ done (glide, updrafts, wall-kick, Pip, horn shine, the Grumble Storm, wind, ice, horn stomp, swimming, bubbles, gears, switches, star steps, telescopes, lily pads, fireflies). Acts 1 and 2 are complete. Still to come: Worlds 12–20 as laid out in ROADMAP.md, Wish Stars, Night versions, Herd Replay
 8. Polish: music, juice, performance pass on a real iPhone
 
 Still open from the handover: whether to add same-device co-op later.

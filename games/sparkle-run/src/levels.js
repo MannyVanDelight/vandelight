@@ -138,6 +138,19 @@ export const WORLDS = [
       { id: 'w10-boss', name: 'Duskwing', blurb: 'Free Stella', node: [915, 175], boss: true },
     ],
   },
+  {
+    n: 11, name: 'Firefly Marsh', theme: 'marsh', ability: 'Lily pads and fireflies', abilityHint: 'Lily pads sink if you stand still on them, so keep hopping. In the dark, the fireflies fly ahead and show the way.', moonbeam: true,
+    levels: [
+      { id: 'w11-l1', name: 'Lily Pond', blurb: 'Hop, hop, hop', node: [75, 300] },
+      { id: 'w11-l2', name: 'Reed Ridge', blurb: 'Mind the reeds', node: [195, 185] },
+      { id: 'w11-l3', name: 'Willow Hollow', blurb: 'Ride the logs', node: [315, 300] },
+      { id: 'w11-l4', name: 'Buzzing Bog', blurb: 'Bees and toadstools', node: [435, 185] },
+      { id: 'w11-l5', name: 'Firefly Night', blurb: 'Follow the lights', node: [555, 300] },
+      { id: 'w11-sky', name: 'Dragonfly Flight', blurb: 'Fly!', node: [675, 185], sky: true },
+      { id: 'w11-l6', name: 'Frog Chorus', blurb: 'Run to the music', node: [795, 300], beat: true },
+      { id: 'w11-boss', name: 'Old Croaker', blurb: 'Win a moonbeam', node: [915, 175], boss: true },
+    ],
+  },
 ];
 export const CHAIN = WORLDS.flatMap(w => w.levels);
 export const ALL_LEVELS = [PRACTICE, ...CHAIN];
