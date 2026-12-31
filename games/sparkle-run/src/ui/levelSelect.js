@@ -134,7 +134,14 @@ SCENERY.toybox = `<defs><linearGradient id="skyTb" x1="0" y1="0" x2="0" y2="1"><
     <g><rect x="80" y="200" width="70" height="70" fill="#c88aff"/><rect x="150" y="215" width="55" height="55" fill="#ff6a6a"/><rect x="105" y="145" width="55" height="55" fill="#ffd04a"/></g>
     <circle cx="520" cy="230" r="40" fill="#4ab0ff"/><path d="M480 230 a40 40 0 0 1 80 0" fill="#ffffff" opacity=".8"/>
     <g fill="#ffd8a0"><ellipse cx="180" cy="470" rx="420" ry="180"/><ellipse cx="820" cy="480" rx="420" ry="180" fill="#ffe0b8"/></g>`;
-const DARK_MAP = { cave: true, woods: true, moon: true, manor: true };
+SCENERY.starlight = `<defs><linearGradient id="skySl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e0e3a"/><stop offset=".6" stop-color="#3a3a8a"/><stop offset="1" stop-color="#9a8ae0"/></linearGradient></defs>
+    <rect width="1000" height="420" fill="url(#skySl)"/>
+    <g fill="#fff8c0"><circle cx="90" cy="50" r="2.5"/><circle cx="260" cy="90" r="2"/><circle cx="430" cy="40" r="3"/><circle cx="610" cy="110" r="2"/><circle cx="900" cy="60" r="2.5"/><circle cx="350" cy="150" r="2"/></g>
+    <circle cx="300" cy="110" r="46" fill="#ff9fd0"/><ellipse cx="300" cy="110" rx="80" ry="14" fill="none" stroke="#ffe0f4" stroke-width="6" opacity=".8"/>
+    <circle cx="760" cy="90" r="24" fill="#9fe8d8"/>
+    <g fill="#fff27a"><path d="M560 200 l6 14 15 1 -12 9 4 15 -13 -8 -13 8 4 -15 -12 -9 15 -1z"/><path d="M660 170 l4 9 10 1 -8 6 3 10 -9 -6 -9 6 3 -10 -8 -6 10 -1z"/></g>
+    <g fill="#3a4a8a"><ellipse cx="180" cy="470" rx="420" ry="190"/><ellipse cx="820" cy="480" rx="420" ry="190" fill="#44559a"/></g>`;
+const DARK_MAP = { cave: true, woods: true, moon: true, manor: true, starlight: true };
 
 export function initLevelSelect(h) {
   const box = document.getElementById('levels');

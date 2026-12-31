@@ -6,7 +6,7 @@ fully offline on iPhone in landscape once it has been opened once.
 
 The unicorn is called **Sparklemane**.
 
-**Current stage:** seventeen worlds of eight stops each (Acts 1, 2 and 3 are complete: the rainbow and the Moon are restored; Act 4 has begun), picked from a **world map**,
+**Current stage:** eighteen worlds of eight stops each (Acts 1, 2 and 3 are complete: the rainbow and the Moon are restored; Act 4 has begun), picked from a **world map**,
 with a story that runs through them. The plan for all 20 worlds is in
 [ROADMAP.md](ROADMAP.md).
 
@@ -522,6 +522,27 @@ brambles.
 | 17-7 Music Box | **Rhythm run** | As in 6-7 |
 | 17-8 Teddy Tumble | **Boss**: a big wind-up teddy bear with a key in his back. Like Big Bonbon he hops toward you and marbles roll out; jump them, and when his key stops turning he is tired: hop on his head. 3 hops. | Apples on the toy shelves and above the boss |
 
+## World 18: Starlight Garden
+
+A deep blue night garden in space: a starfield, pastel planets (one with a
+ring), glowing teal moss and shining flowers. In the platform levels
+**gravity is light**: jumps go about 4.6 tiles high and 8–9 tiles far, and
+falling is slow. **Hop stars** float in the air: touch a golden star while
+in the air for a fresh, full jump (and your wing flaps back); it comes back
+after a moment. A chain of stars is spaced about one hop apart. Star-thistles
+are brambles.
+
+| Level | New idea | Secrets |
+|---|---|---|
+| 18-1 Moon Jumps | **Low gravity**: wide gaps and tall steps, a chain of **hop stars** over a chasm, stars over thistles | Apples above the star chain, above the thistles and above the spring; the moon shard above the thistle stars |
+| 18-2 Star Hopping | One star, then two over gaps; a star stair up to a high garden; a long up-and-down star chain | Apples in the high garden, above the chain and above the spring; the moon shard above the chain |
+| 18-3 Comet Trail | Floating crystal islands, moving crystal plates with a star between, crumbly star clouds and stars over thistles | Apples above the star, above the first cloud and above the spring; the moon shard above the middle cloud |
+| 18-4 Moonflower Spires | Leaping between tall spires, a slow wall-kick up a narrow chimney, stars between spires over the void | Apples on the tallest spire, above the second star and above the spring; the moon shard above the middle spire |
+| 18-5 Twilight Bloom | **Dark**: floaty gaps, stars over a chasm, crystal doors, a star stair up to a hidden balcony | Apples above the stars, on the balcony and near the exit; the moon shard on the balcony |
+| 18-6 Shooting Stars | **Sky level** with crystal spires, clouds and bees | As in 6-6 |
+| 18-7 Star Song | **Rhythm run** (normal gravity) | As in 6-7 |
+| 18-8 Nebula the Star Whale | **Boss**: a round little sky whale with star freckles. Like King Grumblecloud it floats above and sprinkles falling stars; stay out from under them, and when it gets tired and floats low, hop on its head. 3 hops. | Apples on the crystal ledges and above the boss |
+
 ## The Practice field (sandbox)
 
 Left to right, each section tests one thing:
@@ -592,6 +613,7 @@ levels/w14-*.json        World 14 (Sleepy Ghost Manor)
 levels/w15-*.json        World 15 (Silver Lake)
 levels/w16-*.json        World 16 (Dreamy Clouds)
 levels/w17-*.json        World 17 (Toybox Tower)
+levels/w18-*.json        World 18 (Starlight Garden)
 tools/make_levels.py     builds the level files
 src/main.js              boot and game loop (fixed 60 Hz physics, interpolated drawing)
 src/tuning.js            every movement number, plus the debug panel slider ranges
@@ -626,7 +648,7 @@ src/ui/                  rotate overlay, tuning panel, menus, world map, story c
 4. ~~Math Mode~~ first pass done: Rainbow Gates with bubbles, hints, spaced repetition, grown-ups screen. Still to come: other gate types (stepping stones, missing factor, treasure chest, finale), number-pad answers, speedy star
 5. Offline packaging: manifest, service worker and icons are in; only the airplane-mode check on a phone is left
 6. ~~World 1 levels and rhythm run~~ done, ~~world map~~ done. Still to come: save slots, wardrobe, level editor, Night versions (the moon shards)
-7. ~~World 2~~ done, with wings instead of the dash, a sky level and a boss in each world, and the story. ~~World 3~~, ~~World 4~~ and ~~World 5~~, ~~World 6~~, ~~World 7~~, ~~World 8~~, ~~World 9~~, ~~World 10~~, ~~World 11~~, ~~World 12~~, ~~World 13~~, ~~World 14~~, ~~World 15~~, ~~World 16~~ and ~~World 17~~ done (glide, updrafts, wall-kick, Pip, horn shine, the Grumble Storm, wind, ice, horn stomp, swimming, bubbles, gears, switches, star steps, telescopes, lily pads, fireflies, sand slides, sinking sand, steam geysers, friendly ghosts, see-through walls, magic mirrors, gravity flip, wind-up toys, jack-in-the-boxes). Acts 1, 2 and 3 are complete. Still to come: Worlds 18–20 as laid out in ROADMAP.md, Wish Stars, Night versions, Herd Replay
+7. ~~World 2~~ done, with wings instead of the dash, a sky level and a boss in each world, and the story. ~~World 3~~, ~~World 4~~ and ~~World 5~~, ~~World 6~~, ~~World 7~~, ~~World 8~~, ~~World 9~~, ~~World 10~~, ~~World 11~~, ~~World 12~~, ~~World 13~~, ~~World 14~~, ~~World 15~~, ~~World 16~~, ~~World 17~~ and ~~World 18~~ done (glide, updrafts, wall-kick, Pip, horn shine, the Grumble Storm, wind, ice, horn stomp, swimming, bubbles, gears, switches, star steps, telescopes, lily pads, fireflies, sand slides, sinking sand, steam geysers, friendly ghosts, see-through walls, magic mirrors, gravity flip, wind-up toys, jack-in-the-boxes, low gravity, hop stars). Acts 1, 2 and 3 are complete. Still to come: Worlds 19–20 as laid out in ROADMAP.md, Wish Stars, Night versions, Herd Replay
 8. Polish: music, juice, performance pass on a real iPhone
 
 Still open from the handover: whether to add same-device co-op later.

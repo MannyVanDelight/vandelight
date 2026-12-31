@@ -229,6 +229,19 @@ export const WORLDS = [
       { id: 'w17-boss', name: 'Teddy Tumble', blurb: 'Win a friendship star', node: [915, 175], boss: true },
     ],
   },
+  {
+    n: 18, name: 'Starlight Garden', theme: 'starlight', ability: 'Low gravity and hop stars', abilityHint: 'Gravity is light here: you jump higher and float down slowly. Touch a golden star in the air for a fresh jump, and hop from star to star!', star: true,
+    levels: [
+      { id: 'w18-l1', name: 'Moon Jumps', blurb: 'Floaty and far', node: [75, 300] },
+      { id: 'w18-l2', name: 'Star Hopping', blurb: 'Star to star', node: [195, 185] },
+      { id: 'w18-l3', name: 'Comet Trail', blurb: 'Islands in the sky', node: [315, 300] },
+      { id: 'w18-l4', name: 'Moonflower Spires', blurb: 'Up the tall spires', node: [435, 185] },
+      { id: 'w18-l5', name: 'Twilight Bloom', blurb: 'Glowing in the dark', node: [555, 300] },
+      { id: 'w18-sky', name: 'Shooting Stars', blurb: 'Fly!', node: [675, 185], sky: true },
+      { id: 'w18-l6', name: 'Star Song', blurb: 'Run to the music', node: [795, 300], beat: true },
+      { id: 'w18-boss', name: 'Nebula the Star Whale', blurb: 'Win a friendship star', node: [915, 175], boss: true },
+    ],
+  },
 ];
 export const CHAIN = WORLDS.flatMap(w => w.levels);
 export const ALL_LEVELS = [PRACTICE, ...CHAIN];

@@ -90,6 +90,15 @@ export function buildEntities(level, gradient, scene) {
       }
       ent.rings = rings; ent.h = h; ent.w = w;
       ent.box = [e.x + 0.15, e.y + 0.3, e.x + w - 0.15, e.y + h];
+    } else if (e.type === 'hopStar') {   // Starlight Garden: a floating star. Touch it in the air for a fresh jump (it comes back soon)
+      const shape = new THREE.Shape();
+      for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 0.22 : 0.5; i ? shape.lineTo(Math.cos(a) * r, Math.sin(a) * r) : shape.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
+      const star = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 0.18, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.05, bevelSegments: 1 }), new THREE.MeshStandardMaterial({ color: '#fff27a', emissive: '#ffcc33', emissiveIntensity: 0.7, roughness: 0.3 }));
+      star.position.z = -0.12;
+      const halo = new THREE.Mesh(new THREE.CircleGeometry(0.85, 20), new THREE.MeshBasicMaterial({ color: '#fff8c0', transparent: true, opacity: 0.25, depthWrite: false }));
+      halo.position.z = -0.2;
+      g.add(halo, star); g.position.set(e.x + 0.5, e.y + 0.5, 0.2);
+      ent.star = star; ent.halo = halo; ent.cx = e.x + 0.5; ent.cy = e.y + 0.5; ent.wait = 0;
     } else if (e.type === 'jack') {      // Toybox Tower: a jack-in-the-box. Stand on its lid: every few seconds it pops and throws you high
       const box = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.0, 1.2), toon('#ff6a8a', { roughness: 0.5 }));
       box.position.y = -0.5;
@@ -316,6 +325,15 @@ export function stepEntities(list, p, dt, emit) {
       }
     } else if (e.type === 'updraft') {
       if (!p.grounded && !p.rail && overlap(p, e.box)) p.draft = 2;
+    } else if (e.type === 'hopStar') {
+      e.t += dt;
+      if (e.wait > 0) { e.wait -= dt; e.mesh.visible = e.wait < 0.4 ? Math.floor(e.wait * 20) % 2 === 0 : false; if (e.wait <= 0) e.mesh.visible = true; continue; }
+      e.star.rotation.y = e.t * 2; e.halo.material.opacity = 0.22 + Math.sin(e.t * 4) * 0.08;
+      if (!p.dead && !p.grounded && Math.abs(p.x - e.cx) < p.hw + 0.55 && p.y < e.cy + 0.6 && p.y + p.h > e.cy - 0.6) {
+        p.doJump(derived().jumpVelocity * 0.95, 'hopStar'); p.rising = false; p.refillWings('star');   // (a full boost: no need to hold Jump)
+        e.wait = 2.5; e.mesh.visible = false;
+        emit('hopStar', { x: e.cx, y: e.cy });
+      }
     } else if (e.type === 'jack') {
       const period = e.period ?? 3, on = e.on ?? 0.6;
       e.t += dt;

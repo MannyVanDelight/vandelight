@@ -31,6 +31,7 @@ export class Player {
     this.slideT = 0; this.slideDir = 1;   // Starsand Desert: on a sand slide (set by the slide object)
     this.sandT = 0; this.sandStill = 0;   // Starsand Desert: in sinking sand, and how long standing still in it
     this.flip = false;       // Dreamy Clouds: gravity is upside down (set by the dream orbs)
+    this.lowGrav = 1;        // Starlight Garden: gravity multiplier for the whole level (main.js sets it)
     this.reset(spawn.x, spawn.y);
   }
 
@@ -304,6 +305,7 @@ export class Player {
       if (input.jumpHeld && Math.abs(this.vy) < tuning.apexThreshold) g = d.gravity * tuning.apexHang;
       if (this.flying && !this.grounded) g = d.flightGravity;
       if (this.swimming) g = d.gravity * 0.22;
+      if (!this.flying && !this.swimming) g *= this.lowGrav;   // (Starlight Garden: floaty jumps)
       this.vy -= g * dt;
       if (this.swimming && this.vy > 0) this.vy *= Math.max(0, 1 - dt * 1.0);   // water slows a stroke
       if (this.swimming && input.jumpHeld) this.vy += g * dt * 0.85;            // holding Jump: you float
@@ -317,7 +319,7 @@ export class Player {
       } else this.draft = 0;
 
       // ---- Fall caps: wall slide, glide ----
-      let maxFall = this.flying ? tuning.flightMaxFall : tuning.maxFallSpeed;
+      let maxFall = this.flying ? tuning.flightMaxFall : tuning.maxFallSpeed * (this.lowGrav < 1 ? 0.7 : 1);
       this.sliding = (toggles.wallKick || this.canWallKick) && !this.flying && !this.grounded && this.vy < 0 &&
                      this.wallDir !== 0 && moveX === this.wallDir;
       if (this.sliding) maxFall = tuning.maxFallSpeed * tuning.wallSlide;
@@ -399,7 +401,7 @@ export class Player {
   }
 
   doJump(v, kind) {
-    this.vy = v;
+    this.vy = this.lowGrav < 1 ? v * 0.85 : v;   // (low gravity: a softer push still goes higher)
     this.grounded = false; this.coyote = 0; this.buffer = 0;
     this.rising = true; this.pendingCut = false; this.jumpHeldTime = 0;
     this.emit(kind, { x: this.x, y: this.y, how: this.lastJump });

@@ -47,6 +47,10 @@ export const BOSS_STORY = {
     { title: 'Into the Whispering Woods', text: 'The last piece fell into the Whispering Woods, where the trees grow tall and the paths are dark. A little star-owl called Pip will light the way.', art: { lit: 3, broken: true, storm: true } },
     { title: 'Wall-kick!', text: 'Sparklemane can now kick off walls: jump at a wall and press Jump again to bounce off it and climb higher.', art: { lit: 3, broken: true, unicorn: true } },
   ],
+  'w18-boss': [
+    { title: 'Nebula sings', text: 'The star whale gives a long, happy song that echoes across the sky. “You came all this way just to play with me?” A third friendship star twinkles out of its spout.', art: { lit: 4, night: true, unicorn: true } },
+    { title: 'Three friendship stars', text: '“Gloom lives in the eye of the old storm,” Nebula whispers. “It is dark and windy there. But I think Gloom is waiting for somebody to come.” One more star to find, in Storm’s Eye…', art: { lit: 4, night: true, storm: true } },
+  ],
   'w17-boss': [
     { title: 'Teddy Tumble giggles', text: '“Wheee! Nobody has wound me up in years!” Teddy Tumble does a happy little spin, and out of his tummy pocket comes a second friendship star.', art: { lit: 4, unicorn: true } },
     { title: 'Two friendship stars', text: '“Gloom used to watch us play from the window,” says Teddy. “But they were too shy to come in.” Beyond the tower, the sky sparkles: the Starlight Garden, where everything floats…', art: { lit: 4 } },

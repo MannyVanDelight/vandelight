@@ -44,6 +44,13 @@ export const THEMES = {
     pebbles: ['#ffe066', '#b9a2ff', '#ffffff'], chasm: ['#7a6ab0', '#1d1538'], bramble: '#6a3f8f',
     light: { hemi: 0.75, sun: 1.1, fill: 1.0, rim: 1.2, bg: '#8f7fc8', ground: '#d9cdf0' },
   },
+  // Starlight Garden: pale blue moon rock, glowing teal moss, flowers that shine
+  starlight: {
+    earth: { h: 0.65, hd: 0.03, s: 0.25, l: 0.55 }, strata: 0.05, grass: { h: 0.47, s: 0.6, l: 0.55 }, drip: '#5ae0d0', tuft: '#8af0e0',
+    flowers: ['#fff27a', '#ff9fe0', '#9fe0ff', '#ffffff'], flowerGlow: 1.0, shroom: '#9fe0ff', shroomGlow: 1.0,
+    pebbles: ['#c8d8ff', '#e0e8ff', '#9fb0e0'], chasm: ['#2a2a6a', '#05051a'], bramble: '#8a6ad8',
+    light: { hemi: 0.75, sun: 0.9, fill: 1.0, rim: 1.4, bg: '#3a3a8a', ground: '#5a6ab0' },
+  },
   // Toybox Tower: warm wooden floorboards with a bright teal rug on top, little toys for flowers
   toybox: {
     earth: { h: 0.08, hd: 0.02, s: 0.45, l: 0.55 }, strata: 0.06, grass: { h: 0.48, s: 0.55, l: 0.55 }, drip: '#4ac8c0', tuft: '#6ad8d0',
@@ -357,6 +364,9 @@ const SKIES = {
   // Rainbow Castle: above the clouds, under the Grumble Storm; towers just behind the path
   castle: { top: '#3d3478', mid: '#8f7fc8', horizon: '#ffd6ec', fog: '#b9a8e0', fogNear: 40, fogFar: 200, mtn: ['#ffffff', '#f4ecff'], cap: '#ffffff',
     hills: ['#ffffff', '#f4ecff'], trees: ['#ff9fd6', '#b9a2ff'], trunk: '#ffffff', bush: ['#ffffff', '#f4ecff'], towers: true, sun: false, cloud: '#8a80b8', noCastle: true, stormSky: true },
+  // Starlight Garden: deep space blue, a starfield, pastel planets with rings, glowing flower trees
+  starlight: { top: '#0e0e3a', mid: '#3a3a8a', horizon: '#9a8ae0', fog: '#3a3a7a', fogNear: 40, fogFar: 200, mtn: ['#3a3a7a', '#44448a'], cap: '#c8d8ff',
+    hills: ['#3a4a8a', '#44559a'], trees: ['#ff9fe0', '#9fe0ff', '#fff27a'], trunk: '#c8d8ff', bush: ['#3a4a8a', '#4a5aa0'], starfield: true, planets: true, sun: false, cloud: '#8a8ad8', noCastle: true },
   // Toybox Tower: a warm nursery sky, giant toy blocks, a ball and the block tower behind
   toybox: { top: '#6ab0ff', mid: '#ffd8a8', horizon: '#fff4d8', fog: '#ffe8c8', mtn: ['#ffb8a0', '#ffc8b0'], cap: '#fff4e0',
     hills: ['#ffd8a0', '#ffe0b8'], trees: ['#ff8a8a', '#8ad0ff', '#ffe08a'], trunk: '#c8a070', bush: ['#ffd8a0', '#ffe8c0'], toys: true, noCastle: true },
@@ -552,6 +562,12 @@ export function buildBackdrop(scene, level) {
     const scope = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 1.1, 8, 10), m('#c9a050'));
     base.position.set(W * 0.75, 3, -45); dome.position.set(W * 0.75, 6, -45); scope.position.set(W * 0.75 + 2, 10, -45); scope.rotation.z = -0.7;
     group.add(base, dome, scope);
+  }
+  // Starlight Garden: two pastel planets, one with a ring
+  if (P.planets) {
+    const pl = new THREE.Mesh(new THREE.SphereGeometry(14, 24, 18), new THREE.MeshBasicMaterial({ color: '#ff9fd0', fog: false })); pl.position.set(W * 0.3, 40, -170); group.add(pl);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(22, 1.6, 4, 48), new THREE.MeshBasicMaterial({ color: '#ffe0f4', fog: false, transparent: true, opacity: 0.7 })); ring.position.copy(pl.position); ring.rotation.x = 1.25; ring.rotation.y = 0.3; group.add(ring);
+    const p2 = new THREE.Mesh(new THREE.SphereGeometry(7, 20, 14), new THREE.MeshBasicMaterial({ color: '#9fe8d8', fog: false })); p2.position.set(W * 0.75, 52, -160); group.add(p2);
   }
   // Toybox Tower: giant toy blocks, a beach ball and the tall block tower far behind
   if (P.toys) {
