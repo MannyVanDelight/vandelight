@@ -111,4 +111,9 @@ Unfinished work goes here so the next session can pick it up.
 
 - Foreshadowing: done for the castle (it comes closer each world, with the Grumble Storm over it). Still open: cave paintings in World 2, a hint line from each boss, the moon-shard note on the map.
 - Rainbow Gates "stepping stones" (planned from World 5 on): not built yet. World 5 still uses the number pick.
-- Freed friends are only in the story cards so far; they don't appear at the castle or in levels yet.
+- Freed friends appear in World 20 (the herd runs behind you). Elsewhere they are only in the story cards.
+- Rainbow Gates "missing number" (planned from World 10 on) is built but only switched on in World 20. "Treasure chests" (World 15 on) is not built.
+- Sky levels and rhythm runs in Worlds 7–20 reuse the World 6 layouts (new theme, music and names only).
+- Bosses reuse three move patterns (cloud, bonbon, puff) with new looks; Worlds 16–20 bosses reuse the cloud and bonbon arenas.
+- World 16: backdrop trees can show below the ceilings.
+- The test bot sometimes fails w2-boss and w9-boss (timing); both are winnable by hand.
