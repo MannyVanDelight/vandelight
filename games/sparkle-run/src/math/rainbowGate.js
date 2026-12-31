@@ -15,6 +15,7 @@ const BUBBLE_DX = [-8.4, -6.5, -4.6];
 const BUBBLE_DY = 2.55;          // a normal hop reaches it; walking underneath doesn't
 const BARRIER = SIGN_SIZE / 2 + 0.05;
 const BUBBLE_TINT = ['#ff8fc4', '#b993ff', '#6fd0ff'];
+export const QUESTIONS_PER_GATE = 3;   // each gate asks this many questions before it opens
 
 export class RainbowGate {
   constructor(e, scene) {
@@ -66,21 +67,23 @@ export class RainbowGate {
 
   reset(mathMode) {
     this.mathMode = mathMode;
-    this.q = null; this.misses = 0; this.t0 = 0; this.reshuffle = 0; this.openT = 0;
+    this.q = null; this.misses = 0; this.t0 = 0; this.reshuffle = 0; this.openT = 0; this.done = 0; this.nextT = 0;
     this.state = mathMode ? 'closed' : 'open';
     this.sign.visible = mathMode;
     this.sign.material.opacity = 1;
     this.sign.position.y = SIGN_SIZE / 2 + 0.25;
     this.arch.scale.setScalar(1);
     for (const b of this.bubbles) { b.g.visible = false; b.alive = false; }
-    if (mathMode) drawSign(this.signCanvas, { a: '?', b: '?' }, 0, false), (this.signTex.needsUpdate = true);
+    if (mathMode) drawSign(this.signCanvas, { a: '?', b: '?' }, 0, false, this.prog()), (this.signTex.needsUpdate = true);
   }
 
-  ask(engine) {
+  prog() { return { n: QUESTIONS_PER_GATE, done: this.done }; }
+
+  ask(engine, now = 0) {
     this.q = engine.next();
-    this.misses = 0;
+    this.misses = 0; this.t0 = this.done ? now : 0;
     this.layoutBubbles(this.q.options);
-    drawSign(this.signCanvas, this.q, 0, false); this.signTex.needsUpdate = true;
+    drawSign(this.signCanvas, this.q, 0, false, this.prog()); this.signTex.needsUpdate = true;
   }
 
   layoutBubbles(values) {
@@ -110,6 +113,11 @@ export class RainbowGate {
       if (p.vx > 0) p.vx = 0;
     }
 
+    if (this.nextT > 0) {   // a short pause after a right answer, then the next question
+      this.nextT -= dt;
+      if (this.nextT <= 0) this.ask(ctx.engine, ctx.now);
+      return;
+    }
     if (this.reshuffle > 0) {
       this.reshuffle -= dt;
       if (this.reshuffle <= 0) this.layoutBubbles(shuffle(this.q.options));
@@ -126,19 +134,22 @@ export class RainbowGate {
       if (b.value === this.q.answer) {
         const ms = ctx.now - (this.t0 || ctx.now);
         ctx.engine.record(this.q.k, this.misses === 0, ms);
-        this.state = 'opening'; this.openT = 0;
+        this.done++;
+        const last = this.done >= QUESTIONS_PER_GATE;
+        if (last) { this.state = 'opening'; this.openT = 0; } else this.nextT = 1.0;
         for (const o of this.bubbles) { if (o !== b && o.alive) { o.alive = false; o.pop = 1; } }
         b.alive = false; b.pop = 1;
-        drawSign(this.signCanvas, this.q, 0, true); this.signTex.needsUpdate = true;
+        drawSign(this.signCanvas, this.q, 0, true, this.prog()); this.signTex.needsUpdate = true;
         p.refillWings('gate');
         p.vy = Math.max(p.vy, 6);
-        ctx.emit('gateRight', { x: bx, y: by, gems: this.misses === 0 ? 5 : 3, gx: this.x, gy: this.y + SIGN_SIZE / 2 });
+        if (!last) p.vx = Math.min(p.vx, -3);   // drift back a little, ready for the next one
+        ctx.emit('gateRight', { x: bx, y: by, gems: last ? (this.misses === 0 ? 5 : 3) : (this.misses === 0 ? 2 : 1), gx: this.x, gy: this.y + SIGN_SIZE / 2 });
       } else {
         this.misses++;
         b.alive = false; b.pop = 1;
         // Gentle push back toward the start, never a fall
         p.vx = -6; p.vy = Math.max(p.vy, 4);
-        drawSign(this.signCanvas, this.q, Math.min(2, this.misses), false); this.signTex.needsUpdate = true;
+        drawSign(this.signCanvas, this.q, Math.min(2, this.misses), false, this.prog()); this.signTex.needsUpdate = true;
         this.reshuffle = 0.8;
         ctx.emit('gateWrong', { x: bx, y: by });
       }

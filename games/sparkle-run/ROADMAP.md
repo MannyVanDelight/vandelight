@@ -7,7 +7,7 @@ next open item, ticks it off here, and notes anything left unfinished under
 ## Size of the game
 
 - 20 worlds, 8 stops each: 5 levels, 1 sky level, 1 rhythm run, 1 boss.
-- 160 stops in total. Done so far: 40 (Worlds 1–5, all of Act 1).
+- 160 stops in total. Done so far: 48 (Worlds 1–6).
 - Pace: about one world per build session.
 
 ## The story in one breath
@@ -41,7 +41,7 @@ Goal: free one unicorn friend per world. Each friend teaches a move.
 
 | # | World | New move / gimmick | Friend freed |
 |---|-------|--------------------|--------------|
-| 6 | Cloud Kingdom | Wind currents push you | Breeze |
+| 6 | Cloud Kingdom ✅ | Wind currents push you | Breeze ✅ (boss: Sir Huffalot) |
 | 7 | Frosty Peaks | Slippery ice, horn stomp | Snowdrop |
 | 8 | Bubble Lagoon | Swimming, bubble rides | Coral |
 | 9 | Tinker Gardens | Gears, switches, moving platforms | Cogsworth |
@@ -111,4 +111,4 @@ Unfinished work goes here so the next session can pick it up.
 
 - Foreshadowing: done for the castle (it comes closer each world, with the Grumble Storm over it). Still open: cave paintings in World 2, a hint line from each boss, the moon-shard note on the map.
 - Rainbow Gates "stepping stones" (planned from World 5 on): not built yet. World 5 still uses the number pick.
-- After World 5 the map has no World 6 yet: Act 2 (Worlds 6–10) is next.
+- Freed friends are only in the story cards so far; they don't appear at the castle or in levels yet.

@@ -24,6 +24,7 @@ export class Player {
     this.canGlide = false;   // World 3 on: hold Jump while falling to glide
     this.canWallKick = false; // World 4 on: jump at a wall, press Jump again to kick off it
     this.draft = 0;          // steps left in a candy updraft (set by the updraft object)
+    this.windT = 0; this.windV = 0;   // a wind current pushing sideways (Cloud Kingdom), set by the wind object
     this.reset(spawn.x, spawn.y);
   }
 
@@ -211,7 +212,10 @@ export class Player {
       } else {
         rate = (moveX !== 0 ? d.runAccel + d.runDecel : d.runDecel) * air;
       }
-      this.vx = approach(this.vx, target, rate * dt);
+      // Wind current: it moves the speed you settle at, so you drift with it and run slower against it
+      let wind = 0;
+      if (this.windT > 0 && !this.flying) { this.windT--; wind = this.windV; } else this.windV = 0;
+      this.vx = approach(this.vx, target + wind, (wind && moveX === 0 ? Math.max(rate, d.runAccel * 0.6 * air) : rate) * dt);
       if (this.cartAir) this.vx = tuning.cartSpeed;   // a jumping mine cart keeps rolling forward
 
       // ---- Variable jump height ----

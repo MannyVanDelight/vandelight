@@ -6,7 +6,7 @@ fully offline on iPhone in landscape once it has been opened once.
 
 The unicorn is called **Sparklemane**.
 
-**Current stage:** five worlds of eight stops each (Act 1 is complete: the rainbow is restored), picked from a **world map**,
+**Current stage:** six worlds of eight stops each (Act 1 is complete: the rainbow is restored; Act 2 has begun), picked from a **world map**,
 with a story that runs through them. The plan for all 20 worlds is in
 [ROADMAP.md](ROADMAP.md).
 
@@ -73,30 +73,28 @@ reach its finish (or open them all on the grown-ups screen).
 
 ### How a Rainbow Gate works
 
-1. A rainbow arch with a big sign blocks the path, e.g. `7 × 6 = ?`.
+1. A rainbow arch with a big sign blocks the path, e.g. `7 × 6 = ?`. Each gate
+   asks **3 questions in a row**; little stars on the sign count them off, and the
+   gate opens after the third.
 2. Three answer bubbles float in front of it, reachable with a normal hop.
-3. Jump into the right bubble: rainbow burst, cheerful chord, the gate opens, the
-   wings refill and you get gems (5 first try, 3 after a hint).
+3. Jump into the right bubble: rainbow burst, cheerful chord, the wings refill and
+   you get gems (2 per question first try, 5 for the last one), then the next
+   question appears. After the third, the gate opens.
 4. Wrong bubble: soft pop, a gentle push back, and a hint on the sign. First miss:
    a dot grid (7 rows of 6 dots). Second miss: a counting ladder (6, 12, 18 … 42)
    with the answer glowing. The bubbles shuffle and the child always finishes the
-   gate. A missed fact is marked tricky and comes back within the next 3 gates.
+   gate. A missed fact is marked tricky and comes back within the next 3 questions.
 
 ### The times-tables engine
 
 - Only the tables chosen on the grown-ups screen are asked (default: all of 1–12,
   each up to × 12).
-- Facts come easiest first, by table: × 1, × 10, × 2, × 5, × 11, × 3, × 4, × 9,
-  × 6, × 8, × 7, × 12.
-- A new fact answered right on the first try within 4 seconds counts as already
-  known and skips ahead to a later review (box 3), so known facts don't hold up
-  the new ones.
-- Four "learning" facts at a time. A fact leaves the set after 3 right first
-  tries, and a new one joins.
-- Spaced repetition (Leitner boxes 0–4): right first try moves a fact up a box,
-  wrong sends it back to box 0. Box 3 comes back after 2 sessions, box 4 after 4.
-- Each gate picks about 60 % learning facts, 30 % reviews that are due and 10 %
-  mastered facts as confidence boosters.
+- Questions are **random** from all active tables (no easy-to-hard order): any
+  fact from 1 × 1 to 12 × 12 can come up. Facts not yet mastered come up three
+  times as often as mastered ones, and none of the last 6 questions repeats
+  (except a missed one coming back).
+- Progress boxes (0–4) are still kept for the grown-ups screen: right first try
+  moves a fact up, wrong sends it back to 0.
 - Wrong options are near misses (6 × 8 for 7 × 6, swapped digits like 24 for 42),
   never negative and never repeated.
 - **Mastered** = right first try, within 6 seconds, in 3 different sessions in a row.
@@ -276,6 +274,24 @@ crystal doors).
 After the Grumble Storm the rainbow is whole, but the castle is empty, the herd
 is gone and the Moon is fading. That is the start of Act 2 (see ROADMAP.md).
 
+## World 6: Cloud Kingdom (Act 2 begins)
+
+Bright sky, cloud hills and kites. **Wind currents** (white streaks) push
+Sparklemane sideways: a tailwind carries a glide much further, a headwind slows
+running. Some winds blow in **gusts** (the streaks fade while the wind rests).
+The friend to free is **Breeze**.
+
+| Level | New idea | Secrets |
+|---|---|---|
+| 6-1 Breezy Bridges | **Wind**: tailwind glides over gaps, a headwind to run into, a headwind jump (glide!) | Apples over the bee gap, above the cloud steps and over the last glide; the moon shard behind a crystal door |
+| 6-2 Gusty Gaps | **Gusts**: wait for a strong headwind to rest, ride tailwinds between cloud islands | Apples by the bee, between the islands and over the last glide; the moon shard behind a crystal door |
+| 6-3 Puff Towers | **Puffs and winds**: an updraft lifts you, a side wind at the top carries you onto a cloud tower | Apples over a pit puff, in the puff chain and above the finish tower; the moon shard on the high tower |
+| 6-4 Thistle Breeze | **Thistles in the wind**: jump with the wind, a gusty crosswind over a thistle pit, thistle-topped pillars | Apples over the thistle floor, on the pit step and over the pillars; the moon shard behind a crystal door |
+| 6-5 Windmill Heights | **Climb into the wind**: steps in a headwind, a wind that helps a wall-kick, crumbly steps between gusts | Apples above the cloud wall, over the crumbly steps and over the last glide; the moon shard behind a crystal door |
+| 6-6 Kite Race | **Sky level** with cloud pillars, rain clouds and bees | Apples between pillars, low under a bee and in the victory rings; the moon shard inside the cloud arch |
+| 6-7 Cloud Beat | **Rhythm run** with a flute tune | Apples above a pillar and in the hops; the moon shard above the tall pillar |
+| 6-8 Sir Huffalot | **Boss**: a big puffy cloud. It breathes in, then blows a long gust toward the thistles (run toward it); then it blows little puffs along the floor (jump them). Out of breath, it sags low: hop on top. | Apples on the two cloud ledges and above the boss |
+
 ## The Practice field (sandbox)
 
 Left to right, each section tests one thing:
@@ -334,6 +350,7 @@ levels/w1-sky, w2-sky    sky levels; w1-boss, w2-boss: boss arenas
 levels/w3-*.json         World 3 levels, sky level, rhythm run and boss arena
 levels/w4-*.json         World 4 (Whispering Woods)
 levels/w5-*.json         World 5 (Rainbow Castle)
+levels/w6-*.json         World 6 (Cloud Kingdom)
 tools/make_levels.py     builds the level files
 src/main.js              boot and game loop (fixed 60 Hz physics, interpolated drawing)
 src/tuning.js            every movement number, plus the debug panel slider ranges
@@ -368,7 +385,7 @@ src/ui/                  rotate overlay, tuning panel, menus, world map, story c
 4. ~~Math Mode~~ first pass done: Rainbow Gates with bubbles, hints, spaced repetition, grown-ups screen. Still to come: other gate types (stepping stones, missing factor, treasure chest, finale), number-pad answers, speedy star
 5. Offline packaging: manifest, service worker and icons are in; only the airplane-mode check on a phone is left
 6. ~~World 1 levels and rhythm run~~ done, ~~world map~~ done. Still to come: save slots, wardrobe, level editor, Night versions (the moon shards)
-7. ~~World 2~~ done, with wings instead of the dash, a sky level and a boss in each world, and the story. ~~World 3~~, ~~World 4~~ and ~~World 5~~ done (glide, updrafts, wall-kick, Pip, horn shine, the Grumble Storm). Still to come: Worlds 6–20 as laid out in ROADMAP.md, Wish Stars, Night versions, Herd Replay
+7. ~~World 2~~ done, with wings instead of the dash, a sky level and a boss in each world, and the story. ~~World 3~~, ~~World 4~~ and ~~World 5~~ and ~~World 6~~ done (glide, updrafts, wall-kick, Pip, horn shine, the Grumble Storm, wind). Still to come: Worlds 7–20 as laid out in ROADMAP.md, Wish Stars, Night versions, Herd Replay
 8. Polish: music, juice, performance pass on a real iPhone
 
 Still open from the handover: whether to add same-device co-op later.

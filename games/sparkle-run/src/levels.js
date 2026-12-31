@@ -73,6 +73,19 @@ export const WORLDS = [
       { id: 'w5-boss', name: 'The Grumble Storm', blurb: 'Cheer up the storm', node: [915, 175], boss: true },
     ],
   },
+  {
+    n: 6, name: 'Cloud Kingdom', theme: 'clouds', ability: 'Wind currents', abilityHint: 'White streaks show the wind. It carries a glide far, and slows you down when you run into it. Some winds blow in gusts: wait for them to rest.', friend: 'Breeze',
+    levels: [
+      { id: 'w6-l1', name: 'Breezy Bridges', blurb: 'Glide with the wind', node: [75, 300] },
+      { id: 'w6-l2', name: 'Gusty Gaps', blurb: 'Wait for the gust', node: [195, 185] },
+      { id: 'w6-l3', name: 'Puff Towers', blurb: 'Up and across', node: [315, 300] },
+      { id: 'w6-l4', name: 'Thistle Breeze', blurb: 'Jump with the wind', node: [435, 185] },
+      { id: 'w6-l5', name: 'Windmill Heights', blurb: 'Climb into the wind', node: [555, 300] },
+      { id: 'w6-sky', name: 'Kite Race', blurb: 'Fly!', node: [675, 185], sky: true },
+      { id: 'w6-l6', name: 'Cloud Beat', blurb: 'Run to the music', node: [795, 300], beat: true },
+      { id: 'w6-boss', name: 'Sir Huffalot', blurb: 'Free Breeze', node: [915, 175], boss: true },
+    ],
+  },
 ];
 export const CHAIN = WORLDS.flatMap(w => w.levels);
 export const ALL_LEVELS = [PRACTICE, ...CHAIN];

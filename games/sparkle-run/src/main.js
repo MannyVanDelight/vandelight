@@ -365,7 +365,7 @@ async function boot() {
         sfx.play('fanfare'); showBoss();
         for (let i = 0; i < 5; i++) sparks.burst(e.x + (i - 2) * 1.2, e.y + 1 + (i % 2), 26, { speed: 6, life: 1.2, size: 0.7, g: 3, colors: RAINBOW.concat(['#ffffff']) });
         items.goal?.unlock();
-        toast(`${e.name} is happy!`, boss.kind === 'storm' ? 'The storm is gone! Run to the finish.' : 'A rainbow piece shines where the finish is. Go and get it!');
+        toast(`${e.name} is happy!`, boss.kind === 'storm' ? 'The storm is gone! Run to the finish.' : worldOf(levelId)?.friend ? `${worldOf(levelId).friend} is free! Run to the finish.` : 'A rainbow piece shines where the finish is. Go and get it!');
         break;
       case 'corner': debug.flash('corner correction'); break;
       case 'ledge': debug.flash('ledge assist'); break;
@@ -414,6 +414,8 @@ async function boot() {
     } else if (level.flight) toast('Fly, Sparklemane!', 'Tap anywhere to flap up. Let go to float down.');
     else if (level.rhythm) toast('Run to the music!', 'Sparklemane runs by herself. Jump where the gems arc.');
     else if (level.dark && level.theme === 'castle') toast('Your horn shines', 'Sparklemane’s horn lights up the dark halls. Bump the crystal doors open.');
+    else if (level.gimmick === 'gust') toast('Gusts!', 'Some winds come and go. When the white streaks fade, the wind is resting: go!');
+    else if (level.gimmick === 'windHazard') toast('Watch the thistles', 'Jump with the wind, never into it.');
     else if (level.gimmick === 'storm') toast('Under the storm', 'Wait for the rain to stop, then run under the cloud.');
     else if (level.dark && level.theme === 'woods') toast('Pip lights the way', 'Stay close to Pip the star-owl. The glowing mushrooms show the path.');
     else if (level.dark) toast('It is dark in here', 'The glowing mushrooms show the way.');

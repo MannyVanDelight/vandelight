@@ -44,6 +44,13 @@ export const THEMES = {
     pebbles: ['#ffe066', '#b9a2ff', '#ffffff'], chasm: ['#7a6ab0', '#1d1538'], bramble: '#6a3f8f',
     light: { hemi: 0.75, sun: 1.1, fill: 1.0, rim: 1.2, bg: '#8f7fc8', ground: '#d9cdf0' },
   },
+  // Cloud Kingdom: soft white cloud ground with a sky-blue shadow underneath
+  clouds: {
+    earth: { h: 0.58, hd: 0.02, s: 0.45, l: 0.86 }, strata: 0.04, grass: { h: 0.6, s: 0.2, l: 0.98 }, drip: '#ffffff', tuft: '#e6f4ff',
+    flowers: ['#ffe066', '#ff9fd6', '#9fdcff', '#ffffff'], flowerGlow: 0, shroom: '#9fdcff', shroomGlow: 0,
+    pebbles: ['#9fdcff', '#ffe066', '#ffffff'], chasm: ['#7fb8f0', '#3a6ab0'], bramble: '#7a5ab0',
+    light: { hemi: 0.95, sun: 1.4, fill: 1.1, rim: 1.0, bg: '#9fd6ff', ground: '#e6f4ff' },
+  },
   // Whispering Woods: dark loam, moss on top, glowing blue flowers and mushrooms
   woods: {
     earth: { h: 0.05, hd: 0.03, s: 0.32, l: 0.36 }, grass: { h: 0.36, s: 0.45, l: 0.34 }, drip: '#3f8f5f', tuft: '#4fa070',
@@ -273,6 +280,9 @@ const SKIES = {
   // Rainbow Castle: above the clouds, under the Grumble Storm; towers just behind the path
   castle: { top: '#3d3478', mid: '#8f7fc8', horizon: '#ffd6ec', fog: '#b9a8e0', fogNear: 40, fogFar: 200, mtn: ['#ffffff', '#f4ecff'], cap: '#ffffff',
     hills: ['#ffffff', '#f4ecff'], trees: ['#ff9fd6', '#b9a2ff'], trunk: '#ffffff', bush: ['#ffffff', '#f4ecff'], towers: true, sun: false, cloud: '#8a80b8', noCastle: true, stormSky: true },
+  // Cloud Kingdom: a bright sky, cloud mountains and hills, kites on the wind
+  clouds: { top: '#3fa8ff', mid: '#9fd6ff', horizon: '#fff4e0', fog: '#d6ecff', mtn: ['#ffffff', '#eef6ff'], cap: '#ffffff',
+    hills: ['#ffffff', '#e6f2ff'], trees: ['#ffffff', '#fff4c0', '#ffd6ec'], trunk: '#ffffff', bush: ['#ffffff', '#eaf4ff'], kites: true, noCastle: true },
   // Whispering Woods: a dusky purple sky, tall dark trees close behind, fireflies
   woods: { top: '#26245a', mid: '#6b5aa6', horizon: '#f4b6c6', fog: '#4a4680', fogNear: 30, fogFar: 160, mtn: ['#3d3a70', '#35325f'], cap: '#8a7fc0',
     hills: ['#2f5a4a', '#3c4f6a'], trees: ['#2f7a5a', '#3b8f6a', '#4a6fa0', '#5a4f90'], trunk: '#4a3328', bush: ['#2f6a50', '#3f7f5f'], forest: true, fireflies: true, sun: false, cloud: '#9d8fd0' },
@@ -414,6 +424,23 @@ export function buildBackdrop(scene, level) {
 
   // Rainbow Castle: towers with pointed roofs and banners behind the path,
   // and the Grumble Storm hanging low over everything
+  // Cloud Kingdom: kites with ribbon tails dancing in the wind behind the path
+  if (P.kites) {
+    const cols = ['#ff7aa2', '#ffe066', '#7fe08a', '#6fc8ff', '#b98cff', '#ffb35c'];
+    const kg = new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(0, 1), new THREE.Vector2(0.65, 0), new THREE.Vector2(0, -1.4), new THREE.Vector2(-0.65, 0)]));
+    for (let x = 4, i = 0; x < W + 20; x += 16 + rnd(i * 11) * 14, i++) {
+      const k = new THREE.Group();
+      const body = new THREE.Mesh(kg, new THREE.MeshBasicMaterial({ color: cols[i % cols.length], side: THREE.DoubleSide }));
+      k.add(body);
+      for (let j = 0; j < 4; j++) {
+        const bow = new THREE.Mesh(new THREE.PlaneGeometry(0.35, 0.18), new THREE.MeshBasicMaterial({ color: cols[(i + j + 2) % cols.length], side: THREE.DoubleSide }));
+        bow.position.set(Math.sin(j * 1.3) * 0.25, -1.8 - j * 0.7, 0); k.add(bow);
+      }
+      const z = -18 - rnd(i * 5) * 20;
+      k.position.set(x, 16 + rnd(i * 3) * 10, z); k.rotation.z = -0.3 + rnd(i * 7) * 0.6; k.scale.setScalar(1.2 + rnd(i * 2) * 0.8);
+      group.add(k);
+    }
+  }
   if (P.towers) {
     const stone = m('#efe6ff'), roofs = ['#ff9fd6', '#b98cff', '#6fc8ff', '#ffb35c'].map(c => m(c));
     const tg = new THREE.CylinderGeometry(1, 1.05, 1, 14), rg = new THREE.ConeGeometry(1, 1, 14), bg = new THREE.PlaneGeometry(1, 1.6);

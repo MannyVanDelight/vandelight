@@ -11,7 +11,7 @@ function roundRect(g, x, y, w, h, r) {
   g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
 }
 
-export function drawSign(canvas, q, misses, solved) {
+export function drawSign(canvas, q, misses, solved, prog = null) {
   const g = canvas.getContext('2d');
   g.clearRect(0, 0, SIGN_W, SIGN_H);
 
@@ -19,6 +19,14 @@ export function drawSign(canvas, q, misses, solved) {
   roundRect(g, 8, 8, SIGN_W - 16, SIGN_H - 16, 56);
   g.fillStyle = 'rgba(255,255,255,0.93)'; g.fill();
   g.lineWidth = 10; g.strokeStyle = solved ? '#7be07b' : '#c9a8ff'; g.stroke();
+  // Progress: one little star per question at this gate, filled when answered
+  if (prog && prog.n > 1) {
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `900 40px ${FONT}`;
+    for (let i = 0; i < prog.n; i++) {
+      g.fillStyle = i < prog.done ? '#ffc93c' : '#e4d8f7';
+      g.fillText('★', SIGN_W - 60 - (prog.n - 1 - i) * 44, 46);
+    }
+  }
 
   // Question
   const qText = solved ? `${q.a} × ${q.b} = ${q.answer}` : `${q.a} × ${q.b} = ?`;

@@ -8,6 +8,8 @@
 import * as THREE from '../../lib/three.module.min.js';
 import { tuning, derived } from '../tuning.js';
 
+const rnd01 = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
 export function buildEntities(level, gradient, scene) {
   const toon = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.6, ...extra });
   const list = [];
@@ -87,6 +89,20 @@ export function buildEntities(level, gradient, scene) {
       }
       ent.rings = rings; ent.h = h; ent.w = w;
       ent.box = [e.x + 0.15, e.y + 0.3, e.x + w - 0.15, e.y + h];
+    } else if (e.type === 'wind') {      // Cloud Kingdom: a wind current that pushes you sideways
+      const w = e.w ?? 8, h = e.h ?? 6, dir = e.dir ?? 1;
+      g.position.set(e.x, e.y, 0.3);
+      const streaks = [];
+      const sm = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.6, depthWrite: false });
+      const n = Math.max(4, Math.round(w * h / 6));
+      for (let i = 0; i < n; i++) {
+        const s = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.07), sm.clone());
+        s.userData.k = rnd01(i * 3.1 + e.x); s.userData.y = 0.4 + rnd01(i * 7.7 + e.y) * (h - 0.8); s.userData.v = 0.7 + rnd01(i * 1.9) * 0.6;
+        g.add(s); streaks.push(s);
+      }
+      ent.streaks = streaks; ent.w = w; ent.h = h; ent.dir = dir; ent.s = e.s ?? 4; ent.t = e.phase ?? 0;
+      ent.period = e.period ?? 0; ent.on = e.on ?? 0.6; ent.active = true;
+      ent.box = [e.x, e.y, e.x + w, e.y + h];
     } else continue;
 
     scene.add(g);
@@ -117,6 +133,10 @@ export function stepEntities(list, p, dt, emit) {
       }
     } else if (e.type === 'updraft') {
       if (!p.grounded && !p.rail && overlap(p, e.box)) p.draft = 2;
+    } else if (e.type === 'wind') {
+      e.t += dt;
+      e.active = !e.period || (e.t % e.period) < e.period * e.on;
+      if (e.active && !p.rail && overlap(p, e.box)) { p.windT = 2; p.windV = e.dir * e.s; }
     } else if (e.type === 'dashCrystal') {
       if (e.cooldown > 0) {
         e.cooldown -= dt;
@@ -147,6 +167,12 @@ export function animateEntities(list, dt, time) {
         r.position.y = 0.4 + k * (e.h - 0.6);
         r.material.opacity = Math.sin(k * Math.PI) * 0.8;
         r.scale.setScalar(0.8 + k * 0.35);
+      }
+    } else if (e.type === 'wind') {
+      for (const s of e.streaks) {
+        const k = (s.userData.k + time * 0.6 * s.userData.v) % 1;
+        s.position.set(e.dir > 0 ? k * e.w : (1 - k) * e.w, s.userData.y + Math.sin(time * 3 + s.userData.k * 9) * 0.12, 0);
+        s.material.opacity = (e.active ? 0.7 : 0.08) * Math.sin(k * Math.PI);
       }
     } else if (e.type === 'dashCrystal') {
       const on = e.cooldown <= 0;

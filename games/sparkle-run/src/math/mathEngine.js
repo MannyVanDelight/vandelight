@@ -3,15 +3,11 @@
 // - Facts are a × b with a, b in 1–12. 7×6 and 6×7 share one progress record
 //   (key "6x7"), but either order can be shown.
 // - Only facts from the active tables are asked (default: all of 1–12).
-// - Facts come in order of difficulty: ×1, ×10, ×2, ×5, ×11, ×3, ×4, ×9, ×6, ×8, ×7, ×12.
-// - A new fact answered right on the first try within 4 s is already known:
-//   it skips the working set and goes straight to box 3.
-// - A small working set of 4 "learning" facts. A fact leaves it after 3 right
-//   first tries in a row (box 3), and a new, slightly bigger fact joins.
-// - Leitner boxes 0–4. Right first try: up a box. Wrong: back to box 0, and the
-//   fact comes back within the next 3 gates.
-//   Box review: 0–2 in the working set (box 1 at least every 3 gates) · 3 after 2 sessions · 4 after 4.
-// - Mix per gate: ~60 % learning set, ~30 % due reviews, ~10 % mastered (confidence boosters).
+// - Facts are picked at random from every active table (no easy-to-hard order):
+//   facts not yet mastered come up three times as often as mastered ones, and
+//   the last 6 facts asked are skipped so nothing repeats too soon.
+// - A wrong answer comes back within the next 3 questions.
+// - Leitner boxes 0–4 are still kept for the parent screen's progress map.
 // - Mastered = right first try, within 6 s, in 3 different sessions in a row.
 
 import { load, save } from '../save.js';
@@ -36,6 +32,7 @@ export class MathEngine {
     this.data = load('math', { facts: {}, session: 0, gates: 0, day: '', practised: [], mastered: [], tricky: [] });
     this.tables = [...ALL_TABLES];
     this.last = null;
+    this.recent = [];
   }
 
   persist() { save('math', this.data); }
@@ -114,16 +111,16 @@ export class MathEngine {
       if (d.gates - d.facts[r.k].wrongGate >= 2 || Math.random() < 0.6) choice = r;
     }
     if (!choice) {
-      const learning = notLast(this.learningSet(pool));
-      const due = notLast(this.due(pool));
-      const mastered = notLast(pool.filter(x => this.data.facts[x.k]?.mastered));
-      const r = Math.random();
-      if (r < 0.6 || (!due.length && !mastered.length)) choice = pick(learning.length ? learning : pool);
-      else if (r < 0.9 && due.length) choice = pick(due);
-      else if (mastered.length) choice = pick(mastered);
-      else choice = pick(due.length ? due : learning);
+      // Random from every active table; mastered facts less often; nothing from the last few questions
+      let cand = pool.filter(x => !this.recent.includes(x.k));
+      if (!cand.length) cand = notLast(pool);
+      const w = cand.map(x => (this.data.facts[x.k]?.mastered ? 1 : 3));
+      let r = Math.random() * w.reduce((s, v) => s + v, 0);
+      choice = cand[cand.length - 1];
+      for (let i = 0; i < cand.length; i++) { r -= w[i]; if (r < 0) { choice = cand[i]; break; } }
     }
     this.last = choice.k;
+    this.recent.push(choice.k); if (this.recent.length > 6) this.recent.shift();
     // Show either order: 7 × 6 or 6 × 7.
     const [a, b] = Math.random() < 0.5 ? [choice.a, choice.b] : [choice.b, choice.a];
     const answer = a * b;

@@ -47,6 +47,11 @@ export const BOSS_STORY = {
     { title: 'Into the Whispering Woods', text: 'The last piece fell into the Whispering Woods, where the trees grow tall and the paths are dark. A little star-owl called Pip will light the way.', art: { lit: 3, broken: true, storm: true } },
     { title: 'Wall-kick!', text: 'Sparklemane can now kick off walls: jump at a wall and press Jump again to bounce off it and climb higher.', art: { lit: 3, broken: true, unicorn: true } },
   ],
+  'w6-boss': [
+    { title: 'Sir Huffalot laughs', text: '“Whoosh! I huffed and puffed because I was so lonely up here.” He blows a soft breeze, and a cloud cage opens.', art: { lit: 4, empty: true, night: true } },
+    { title: 'Breeze is free!', text: 'Out trots Breeze, a sky-blue unicorn with a cloud-white mane. “The herd was carried off across the sky. I heard them heading for the cold mountains.”', art: { lit: 4, empty: true, night: true, unicorn: true } },
+    { title: 'Next: Frosty Peaks', text: 'One friend found. Breeze will wait at the castle. Up ahead the mountains glitter with ice…', art: { lit: 4, empty: true, night: true } },
+  ],
   'w5-boss': [
     { title: 'The Grumble Storm smiles', text: 'It rains one last soft little rain and turns into a fluffy white cloud. “I’m sorry. I was just so grumpy.” The rainbow over the castle is whole again!', art: { lit: 4 } },
     { title: 'But where is everyone?', text: 'Sparklemane runs inside to tell the herd. The halls are quiet. The castle is empty. Her whole unicorn family is gone!', art: { lit: 4, empty: true } },

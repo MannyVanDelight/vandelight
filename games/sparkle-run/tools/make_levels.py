@@ -1977,3 +1977,346 @@ L.e("goldenApple", 12, 9, index=0); L.e("goldenApple", 24, 9, index=1); L.e("gol
 L.e("goal", 24, 3, locked=True)
 L.top_up([(x + 0.5, 8.5) for x in range(14, 34)])
 L.save()
+
+
+# ================================================================ WORLD 6
+# Cloud Kingdom (Act 2 starts). Wind currents push Sparklemane sideways:
+# a tailwind carries a glide much further, a headwind makes running slow.
+# Some winds come in gusts (on, then off). The friend to free here: Breeze.
+
+def W6(lid, name, gimmick, W, **k):
+    return Level(lid, name, gimmick, W, world=6, theme="clouds", **k)
+
+def wind(L, x, y, w, h, d=1, s=4, period=0, on=0.6, phase=0, gems=0):
+    """A wind current: box from tile x, height y, w wide, h high, blowing d (+1 right, -1 left)."""
+    e = dict(w=w, h=h, dir=d, s=s)
+    if period: e.update(period=period, on=on, phase=phase)
+    L.e("wind", x, y, **e)
+    for i in range(gems):
+        L.gems.append((round(x + (i + 0.5) * w / gems, 2), round(y + h / 2, 2)))
+
+# ---------------------------------------------------------------- 6-1 Breezy Bridges
+L = W6("w6-l1", "Breezy Bridges", "wind", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: a tailwind on safe ground, then a tailwind over a gap: glide far
+wind(L, 16, 3, 12, 4, gems=5)                              # 5
+L.gap(32, 52); wind(L, 30, 3, 24, 9)
+glide(L, 31, 6.5, 6, step=3.8)                             # 6
+L.e("checkpoint", 58, 3)
+L.e("rainbowGate", 74, 3)                                  # bubbles at 66-70
+L.gem_row(59, 64, 4.2, 1.25)                               # 5
+# Develop: a headwind: run slowly into it; then a tailwind gap with a bee
+wind(L, 80, 3, 16, 5, d=-1, s=3, gems=6)                   # 6
+L.gap(102, 124); wind(L, 100, 3, 26, 10)
+L.e("bee", 113, 10, range=1.5, axis="y", speed=1.2)
+glide(L, 101, 7, 5, step=3.8); L.gem_row(117, 123, 5.5, 2) # 5 + 4
+L.e("goldenApple", 113, 15, index=0)
+L.ground(125, 160, 3)
+L.e("checkpoint", 128, 3); L.e("puffball", 140, 3)
+L.e("rainbowGate", 156, 3)                                 # bubbles at 148-152
+# Twist: a wind that pushes you back: jump across a gap into a headwind (flap!)
+L.gap(165, 170); wind(L, 160, 3, 14, 8, d=-1, s=2.5)
+L.gem_arc(163, 172, 4.2, 4, 5)                             # 5
+L.ground(176, 182, 6); L.ground(186, 192, 9)
+L.gem_row(177, 181, 6.8, 1); L.gem_row(187, 191, 9.8, 1)  # 5 + 5
+L.gap(193, 222); wind(L, 192, 3, 32, 12)
+glide(L, 193, 9.5, 8, step=3.8)                           # 8
+L.e("goldenApple", 189, 15, index=1)
+L.ground(223, 250, 3)
+L.ground(232, 237, 9); L.fill(232, 232, 3, 5, '*'); L.fill(233, 236, 3, 5, '.'); L.e("moonShard", 235, 3.6)
+climb(L, 232, 5, 8)                                        # 2
+L.e("checkpoint", 226, 3)
+L.e("rainbowGate", 248, 3)                                 # bubbles at 240-244
+# Victory lap: one big tailwind and a long glide to the finish
+L.gap(254, 278); wind(L, 252, 3, 28, 12)
+L.e("spring", 251, 3); L.ground(249, 253, 3)
+glide(L, 253, 13, 7, step=3.8)                             # 7
+L.e("goldenApple", 251.5, 17, index=2)
+L.ground(279, 288, 3)
+L.e("goal", 284, 3)
+L.top_up([(x + 0.5, 4.2) for x in range(126, 138, 2)] + [(x + 0.5, 4.2) for x in range(204, 222, 2)] + [(x + 0.5, 4.2) for x in range(280, 283)] + [(x + 0.5, 4.2) for x in range(238, 240)] + [(x + 0.5, 4.2) for x in range(97, 101)] + [(x + 0.5, 4.2) for x in range(150, 161)])
+L.top_up([(x + 0.5, 4.2) for x in range(2, 4)] + [(x + 0.25, 5.4) for x in range(5, 14)])
+L.save()
+
+# ---------------------------------------------------------------- 6-2 Gusty Gaps
+# Gusts: the wind blows for a while, then rests (the white streaks fade).
+# Wait for a headwind to rest; ride a tailwind while it blows.
+L = W6("w6-l2", "Gusty Gaps", "gust", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: a gusty headwind on safe ground (feel it come and go)
+wind(L, 16, 3, 14, 5, d=-1, s=5, period=3, on=0.5, gems=5) # 5
+# a gusty tailwind over a gap: jump while it blows
+L.gap(36, 50); wind(L, 33, 3, 20, 9, period=3, on=0.6)
+glide(L, 34, 6.5, 4, step=3.8)                             # 4
+L.e("checkpoint", 56, 3)
+L.e("rainbowGate", 72, 3)                                  # bubbles at 64-68
+L.gem_row(57, 62, 4.2, 1.25)                               # 5
+# Develop: a strong gusty headwind over a gap: wait for it to rest, then jump
+L.gap(80, 86); wind(L, 76, 3, 14, 9, d=-1, s=6, period=3.2, on=0.5)
+L.gem_arc(78, 88, 4.2, 4, 5)                               # 5
+L.ground(89, 120, 3)
+L.e("bee", 104, 6, range=2, axis="x")
+L.gem_row(92, 100, 4.2, 2); L.gem_row(108, 116, 4.2, 2)    # 5 + 5
+L.e("goldenApple", 104, 10, index=0)
+L.e("checkpoint", 122, 3)
+L.e("rainbowGate", 140, 3)                                 # bubbles at 132-136
+# Twist: two gusts take turns: a tailwind carries you to a cloud island, a second one onward
+L.gap(146, 196)
+wind(L, 144, 3, 16, 10, period=4, on=0.5)
+L.ground(158, 166, 3); L.gem_row(160, 166, 3.8, 1.5)       # 5
+wind(L, 166, 3, 18, 10, period=4, on=0.5, phase=2)
+L.ground(183, 196, 3); L.gem_row(185, 190, 3.8, 1.25)      # 5
+glide(L, 145, 7, 4, step=3.8); glide(L, 167, 7, 4, step=3.8)   # 8
+L.e("goldenApple", 176, 12, index=1)
+L.ground(197, 245, 3)
+L.e("checkpoint", 200, 3); L.e("puffball", 212, 3)
+L.ground(220, 225, 9); L.fill(220, 220, 3, 5, '*'); L.fill(221, 224, 3, 5, '.'); L.e("moonShard", 223, 3.6)
+climb(L, 220, 5, 8)                                        # 2
+L.e("rainbowGate", 242, 3)                                 # bubbles at 234-238
+# Victory lap: a gusty tailwind and a long glide to the finish
+L.e("spring", 249, 3)
+L.gap(252, 276); wind(L, 250, 3, 28, 12, period=3, on=0.7)
+glide(L, 251, 13, 7, step=3.8)                             # 7
+L.e("goldenApple", 249.5, 17, index=2)
+L.ground(277, 288, 3)
+L.e("goal", 283, 3)
+L.top_up([(x + 0.5, 4.2) for x in range(197, 211, 2)] + [(x + 0.5, 4.2) for x in range(226, 234)] + [(x + 0.5, 4.2) for x in range(278, 282)] + [(x + 0.5, 4.2) for x in range(122, 131)] + [(x + 0.5, 4.2) for x in range(51, 56)] + [(x + 0.5, 4.2) for x in range(243, 248)])
+L.top_up([(x + 0.5, 4.2) for x in range(2, 4)] + [(x + 0.25, 5.4) for x in range(5, 14)])
+L.save()
+
+# ---------------------------------------------------------------- 6-3 Puff Towers
+# Cloud puffs lift you (updrafts) and side winds carry you between cloud towers.
+L = W6("w6-l3", "Puff Towers", "windUp", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: up a cloud puff, then a side wind at the top carries you onto a tower
+draft(L, 16, 3, 12, gems=5)                                # 5
+wind(L, 14, 13, 12, 4)
+L.ground(24, 32, 12); L.gem_row(25, 31, 12.8, 1.5)         # 5
+L.gap(33, 48); glide(L, 33, 12.5, 4, step=3.8)             # 4
+L.e("checkpoint", 54, 3)
+L.e("rainbowGate", 70, 3)                                  # bubbles at 62-66
+L.gem_row(55, 60, 4.2, 1.25)                               # 5
+# Develop: a puff in a pit; at the top the wind carries you onto the tall cloud
+L.ground(72, 78, 6)
+L.gap(79, 89); draft(L, 82, 0, 14, w=3, gems=5)            # 5
+wind(L, 79, 13, 12, 4)
+L.ground(89, 96, 12); L.gem_row(90, 95, 12.8, 1.5)         # 4
+L.e("goldenApple", 83.5, 18, index=0)
+L.gap(97, 110); glide(L, 97, 12.5, 4, step=3.8)            # 4
+L.ground(111, 150, 3)
+L.e("checkpoint", 114, 3); L.e("bee", 130, 6.3, range=2, axis="x")
+L.e("rainbowGate", 146, 3)                                 # bubbles at 138-142
+# Twist: a chain: puff, wind right, puff, wind right, high tower with the moon shard
+L.gap(152, 212)
+draft(L, 154, 0, 12, w=3, gems=4)                          # 4
+wind(L, 152, 11, 20, 4)
+draft(L, 172, 0, 18, w=3, gems=4)                          # 4
+wind(L, 170, 17, 22, 4)
+L.ground(193, 199, 13); L.gem_row(194, 198, 13.8, 1)       # 5
+L.e("moonShard", 196, 17)
+L.gap(200, 230); glide(L, 200, 13.5, 8, step=3.8)          # 8
+L.e("goldenApple", 178, 22, index=1)
+L.ground(231, 250, 3)
+L.e("checkpoint", 234, 3)
+L.e("rainbowGate", 248, 3)                                 # bubbles at 240-244
+# Victory lap: one last puff and wind to the finish tower
+draft(L, 252, 3, 11, gems=4)                               # 4
+wind(L, 250, 13, 20, 4)
+L.ground(254, 288, 3); L.fill(262, 288, 3, 11, '#')
+L.gem_row(263, 278, 12.8, 2)                               # 8
+L.e("goldenApple", 268, 16, index=2)
+L.e("goal", 282, 12)
+L.top_up([(x + 0.5, 4.2) for x in range(112, 128, 2)] + [(x + 0.5, 4.2) for x in range(232, 240)] + [(x + 0.5, 4.2) for x in range(49, 54)] + [(x + 0.5, 12.8) for x in range(280, 287)])
+L.top_up([(x + 0.5, 4.2) for x in range(2, 4)] + [(x + 0.25, 5.4) for x in range(5, 14)])
+L.save()
+
+# ---------------------------------------------------------------- 6-4 Thistle Breeze
+# Headwinds and tailwinds over thistle (bramble) patches: the wind can push you
+# onto them, so jump with the wind, never into it.
+L = W6("w6-l4", "Thistle Breeze", "windHazard", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: a small thistle patch in a tailwind (it carries you over)
+wind(L, 16, 3, 14, 6)
+L.fill(22, 23, 3, 3, 'x'); L.gem_arc(19, 27, 4.2, 3, 5)    # 5
+# a headwind before a thistle patch: jump early and flap
+wind(L, 32, 3, 14, 7, d=-1, s=2.5)
+L.fill(39, 40, 3, 3, 'x'); L.gem_arc(35, 44, 4.2, 4, 5)    # 5
+L.e("checkpoint", 52, 3)
+L.e("rainbowGate", 68, 3)                                  # bubbles at 60-64
+L.gem_row(53, 58, 4.2, 1.25)                               # 5
+# Develop: thistle floors under a tailwind with steps above
+L.fill(74, 88, 3, 3, 'x')
+wind(L, 72, 3, 22, 10)
+for i, x in enumerate((76, 81, 86)):
+    L.fill(x, x + 2, 6, 6, '='); L.gem_row(x, x + 2, 7, 1) # 3 each = 9
+L.e("goldenApple", 82, 11, index=0)
+L.e("checkpoint", 102, 3)
+L.e("rainbowGate", 120, 3)                                 # bubbles at 112-116
+L.gem_row(103, 110, 4.2, 2)                                # 4
+# Twist: a gusty crosswind over a thistle pit with a cloud step in the middle
+L.gap(126, 150); L.fill(126, 150, 0, 0, 'x')
+L.ground(132, 140, 4)
+wind(L, 124, 3, 28, 10, d=-1, s=4, period=3, on=0.5)
+L.gem_arc(124, 136, 4.2, 4, 5); L.gem_arc(140, 152, 4.2, 4, 5)   # 10
+L.e("goldenApple", 138, 9, index=1)
+L.ground(151, 200, 3)
+L.e("checkpoint", 154, 3); L.e("puffball", 168, 3)
+L.ground(178, 183, 9); L.fill(178, 178, 3, 5, '*'); L.fill(179, 182, 3, 5, '.'); L.e("moonShard", 181, 3.6)
+climb(L, 178, 5, 8)                                        # 2
+L.e("rainbowGate", 198, 3)                                 # bubbles at 190-194
+# Victory lap: thistle tops on cloud pillars in a big tailwind
+L.e("spring", 201, 3)
+L.gap(204, 256); wind(L, 202, 3, 56, 14)
+for x in (212, 226, 240):
+    L.ground(x, x + 3, 4); L.fill(x, x + 3, 4, 4, 'x')     # thistle-topped: glide over
+glide(L, 205, 12.5, 18, step=3.6)                           # 18
+L.e("goldenApple", 245, 13, index=2)
+L.ground(257, 288, 3)
+L.e("goal", 282, 3)
+L.top_up([(x + 0.5, 4.2) for x in range(155, 167, 2)] + [(x + 0.5, 4.2) for x in range(184, 190)] + [(x + 0.5, 4.2) for x in range(272, 281)] + [(x + 0.5, 4.2) for x in range(46, 52)])
+L.top_up([(x + 0.5, 4.2) for x in range(2, 4)] + [(x + 0.25, 5.4) for x in range(5, 14)])
+L.save()
+
+# ---------------------------------------------------------------- 6-5 Windmill Heights
+# Up the cloud hills against the wind: crumbly steps, kicks up cloud walls,
+# a long gusty glide down the far side.
+L = W6("w6-l5", "Windmill Heights", "windClimb", 300)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: steps up into a headwind
+for i, x in enumerate((15, 21, 27)):
+    L.ground(x, x + 5, 5 + 2 * i); L.gem_row(x + 1, x + 4, 5.8 + 2 * i, 1)   # 4 each = 12
+wind(L, 14, 4, 22, 10, d=-1, s=2.5)
+L.ground(33, 46, 11)
+L.gap(47, 60); glide(L, 47, 11.5, 4, step=3.8)             # 4
+L.e("checkpoint", 64, 3)
+L.e("rainbowGate", 80, 3)                                  # bubbles at 72-76
+L.gem_row(65, 70, 4.2, 1.25)                               # 5
+# Develop: a cloud wall to kick up while the wind pushes you onto it (helps!)
+L.ground(88, 95, 14); climb(L, 88, 5, 13)                  # 5
+wind(L, 80, 3, 8, 12)
+L.gem_row(89, 94, 14.8, 1.25)                              # 5
+L.gap(96, 112); wind(L, 95, 6, 18, 10)
+glide(L, 96, 14.5, 4, step=3.8)                            # 4
+L.e("goldenApple", 91.5, 19, index=0)
+L.ground(113, 150, 3)
+L.e("checkpoint", 116, 3)
+L.e("rainbowGate", 146, 3)                                 # bubbles at 138-142
+L.gem_row(118, 134, 4.2, 2)                                # 9
+# Twist: crumbly steps in a gusty headwind; quick, before the next gust
+L.gap(152, 186); L.fill(152, 186, 0, 0, '~')
+for i, x in enumerate((154, 161, 168, 175)):
+    L.fill(x, x + 2, 4 + i, 4 + i, 'c'); L.gem_row(x, x + 2, 5.8 + i, 1)   # 3 each = 12
+wind(L, 152, 3, 34, 10, d=-1, s=3, period=3, on=0.45)
+L.ground(181, 186, 8)
+L.e("goldenApple", 171, 12, index=1)
+L.ground(187, 240, 3)
+L.e("checkpoint", 190, 3); L.e("bee", 206, 6.3, range=2, axis="x")
+L.ground(214, 219, 9); L.fill(214, 214, 3, 5, '*'); L.fill(215, 218, 3, 5, '.'); L.e("moonShard", 217, 3.6)
+climb(L, 214, 5, 8)                                        # 2
+L.e("rainbowGate", 238, 3)                                 # bubbles at 230-234
+# Victory lap: a spring and a gusty tailwind glide to the windmill top
+L.e("spring", 245, 3)
+L.gap(248, 278); wind(L, 246, 3, 34, 14, period=3, on=0.7)
+glide(L, 247, 14, 9, step=3.8)                             # 9
+L.e("goldenApple", 245.5, 18, index=2)
+L.ground(279, 298, 3)
+L.e("goal", 292, 3)
+L.top_up([(x + 0.5, 4.2) for x in range(191, 205, 2)] + [(x + 0.5, 4.2) for x in range(220, 230)] + [(x + 0.5, 4.2) for x in range(286, 291)] + [(x + 0.5, 4.2) for x in range(60, 64)] + [(x + 0.5, 4.2) for x in range(239, 244)])
+L.top_up([(x + 0.5, 4.2) for x in range(2, 4)] + [(x + 0.25, 5.4) for x in range(5, 14)])
+L.save()
+
+# ---------------------------------------------------------------- 6-6 Kite Race
+# Fly with the kites: cloud pillars below, rain clouds above, bees, and a
+# great cloud arch to fly through.
+L = W6("w6-sky", "Kite Race", "flight", 330, H=20)
+L.extra = {"flight": True, "noGates": True}
+L.fill(1, 12, 3, 7, '#')
+L.fill(13, 313, 2, 2, '~')                                 # soft clouds below (bouncy)
+L.fill(314, 328, 3, 5, '#')
+L.e("spawn", 4, 8); L.e("checkpoint", 4, 8)
+def pillar(x, gc, gap=6.5, w=2):
+    a = int(round(gc - gap / 2))
+    L.fill(x, x + w - 1, 3, a - 1, '#')                    # a cloud pillar
+    L.storm(x + w / 2, (gc + gap / 2 + 19) / 2, w=w + 0.4, h=19 - (gc + gap / 2))   # a rain cloud above
+L.gem_arc(14, 40, 8, 3, 10)                                # 10
+L.fill(48, 49, 3, 7, '#'); L.gem_arc(44, 53, 10, 2, 5)     # 5
+L.storm(62, 14.5, w=3, h=3); L.gem_row(58, 66, 8, 2)       # 5
+L.e("checkpoint", 72, 9, float=True)
+for x, gc in ((84, 10), (97, 9), (110, 10.5), (123, 9), (136, 10), (149, 9)):
+    pillar(x, gc); L.gem_row(x - 1, x + 1, gc, 1)          # 18
+L.e("goldenApple", 129.5, 13.5, index=0)
+L.e("checkpoint", 162, 9.5, float=True)
+L.e("bee", 174, 9, range=2.5, axis="y", speed=1.6)
+L.gem_row(170, 178, 14, 2)                                 # 5
+L.storm(190, 6, w=2.6, h=3, range=2, axis="y", speed=2.2)
+L.storm(204, 14.8, w=2.6, h=3, range=2, axis="y", speed=2.2, phase=1.5)
+L.gem_row(186, 194, 12, 2); L.gem_row(200, 208, 8, 2)      # 10
+L.e("bee", 218, 13, range=1.5, axis="y", speed=1.4, phase=1)
+L.e("goldenApple", 218, 6, index=1)
+L.e("checkpoint", 232, 9.5, float=True)
+L.fill(244, 253, 3, 12, "#"); L.fill(245, 252, 4, 11, "."); L.fill(244, 244, 4, 11, "*"); L.fill(253, 253, 4, 11, "*")   # the cloud arch
+L.e("moonShard", 248.5, 7.6)
+L.gem_ring(266, 9, 2.2, 8); L.gem_ring(280, 7.5, 2.2, 8); L.gem_ring(294, 10, 2.2, 8)   # 24
+L.e("goldenApple", 287, 13.8, index=2)
+L.e("goal", 322, 6)
+L.top_up([(300 + i * 1.2, 9 - i * 0.25) for i in range(12)] + [(16 + i * 2, 5) for i in range(20)])
+L.save()
+
+# ---------------------------------------------------------------- 6-7 Cloud Beat
+L = W6("w6-l6", "Cloud Beat", "rhythm", 345)
+L.extra = {"rhythm": {"bpm": 140, "x0": X0, "tilesPerBeat": B, "tune": "clouds"}, "noGates": True}
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(bx(0), bx(3), 4.2, 3)                            # 4
+def hop6(k, top=3, n=4, h=3.2): L.gem_arc(bx(k), bx(k + 2), top + 0.9, h, n)
+for k in (4, 8, 12):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop6(k)       # 12
+L.e("checkpoint", bx(17), 3)
+for k in (20, 28):
+    L.ground(bx(k) + 3, bx(k) + 5, 11)
+    L.gem_col(bx(k) + 2, 5, 10)                            # 6 each
+    L.gem_row(bx(k) + 3, bx(k) + 5, 11.8, 1)               # 3 each
+L.e("goldenApple", bx(28) + 4, 16, index=0)
+L.e("checkpoint", bx(35), 3)
+for k in (38, 46):
+    L.gap(bx(k) + 2, bx(k) + 10); L.fill(bx(k) + 2, bx(k) + 10, 0, 0, '~')
+    L.gem_arc(bx(k), bx(k) + 6, 3.9, 3.2, 3); glide(L, bx(k) + 7, 6.2, 2, step=3)   # 5 each
+L.e("checkpoint", bx(53), 3)
+for k in (56, 58, 60, 62):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop6(k, n=3)  # 12
+L.e("checkpoint", bx(67), 3)
+L.ground(bx(70) + 3, bx(70) + 5, 14)
+L.gem_col(bx(70) + 2, 5, 13)                               # 9
+L.gap(bx(70) + 6, bx(70) + 30); L.fill(bx(70) + 6, bx(70) + 30, 0, 0, '~'); glide(L, bx(70) + 6, 14.5, 7)   # 7
+L.e("moonShard", bx(70) + 4, 20)
+L.e("checkpoint", bx(84), 3)
+for k in (86, 88):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop6(k, n=3)  # 6
+L.ground(bx(92) + 3, bx(92) + 5, 11); L.gem_col(bx(92) + 2, 5, 10); L.gem_row(bx(92) + 3, bx(92) + 5, 11.8, 1)   # 9
+L.e("goldenApple", bx(96), 8, index=1)
+L.e("goldenApple", bx(58) + 4, 8.4, index=2)
+L.gem_row(bx(100), bx(108), 4.2, 3)
+L.e("goal", bx(110), 3)
+L.top_up([(bx(k) + 0.5, 4.2) for k in range(15, 20)] + [(bx(k) + 0.5, 4.2) for k in range(64, 70)] + [(bx(k) + 0.5, 4.2) for k in range(81, 86)])
+L.save()
+
+# ---------------------------------------------------------------- 6-8 Sir Huffalot
+# Thistles at the far left; the big puffy cloud on the right blows you toward them.
+L = W6("w6-boss", "Sir Huffalot", "boss", 36, H=20)
+L.want = 40
+L.extra = {"noGates": True, "boss": "puff"}
+L.fill(2, 4, 3, 3, 'x')                                    # the thistle patch the wind pushes you toward
+L.e("spawn", 9, 3); L.e("checkpoint", 9, 3)
+L.e("boss", 30, 3, kind="puff", x0=5, x1=35)
+L.fill(12, 15, 8, 8, '='); L.fill(19, 22, 8, 8, '=')       # two cloud ledges
+L.gem_arc(6, 14, 4, 4, 8); L.gem_arc(15, 24, 4, 4, 8)     # 16
+L.gem_row(12, 15, 9.2, 1); L.gem_row(19, 22, 9.2, 1)       # 8
+L.gem_row(9, 25, 12, 1.5)                                  # 11
+L.e("goldenApple", 13.5, 12.8, index=0); L.e("goldenApple", 20.5, 12.8, index=1); L.e("goldenApple", 30, 9.5, index=2)
+L.e("goal", 22, 3, locked=True)
+L.top_up([(x + 0.5, 4.2) for x in range(6, 26)])
+L.save()

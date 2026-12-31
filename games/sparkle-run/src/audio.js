@@ -168,4 +168,5 @@ const MUSIC = {
   candy: { roots: [0, 9, 5, 7], notes: [7, 4, 7, 9, 12, 9, 7, 4, 5, 9, 12, 9, 7, 4, 2, 4], voice: 'pluck' },
   woods: { roots: [2, 10, 5, 0], notes: [2, 5, 9, 7, 5, 2, 0, 2, 5, 7, 9, 12, 10, 9, 7, 5], voice: 'flute' },
   castle: { roots: [0, 5, 7, 0], notes: [0, 4, 7, 12, 11, 7, 4, 7, 9, 5, 9, 12, 11, 7, 2, 7], voice: 'bell' },
+  clouds: { roots: [5, 0, 7, 9], notes: [12, 9, 7, 9, 12, 14, 12, 9, 7, 5, 7, 9, 7, 4, 2, 4], voice: 'flute' },
 };
