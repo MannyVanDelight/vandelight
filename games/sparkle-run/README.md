@@ -1,4 +1,4 @@
-# Sparkle Run
+# Sparkle Run Readme
 
 A relaxed, kid-friendly 2.5D jump-and-run starring a unicorn, built from the
 Starmane handover, with a built-in times-tables mode (**Rainbow Gates**). It runs
