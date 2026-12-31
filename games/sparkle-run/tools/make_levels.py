@@ -4290,3 +4290,324 @@ L.e("goldenApple", 13.5, 12.8, index=0); L.e("goldenApple", 20.5, 12.8, index=1)
 L.e("goal", 22, 3, locked=True)
 L.top_up([(x + 0.5, 4.2) for x in range(6, 26)])
 L.save()
+
+
+# ================================================================ WORLD 13
+# Ember Hills (Act 3). New: steam geysers. A vent hisses (a little steam),
+# then puffs: stand on it when it puffs and it launches you up high. Some vents
+# puff all the time. Hot coals are brambles.
+
+def W13(lid, name, gimmick, W, **k):
+    return Level(lid, name, gimmick, W, world=13, theme="ember", **k)
+
+def geyser(L, x, y=3, period=3, phase=0, h=6, on=1.1):
+    L.e("geyser", x, y, period=period, phase=phase, h=h, on=on)
+
+def top_up13(L, extra=()):
+    L.top_up(list(extra) + [(x + 0.5, 4.2) for x in range(2, 4)] + [(x + 0.25, 5.4) for x in range(5, 14)] + [(x + 0.75, 6.6) for x in range(5, 14)] + [(x + 0.5, 4.2) for x in range(201, 224, 2)])
+
+# ---------------------------------------------------------------- 13-1 Steam Vents
+L = W13("w13-l1", "Steam Vents", "geyser", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: a vent that puffs all the time, up onto a high ledge
+geyser(L, 18, period=0)
+L.gem_col(18.5, 5, 12)                                     # 8
+L.ground(21, 34, 11); L.fill(21, 34, 3, 10, '#'); L.gem_row(22, 33, 11.8, 2)   # 6
+L.e("goldenApple", 27.5, 15, index=0)
+L.ground(35, 60, 3)
+L.e("checkpoint", 40, 3)
+L.e("rainbowGate", 58, 3)                                  # bubbles at 50-54
+L.gem_row(41, 48, 4.2, 2)                                  # 4
+# Develop: vents that puff now and then: wait for the hiss
+geyser(L, 64)
+L.ground(66, 74, 10); L.fill(66, 74, 3, 9, '#'); L.gem_row(67, 73, 10.8, 2)   # 4
+L.gap(75, 84); L.gem_arc(74, 85, 11, 2, 6)                 # 6
+L.ground(85, 92, 7); L.fill(85, 92, 3, 6, '#'); L.gem_row(86, 91, 7.8, 2)   # 3
+L.ground(93, 140, 3)
+L.e("checkpoint", 98, 3)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+L.gem_row(99, 126, 4.2, 2)                                 # 14
+# Twist: hot coals: a vent throws you over to an island with another vent
+geyser(L, 141, period=0)
+L.fill(144, 156, 3, 3, 'x'); L.fill(144, 156, 0, 2, '#')
+L.ground(157, 158, 3); geyser(L, 157, period=0, h=5)
+L.fill(159, 172, 3, 3, 'x'); L.fill(159, 172, 0, 2, '#')
+L.gem_arc(143, 157, 5.5, 2.5, 7); L.gem_arc(158, 173, 8, 3.5, 8)   # 15
+L.e("moonShard", 165, 13)
+L.ground(173, 240, 3)
+L.e("checkpoint", 178, 3)
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+L.gem_row(179, 224, 4.2, 3)                                # 16
+L.e("goldenApple", 150, 10, index=1)
+# Victory lap: a spring and a glide
+L.e("spring", 243, 3)
+L.gap(246, 266); glide(L, 245, 13, 5, step=4)              # 5
+L.e("goldenApple", 243.5, 17, index=2)
+L.ground(267, 288, 3)
+L.e("goal", 282, 3)
+top_up13(L, [(x + 0.5, 4.2) for x in range(268, 281)])
+L.save()
+
+# ---------------------------------------------------------------- 13-2 Hissing Hollow
+L = W13("w13-l2", "Hissing Hollow", "geyser", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: a vent in a pit: it lifts you out
+L.fill(18, 24, 1, 2, '.'); geyser(L, 21, 1, period=2.4)
+L.ground(25, 27, 8); L.fill(25, 27, 3, 7, '#')
+L.gem_col(21.5, 3, 9); L.gem_row(25, 27, 8.8, 1)           # 7 + 3
+L.ground(28, 60, 3)
+L.e("checkpoint", 34, 3)
+L.e("rainbowGate", 58, 3)                                  # bubbles at 50-54
+L.gem_row(35, 48, 4.2, 2)                                  # 7
+# Develop: a tall wall: vent, ledge, vent, ledge
+geyser(L, 63, period=2.6)
+L.ground(66, 70, 9); L.fill(66, 70, 3, 8, '#'); geyser(L, 69, 9, period=2.6, phase=0.5)
+L.ground(72, 80, 15); L.fill(71, 80, 3, 14, '#')
+L.gem_row(66, 68, 9.8, 1); L.gem_row(73, 79, 15.8, 2)      # 3 + 4
+L.e("goldenApple", 76, 19, index=0)
+L.gap(81, 92); L.gem_arc(80, 93, 14, 3, 7)                 # 7
+L.ground(93, 140, 3)
+L.e("checkpoint", 98, 3)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+L.gem_row(99, 126, 4.2, 2)                                 # 14
+# Twist: vents over a lava gap: hop from puff to puff
+L.gap(144, 186)
+for k, x in enumerate((148, 158, 168, 178)): L.ground(x, x + 1, 3); geyser(L, x, period=0, h=4)
+L.gem_arc(143, 149, 6, 2, 4); L.gem_arc(149, 159, 7.5, 2.5, 5); L.gem_arc(159, 169, 7.5, 2.5, 5); L.gem_arc(169, 179, 7.5, 2.5, 5); L.gem_arc(179, 188, 7, 2.5, 5)   # 24
+L.e("moonShard", 163.5, 12)
+L.ground(187, 240, 3)
+L.e("checkpoint", 192, 3)
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+L.gem_row(193, 224, 4.2, 4)                                # 8
+L.e("goldenApple", 173.5, 12, index=1)
+# Victory lap
+L.e("spring", 243, 3)
+L.gap(246, 266); glide(L, 245, 13, 5, step=4)              # 5
+L.e("goldenApple", 243.5, 17, index=2)
+L.ground(267, 288, 3)
+L.e("goal", 282, 3)
+top_up13(L, [(x + 0.5, 4.2) for x in range(268, 281)])
+L.save()
+
+# ---------------------------------------------------------------- 13-3 Coal Creek
+L = W13("w13-l3", "Coal Creek", "geyser", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: hot coal patches to jump
+for x in (18, 25, 32): L.fill(x, x + 1, 3, 3, 'x'); L.gem_arc(x - 2, x + 3, 4.6, 2.5, 4)   # 12
+L.e("checkpoint", 40, 3)
+L.e("rainbowGate", 58, 3)                                  # bubbles at 50-54
+L.gem_row(41, 48, 4.2, 2)                                  # 4
+# Develop: moving basalt plates over a lava gap, a vent at the end
+L.gap(62, 92)
+L.e("mover", 62, 3, w=3, axis="x", range=12, period=4.5)
+L.ground(77, 79, 3)
+L.e("mover", 80, 3, w=3, axis="x", range=9, period=4)
+L.gem_row(63, 73, 4.6, 2); L.gem_row(81, 89, 4.6, 2)       # 6 + 5
+L.ground(93, 140, 3)
+L.e("checkpoint", 98, 3)
+geyser(L, 104, period=0); L.ground(106, 112, 12); L.fill(106, 112, 3, 11, '#')
+L.gem_row(107, 111, 12.8, 1); L.gem_col(104.5, 5, 11)      # 5 + 7
+L.e("goldenApple", 109, 16, index=0)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+L.gem_row(113, 126, 4.2, 2)                                # 7
+# Twist: coals with vents between: ride the puffs over
+L.fill(144, 184, 3, 3, 'x'); L.fill(144, 184, 0, 2, '#')
+for x in (150, 162, 174): L.fill(x, x + 1, 3, 3, '#'); geyser(L, x, 4, period=0, h=4)
+L.gem_arc(143, 151, 7, 2.5, 5); L.gem_arc(151, 163, 8, 3, 6); L.gem_arc(163, 175, 8, 3, 6); L.gem_arc(175, 186, 7.5, 2.5, 5)   # 22
+L.e("moonShard", 168.5, 12)
+L.ground(185, 240, 3)
+L.e("checkpoint", 190, 3)
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+L.gem_row(191, 224, 4.2, 4)                                # 9
+L.e("goldenApple", 156.5, 12, index=1)
+# Victory lap
+L.e("spring", 243, 3)
+L.gap(246, 266); glide(L, 245, 13, 5, step=4)              # 5
+L.e("goldenApple", 243.5, 17, index=2)
+L.ground(267, 288, 3)
+L.e("goal", 282, 3)
+top_up13(L, [(x + 0.5, 4.2) for x in range(268, 281)])
+L.save()
+
+# ---------------------------------------------------------------- 13-4 Chimney Climb
+L = W13("w13-l4", "Chimney Climb", "geyser", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: a rock chimney: wall-kick up, a vent helps at the bottom
+L.ground(18, 20, 3); geyser(L, 19, period=0, h=4)
+L.ground(21, 23, 14); L.fill(21, 23, 3, 13, '#'); climb(L, 21, 7, 13)   # 4
+L.ground(24, 40, 14); L.fill(24, 40, 3, 13, '#'); L.gem_row(25, 39, 14.8, 2)   # 8
+L.e("goldenApple", 32, 18, index=0)
+L.ground(41, 60, 3)
+L.gem_arc(39, 46, 12, 2, 4)                                # 4
+L.e("checkpoint", 46, 3)
+L.e("rainbowGate", 58, 3)                                  # bubbles at 50-54
+# Develop: timed vents up a staircase of ledges
+for k, x in enumerate((64, 72, 80)):                       # a solid staircase, each step too tall to jump
+    L.ground(x, x + 7, 6 + k * 4); L.fill(x, x + 7, 3, 5 + k * 4, '#')
+    if k < 2: geyser(L, x + 6, 6 + k * 4, period=2.6, phase=0.3 + k * 0.3)
+    L.gem_row(x, x + 3, 6.8 + k * 4, 1)                    # 12
+geyser(L, 62, period=2.6, phase=0.1)
+L.ground(88, 92, 14); L.fill(88, 92, 3, 13, '#'); L.gem_row(88, 92, 14.8, 2)   # 3
+L.gap(93, 104); L.gem_arc(92, 105, 13, 3, 7)               # 7
+L.ground(105, 140, 3)
+L.e("checkpoint", 108, 3)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+L.gem_row(109, 126, 4.2, 2)                                # 9
+# Twist: vent, high ledge, vent on the ledge, then a long glide down
+geyser(L, 143, period=0)
+L.ground(145, 150, 11); L.fill(145, 150, 3, 10, '#'); geyser(L, 149, 11, period=0, h=5)
+L.gap(151, 184)
+L.gem_col(143.5, 5, 11); L.gem_row(145, 148, 11.8, 1); glide(L, 152, 17, 8, step=4)   # 7 + 4 + 8
+L.e("moonShard", 165, 20)
+L.ground(185, 240, 3)
+L.e("checkpoint", 190, 3)
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+L.gem_row(191, 224, 4.2, 4)                                # 9
+L.e("goldenApple", 175, 17, index=1)
+# Victory lap
+L.e("spring", 243, 3)
+L.gap(246, 266); glide(L, 245, 13, 5, step=4)              # 5
+L.e("goldenApple", 243.5, 17, index=2)
+L.ground(267, 288, 3)
+L.e("goal", 282, 3)
+top_up13(L, [(x + 0.5, 4.2) for x in range(268, 281)])
+L.save()
+
+# ---------------------------------------------------------------- 13-5 Inside the Volcano
+L = W13("w13-l5", "Inside the Volcano", "dark", 290)
+L.extra = {"dark": True}
+L.fill(0, L.W - 1, 18, L.H - 1, '#')
+def lamp13(x, y=3): L.e("glowShroom", x, y, h=1.3)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+for x in (8, 30, 50, 64): lamp13(x)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: coal patches in the dark
+for x in (18, 25, 32): L.fill(x, x + 1, 3, 3, 'x'); L.gem_arc(x - 2, x + 3, 4.6, 2.5, 4)   # 12
+L.e("checkpoint", 42, 3)
+L.e("rainbowGate", 64, 3)                                  # bubbles at 56-60
+L.gem_row(43, 54, 4.2, 2)                                  # 6
+# Develop: a vent up to a crystal door on a high ledge
+geyser(L, 70, period=0)
+L.ground(72, 92, 11); L.fill(72, 92, 3, 10, '#'); L.fill(82, 82, 12, 17, '*')
+L.gem_col(70.5, 5, 11); L.gem_row(73, 81, 11.8, 2); L.gem_row(83, 91, 11.8, 2)   # 7 + 5 + 5
+L.e("goldenApple", 87, 15, index=0); lamp13(76, 11); lamp13(88, 11)
+L.ground(93, 140, 3)
+L.e("checkpoint", 98, 3); lamp13(104); lamp13(124)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+L.gem_row(99, 126, 4.2, 2)                                 # 14
+# Twist: vents over the lava, one after another
+L.gap(144, 186)
+for x in (148, 158, 168, 178): L.ground(x, x + 1, 3); geyser(L, x, period=0, h=4); lamp13(x, 3)
+L.gem_arc(149, 159, 7.5, 2.5, 5); L.gem_arc(159, 169, 7.5, 2.5, 5); L.gem_arc(169, 179, 7.5, 2.5, 5)   # 15
+L.e("moonShard", 163.5, 12)
+L.ground(187, 240, 3)
+L.e("checkpoint", 192, 3); lamp13(200); lamp13(220)
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+L.gem_row(193, 224, 4.2, 4)                                # 8
+L.e("goldenApple", 173.5, 12, index=1)
+# Victory lap: a vent up to the exit ledge
+geyser(L, 244, period=0)
+L.ground(246, 288, 11); L.fill(246, 288, 3, 10, '#')
+L.gem_col(244.5, 5, 11)                                    # 7
+L.e("goldenApple", 262, 14.5, index=2)
+lamp13(250, 11); lamp13(270, 11)
+L.e("goal", 280, 11)
+top_up13(L, [(x + 0.5, 11.8) for x in range(247, 278, 2)])
+L.save()
+
+# ---------------------------------------------------------------- 13-6 Ember Sky (sky, like 6-6)
+L = W13("w13-sky", "Ember Sky", "flight", 330, H=20)
+L.extra = {"flight": True, "noGates": True}
+L.fill(1, 12, 3, 7, '#')
+L.fill(13, 313, 2, 2, '~')                                 # soft clouds below (bouncy)
+L.fill(314, 328, 3, 5, '#')
+L.e("spawn", 4, 8); L.e("checkpoint", 4, 8)
+def pillar13(x, gc, gap=6.5, w=2):
+    a = int(round(gc - gap / 2))
+    L.fill(x, x + w - 1, 3, a - 1, '#')                    # a basalt column
+    L.storm(x + w / 2, (gc + gap / 2 + 19) / 2, w=w + 0.4, h=19 - (gc + gap / 2))   # a rain cloud above
+L.gem_arc(14, 40, 8, 3, 10)                                # 10
+L.fill(48, 49, 3, 7, '#'); L.gem_arc(44, 53, 10, 2, 5)     # 5
+L.storm(62, 14.5, w=3, h=3); L.gem_row(58, 66, 8, 2)       # 5
+L.e("checkpoint", 72, 9, float=True)
+for x, gc in ((84, 9), (97, 10), (110, 9.5), (123, 10.5), (136, 9), (149, 10)):
+    pillar13(x, gc); L.gem_row(x - 1, x + 1, gc, 1)          # 18
+L.e("goldenApple", 129.5, 13.5, index=0)
+L.e("checkpoint", 162, 9.5, float=True)
+L.e("bee", 174, 9, range=2.5, axis="y", speed=1.6)
+L.gem_row(170, 178, 14, 2)                                 # 5
+L.storm(190, 6, w=2.6, h=3, range=2, axis="y", speed=2.2)
+L.storm(204, 14.8, w=2.6, h=3, range=2, axis="y", speed=2.2, phase=1.5)
+L.gem_row(186, 194, 12, 2); L.gem_row(200, 208, 8, 2)      # 10
+L.e("bee", 218, 13, range=1.5, axis="y", speed=1.4, phase=1)
+L.e("goldenApple", 218, 6, index=1)
+L.e("checkpoint", 232, 9.5, float=True)
+L.fill(244, 253, 3, 12, "#"); L.fill(245, 252, 4, 11, "."); L.fill(244, 244, 4, 11, "*"); L.fill(253, 253, 4, 11, "*")   # the basalt arch
+L.e("moonShard", 248.5, 7.6)
+L.gem_ring(266, 9, 2.2, 8); L.gem_ring(280, 7.5, 2.2, 8); L.gem_ring(294, 10, 2.2, 8)   # 24
+L.e("goldenApple", 287, 13.8, index=2)
+L.e("goal", 322, 6)
+L.top_up([(300 + i * 1.2, 9 - i * 0.25) for i in range(12)] + [(16 + i * 2, 5) for i in range(20)])
+L.save()
+
+# ---------------------------------------------------------------- 13-7 Fire Dance
+L = W13("w13-l6", "Fire Dance", "rhythm", 345)
+L.extra = {"rhythm": {"bpm": 140, "x0": X0, "tilesPerBeat": B, "tune": "ember"}, "noGates": True}
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(bx(0), bx(3), 4.2, 3)                            # 4
+def hop13(k, top=3, n=4, h=3.2): L.gem_arc(bx(k), bx(k + 2), top + 0.9, h, n)
+for k in (4, 8, 12):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop13(k)       # 12
+L.e("checkpoint", bx(17), 3)
+for k in (20, 28):
+    L.ground(bx(k) + 3, bx(k) + 5, 11)
+    L.gem_col(bx(k) + 2, 5, 10)                            # 6 each
+    L.gem_row(bx(k) + 3, bx(k) + 5, 11.8, 1)               # 3 each
+L.e("goldenApple", bx(28) + 4, 16, index=0)
+L.e("checkpoint", bx(35), 3)
+for k in (38, 46):
+    L.gap(bx(k) + 2, bx(k) + 10); L.fill(bx(k) + 2, bx(k) + 10, 0, 0, '~')
+    L.gem_arc(bx(k), bx(k) + 6, 3.9, 3.2, 3); glide(L, bx(k) + 7, 6.2, 2, step=3)   # 5 each
+L.e("checkpoint", bx(53), 3)
+for k in (56, 58, 60, 62):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop13(k, n=3)  # 12
+L.e("checkpoint", bx(67), 3)
+L.ground(bx(70) + 3, bx(70) + 5, 14)
+L.gem_col(bx(70) + 2, 5, 13)                               # 9
+L.gap(bx(70) + 6, bx(70) + 30); L.fill(bx(70) + 6, bx(70) + 30, 0, 0, '~'); glide(L, bx(70) + 6, 14.5, 7)   # 7
+L.e("moonShard", bx(70) + 4, 20)
+L.e("checkpoint", bx(84), 3)
+for k in (86, 88):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop13(k, n=3)  # 6
+L.ground(bx(92) + 3, bx(92) + 5, 11); L.gem_col(bx(92) + 2, 5, 10); L.gem_row(bx(92) + 3, bx(92) + 5, 11.8, 1)   # 9
+L.e("goldenApple", bx(96), 8, index=1)
+L.e("goldenApple", bx(58) + 4, 8.4, index=2)
+L.gem_row(bx(100), bx(108), 4.2, 3)
+L.e("goal", bx(110), 3)
+L.top_up([(bx(k) + 0.5, 4.2) for k in range(15, 20)] + [(bx(k) + 0.5, 4.2) for k in range(64, 70)] + [(bx(k) + 0.5, 4.2) for k in range(81, 86)])
+L.save()
+
+
+
+
+
+
+
+
+# ---------------------------------------------------------------- 13-8 Puffy the Ember Drake
+L = W13("w13-boss", "Puffy the Ember Drake", "boss", 48, H=20)
+L.want = 40
+L.extra = {"noGates": True, "boss": "drake"}
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.e("boss", 30, 3, kind="drake", x0=7, x1=47)
+L.fill(12, 15, 7, 7, '='); L.fill(39, 42, 7, 7, '=')      # two basalt ledges
+L.gem_arc(8, 18, 4, 4, 8); L.gem_arc(22, 32, 4, 4, 8); L.gem_arc(36, 46, 4, 4, 8)   # 24
+L.gem_row(12, 15, 8.2, 1); L.gem_row(39, 42, 8.2, 1)       # 8
+L.gem_row(24, 31, 11, 1)                                   # 8
+L.e("goldenApple", 13.5, 11, index=0); L.e("goldenApple", 40.5, 11, index=1); L.e("goldenApple", 27.5, 12, index=2)
+L.e("goal", 27, 3, locked=True)
+L.save()

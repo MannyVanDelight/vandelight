@@ -44,6 +44,13 @@ export const THEMES = {
     pebbles: ['#ffe066', '#b9a2ff', '#ffffff'], chasm: ['#7a6ab0', '#1d1538'], bramble: '#6a3f8f',
     light: { hemi: 0.75, sun: 1.1, fill: 1.0, rim: 1.2, bg: '#8f7fc8', ground: '#d9cdf0' },
   },
+  // Ember Hills: dark red-brown rock, dry orange grass, glowing ember flowers
+  ember: {
+    earth: { h: 0.03, hd: 0.02, s: 0.35, l: 0.3 }, strata: 0.08, grass: { h: 0.08, s: 0.55, l: 0.5 }, drip: '#c86a3a', tuft: '#d88a4a',
+    flowers: ['#ffd04a', '#ff8a3a', '#ff5a5a'], flowerGlow: 0.9, shroom: '#ffb04a', shroomGlow: 1.0,
+    pebbles: ['#5a3a30', '#7a4a3a', '#3a2a28'], chasm: ['#ff6a2a', '#5a1a0a'], bramble: '#ff6a3a',
+    light: { hemi: 0.7, sun: 1.0, fill: 0.85, rim: 1.4, bg: '#8a4a5a', ground: '#6a3a2a' },
+  },
   // Starsand Desert: warm golden sandstone, sandy top, little desert flowers
   desert: {
     earth: { h: 0.09, hd: 0.02, s: 0.45, l: 0.6 }, strata: 0.08, grass: { h: 0.11, s: 0.55, l: 0.74 }, drip: '#e8c890', tuft: '#9fbf5a',
@@ -322,6 +329,9 @@ const SKIES = {
   // Rainbow Castle: above the clouds, under the Grumble Storm; towers just behind the path
   castle: { top: '#3d3478', mid: '#8f7fc8', horizon: '#ffd6ec', fog: '#b9a8e0', fogNear: 40, fogFar: 200, mtn: ['#ffffff', '#f4ecff'], cap: '#ffffff',
     hills: ['#ffffff', '#f4ecff'], trees: ['#ff9fd6', '#b9a2ff'], trunk: '#ffffff', bush: ['#ffffff', '#f4ecff'], towers: true, sun: false, cloud: '#8a80b8', noCastle: true, stormSky: true },
+  // Ember Hills: a smoky orange sky, dark hills and a big friendly volcano puffing steam
+  ember: { top: '#4a2a4a', mid: '#c85a4a', horizon: '#ffb06a', fog: '#a85a50', fogNear: 30, fogFar: 170, mtn: ['#4a2a2a', '#5a3030'], cap: '#ff8a4a',
+    hills: ['#5a3a30', '#6a4035'], trees: ['#c86a2a', '#d88a3a'], trunk: '#3a2a20', bush: ['#8a4a2a', '#9a5a30'], volcano: true, sun: false, cloud: '#e8a08a', noCastle: true },
   // Starsand Desert: a golden evening, rolling dunes, cacti, the first stars and the pale Moon
   desert: { top: '#5a5aa0', mid: '#f0a080', horizon: '#ffe0a0', fog: '#f0c8a0', fogNear: 40, fogFar: 200, mtn: ['#d8a070', '#e8b880'], cap: '#f8d8a8',
     hills: ['#e8c080', '#f0cc90'], trees: ['#4f9f4a', '#5faf55'], trunk: '#4f9f4a', bush: ['#9fbf5a', '#afcf6a'], cacti: true, starfield: true, sun: false, cloud: '#f8c8b0', noCastle: true },
@@ -502,6 +512,17 @@ export function buildBackdrop(scene, level) {
     const scope = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 1.1, 8, 10), m('#c9a050'));
     base.position.set(W * 0.75, 3, -45); dome.position.set(W * 0.75, 6, -45); scope.position.set(W * 0.75 + 2, 10, -45); scope.rotation.z = -0.7;
     group.add(base, dome, scope);
+  }
+  // Ember Hills: a big volcano far behind with a glowing top and slow steam clouds
+  if (P.volcano) {
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(38, 40, 24, 1, true), m('#4a2a2a'));
+    cone.position.set(W * 0.55, 8, -110); group.add(cone);
+    const glow = new THREE.Mesh(new THREE.CylinderGeometry(7, 9, 2, 20), new THREE.MeshBasicMaterial({ color: '#ff8a3a', fog: false }));
+    glow.position.set(W * 0.55, 27.5, -110); group.add(glow);
+    for (let i = 0; i < 5; i++) {
+      const sm = new THREE.Mesh(new THREE.SphereGeometry(5 + i * 1.5, 12, 10), new THREE.MeshBasicMaterial({ color: '#e8d8d0', transparent: true, opacity: 0.5 - i * 0.07, fog: false }));
+      sm.position.set(W * 0.55 + i * 4, 33 + i * 6, -112); group.add(sm);
+    }
   }
   // Starsand Desert: tall cacti with round arms dotted over the dunes
   if (P.cacti) {

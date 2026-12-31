@@ -101,6 +101,12 @@ SCENERY.desert = `<defs><linearGradient id="skyD" x1="0" y1="0" x2="0" y2="1"><s
     <g fill="#fff8e0"><circle cx="120" cy="40" r="2"/><circle cx="260" cy="70" r="2.5"/><circle cx="420" cy="30" r="2"/><circle cx="600" cy="60" r="2"/><circle cx="920" cy="40" r="2.5"/></g>
     <g fill="#e8b880"><ellipse cx="180" cy="420" rx="360" ry="170"/><ellipse cx="760" cy="430" rx="420" ry="190" fill="#f0cc90"/><ellipse cx="480" cy="470" rx="520" ry="170" fill="#e8c080"/></g>
     <g fill="#4f9f4a"><rect x="140" y="200" width="16" height="70" rx="8"/><rect x="124" y="222" width="12" height="30" rx="6"/><rect x="858" y="210" width="16" height="60" rx="8"/><rect x="874" y="226" width="12" height="26" rx="6"/></g>`;
+SCENERY.ember = `<defs><linearGradient id="skyE" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a2a4a"/><stop offset=".55" stop-color="#c85a4a"/><stop offset="1" stop-color="#ffb06a"/></linearGradient></defs>
+    <rect width="1000" height="420" fill="url(#skyE)"/>
+    <path d="M380 300 L520 110 L560 110 L700 300 Z" fill="#4a2a2a"/><ellipse cx="540" cy="112" rx="24" ry="6" fill="#ff8a3a"/>
+    <g fill="#e8d8d0" opacity=".6"><circle cx="545" cy="80" r="22"/><circle cx="565" cy="50" r="26"/><circle cx="590" cy="20" r="28"/></g>
+    <g fill="#5a3a30"><ellipse cx="160" cy="440" rx="380" ry="180"/><ellipse cx="820" cy="450" rx="420" ry="190" fill="#6a4035"/><ellipse cx="480" cy="490" rx="520" ry="170" fill="#5a3530"/></g>
+    <g fill="#ffffff" opacity=".7"><ellipse cx="260" cy="300" rx="10" ry="30"/><ellipse cx="760" cy="290" rx="10" ry="34"/></g>`;
 const DARK_MAP = { cave: true, woods: true, moon: true };
 
 export function initLevelSelect(h) {

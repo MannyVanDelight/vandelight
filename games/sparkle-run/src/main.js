@@ -279,6 +279,10 @@ async function boot() {
         addGems(e.gems);
         factsEl.textContent = engine.data.practised.length;
         break;
+      case 'geyser':
+        sfx.play('spring');
+        dust.burst?.(e.x, e.y, 8, { colors: ['#ffffff', '#f0f0f0'] });
+        break;
       case 'lilySink':
         sfx.play('splash');
         break;
@@ -462,6 +466,8 @@ async function boot() {
     else if (level.rhythm) toast('Run to the music!', 'Sparklemane runs by herself. Jump where the gems arc.');
     else if (level.dark && level.theme === 'castle') toast('Your horn shines', 'Sparklemane’s horn lights up the dark halls. Bump the crystal doors open.');
     else if (level.gimmick === 'gust') toast('Gusts!', 'Some winds come and go. When the white streaks fade, the wind is resting: go!');
+    else if (level.gimmick === 'geyser') toast('Steam geysers', 'Watch the vent: it hisses, then puffs. Stand on it when it puffs to fly up high!');
+    else if (level.dark && level.theme === 'ember') toast('Inside the volcano', 'It is dark in here. The glowing mushrooms show the way.');
     else if (level.gimmick === 'slide') toast('Sand slides', 'The sand slides carry you fast. Jump off the end for a long leap!');
     else if (level.gimmick === 'sand') toast('Sinking sand', 'Sinking sand is slow. Stand still and you sink, so your jumps get small. Keep moving!');
     else if (level.dark && level.theme === 'desert') toast('Starlit tombs', 'It is dark down here. The glowing mushrooms show the way.');

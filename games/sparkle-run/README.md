@@ -6,7 +6,7 @@ fully offline on iPhone in landscape once it has been opened once.
 
 The unicorn is called **Sparklemane**.
 
-**Current stage:** twelve worlds of eight stops each (Act 1 is complete: the rainbow is restored; Act 2 has begun), picked from a **world map**,
+**Current stage:** thirteen worlds of eight stops each (Act 1 is complete: the rainbow is restored; Act 2 has begun), picked from a **world map**,
 with a story that runs through them. The plan for all 20 worlds is in
 [ROADMAP.md](ROADMAP.md).
 
@@ -417,6 +417,24 @@ an oasis to swim across.
 | 12-7 Desert Drums | **Rhythm run** | As in 6-7 |
 | 12-8 Whirly Dune | **Boss**: a spinning swirl of sand. Like Sir Huffalot it breathes in and blows (run toward it so the wind can't push you onto the cactus), then blows little sand puffs to jump; when it runs out of breath and sags, hop on top. 3 hops. | Apples on the two ledges and above the boss |
 
+## World 13: Ember Hills
+
+A smoky orange sky with a big friendly volcano puffing steam. **Steam geysers**:
+a vent hisses (a little steam), then puffs a tall column; stand on it when it
+puffs and it launches Sparklemane up high (her wings refill). Some vents puff
+all the time. **Hot coals** are prickly (brambles) and the pits glow with lava.
+
+| Level | New idea | Secrets |
+|---|---|---|
+| 13-1 Steam Vents | **Geysers**: an always-on vent up to a high ledge, a timed vent, a vent that throws you over hot coals to an island vent | Apples on the high ledge, above the coals and above the spring; the moon shard above the coals |
+| 13-2 Hissing Hollow | **A vent in a pit**, a tall wall with two timed vents, vents on islands over lava | Apples on the tall wall, over the lava and above the spring; the moon shard over the lava |
+| 13-3 Coal Creek | **Hot coals**, floating basalt plates, a vent up to a high ledge, vents on rocks across a coal bed | Apples on the high ledge, over the coals and above the spring; the moon shard over the coals |
+| 13-4 Chimney Climb | **Kick and puff**: a vent into a chimney to wall-kick, a staircase of timed vents, a vent onto a ledge with a vent, then a long glide | Apples on the chimney top, along the long glide and above the spring; the moon shard high above the glide |
+| 13-5 Inside the Volcano | **Dark**: coals, a vent up to a crystal door, vents over lava, a vent up to the exit | Apples behind the crystal door, over the lava and near the exit; the moon shard over the lava |
+| 13-6 Ember Sky | **Sky level** with basalt columns, clouds and bees | As in 6-6 |
+| 13-7 Fire Dance | **Rhythm run** | As in 6-7 |
+| 13-8 Puffy the Ember Drake | **Boss**: a round little dragon. Like King Grumblecloud it flies over and drops warm embers (stay out from under it), gets tired and sinks low: hop on its head. 3 hops. | Apples on the two ledges and above the boss |
+
 ## The Practice field (sandbox)
 
 Left to right, each section tests one thing:
@@ -482,6 +500,7 @@ levels/w9-*.json         World 9 (Tinker Gardens)
 levels/w10-*.json        World 10 (Moonrise Observatory)
 levels/w11-*.json        World 11 (Firefly Marsh)
 levels/w12-*.json        World 12 (Starsand Desert)
+levels/w13-*.json        World 13 (Ember Hills)
 tools/make_levels.py     builds the level files
 src/main.js              boot and game loop (fixed 60 Hz physics, interpolated drawing)
 src/tuning.js            every movement number, plus the debug panel slider ranges
@@ -516,7 +535,7 @@ src/ui/                  rotate overlay, tuning panel, menus, world map, story c
 4. ~~Math Mode~~ first pass done: Rainbow Gates with bubbles, hints, spaced repetition, grown-ups screen. Still to come: other gate types (stepping stones, missing factor, treasure chest, finale), number-pad answers, speedy star
 5. Offline packaging: manifest, service worker and icons are in; only the airplane-mode check on a phone is left
 6. ~~World 1 levels and rhythm run~~ done, ~~world map~~ done. Still to come: save slots, wardrobe, level editor, Night versions (the moon shards)
-7. ~~World 2~~ done, with wings instead of the dash, a sky level and a boss in each world, and the story. ~~World 3~~, ~~World 4~~ and ~~World 5~~, ~~World 6~~, ~~World 7~~, ~~World 8~~, ~~World 9~~, ~~World 10~~, ~~World 11~~ and ~~World 12~~ done (glide, updrafts, wall-kick, Pip, horn shine, the Grumble Storm, wind, ice, horn stomp, swimming, bubbles, gears, switches, star steps, telescopes, lily pads, fireflies, sand slides, sinking sand). Acts 1 and 2 are complete. Still to come: Worlds 13–20 as laid out in ROADMAP.md, Wish Stars, Night versions, Herd Replay
+7. ~~World 2~~ done, with wings instead of the dash, a sky level and a boss in each world, and the story. ~~World 3~~, ~~World 4~~ and ~~World 5~~, ~~World 6~~, ~~World 7~~, ~~World 8~~, ~~World 9~~, ~~World 10~~, ~~World 11~~, ~~World 12~~ and ~~World 13~~ done (glide, updrafts, wall-kick, Pip, horn shine, the Grumble Storm, wind, ice, horn stomp, swimming, bubbles, gears, switches, star steps, telescopes, lily pads, fireflies, sand slides, sinking sand, steam geysers). Acts 1 and 2 are complete. Still to come: Worlds 14–20 as laid out in ROADMAP.md, Wish Stars, Night versions, Herd Replay
 8. Polish: music, juice, performance pass on a real iPhone
 
 Still open from the handover: whether to add same-device co-op later.

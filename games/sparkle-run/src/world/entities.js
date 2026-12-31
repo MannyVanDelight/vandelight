@@ -90,6 +90,20 @@ export function buildEntities(level, gradient, scene) {
       }
       ent.rings = rings; ent.h = h; ent.w = w;
       ent.box = [e.x + 0.15, e.y + 0.3, e.x + w - 0.15, e.y + h];
+    } else if (e.type === 'geyser') {    // Ember Hills: a steam vent that puffs now and then and launches you up
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.18, 8, 16), toon('#7a5a4a', { roughness: 0.9 }));
+      ring.rotation.x = -Math.PI / 2; ring.position.y = 0.1;
+      const hole = new THREE.Mesh(new THREE.CircleGeometry(0.42, 16), new THREE.MeshBasicMaterial({ color: '#3a2018' }));
+      hole.rotation.x = -Math.PI / 2; hole.position.y = 0.12;
+      const h = e.h ?? 6;
+      const steam = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.4, 1, 14, 1, true), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.45, depthWrite: false, side: THREE.DoubleSide }));
+      steam.position.y = 0.5; steam.scale.y = 0.01;
+      const puffs = new THREE.Group(); puffs.position.y = 0.1;
+      for (let i = 0; i < 6; i++) { const pf = new THREE.Mesh(new THREE.SphereGeometry(0.35, 8, 6), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.5, depthWrite: false })); puffs.add(pf); }
+      g.add(ring, hole, steam, puffs);
+      g.position.set(e.x + 0.5, e.y, 0);
+      ent.steam = steam; ent.puffs = puffs; ent.h = h; ent.t = (e.phase ?? 0) * (e.period ?? 3); ent.hit = false;
+      ent.box = [e.x - 0.15, e.y - 0.1, e.x + 1.15, e.y + h];
     } else if (e.type === 'slide') {     // Starsand Desert: a streaming sand slide that carries you fast
       const w = e.w, dir = e.dir ?? 1;
       g.position.set(e.x + w / 2, e.y, 0);
@@ -253,6 +267,22 @@ export function stepEntities(list, p, dt, emit) {
       }
     } else if (e.type === 'updraft') {
       if (!p.grounded && !p.rail && overlap(p, e.box)) p.draft = 2;
+    } else if (e.type === 'geyser') {
+      const period = e.period ?? 3, on = e.on ?? 1.1;
+      e.t += dt;
+      const u = period ? e.t % period : 0;
+      const active = !period || u > period - on;           // the puff comes at the end of each cycle
+      const warn = period && u > period - on - 0.7 && !active;
+      const inSteam = !p.dead && overlap(p, e.box);
+      if (!active || !inSteam) e.hit = false;
+      if (active && !e.hit && inSteam && p.vy < 8) {
+        p.launch(e.power ?? derived().springVelocity * 1.05, 'geyser');
+        e.hit = true; emit('geyser', { x: e.x + 0.5, y: e.y + 0.5 });
+      }
+      const want = active ? 1 : warn ? 0.12 : 0.01;
+      e.steam.scale.y += (want * e.h - e.steam.scale.y) * Math.min(1, dt * 12);
+      e.steam.position.y = e.steam.scale.y / 2;
+      e.puffs.children.forEach((pf, i) => { pf.visible = active || warn; pf.position.set(Math.sin(e.t * 3 + i) * 0.3, ((e.t * (active ? 6 : 1) + i * 0.9) % (active ? e.h : 1)), 0); });
     } else if (e.type === 'slide') {
       if (p.grounded && overlap(p, e.box)) { p.slideT = 2; p.slideDir = e.dir; }
       e.arrows.children.forEach((a, i) => { a.position.x = ((i * 1.5 + e.t * 4 * e.dir) % e.w + e.w) % e.w - e.w / 2 + 0.25; });

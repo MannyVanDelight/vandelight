@@ -164,6 +164,19 @@ export const WORLDS = [
       { id: 'w12-boss', name: 'Whirly Dune', blurb: 'Win a moonbeam', node: [915, 175], boss: true },
     ],
   },
+  {
+    n: 13, name: 'Ember Hills', theme: 'ember', ability: 'Steam geysers', abilityHint: 'A steam vent hisses a little, then puffs. Stand on it when it puffs and it launches you up high. Some vents puff all the time.', moonbeam: true,
+    levels: [
+      { id: 'w13-l1', name: 'Steam Vents', blurb: 'Up, up, up!', node: [75, 300] },
+      { id: 'w13-l2', name: 'Hissing Hollow', blurb: 'Wait for the puff', node: [195, 185] },
+      { id: 'w13-l3', name: 'Coal Creek', blurb: 'Hot, hot, hot!', node: [315, 300] },
+      { id: 'w13-l4', name: 'Chimney Climb', blurb: 'Kick and puff', node: [435, 185] },
+      { id: 'w13-l5', name: 'Inside the Volcano', blurb: 'Down in the dark', node: [555, 300] },
+      { id: 'w13-sky', name: 'Ember Sky', blurb: 'Fly!', node: [675, 185], sky: true },
+      { id: 'w13-l6', name: 'Fire Dance', blurb: 'Run to the music', node: [795, 300], beat: true },
+      { id: 'w13-boss', name: 'Puffy the Ember Drake', blurb: 'Win a moonbeam', node: [915, 175], boss: true },
+    ],
+  },
 ];
 export const CHAIN = WORLDS.flatMap(w => w.levels);
 export const ALL_LEVELS = [PRACTICE, ...CHAIN];
