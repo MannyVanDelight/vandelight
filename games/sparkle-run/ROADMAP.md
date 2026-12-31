@@ -7,7 +7,7 @@ next open item, ticks it off here, and notes anything left unfinished under
 ## Size of the game
 
 - 20 worlds, 8 stops each: 5 levels, 1 sky level, 1 rhythm run, 1 boss.
-- 160 stops in total. Done so far: 64 (Worlds 1–8).
+- 160 stops in total. Done so far: 72 (Worlds 1–9).
 - Pace: about one world per build session.
 
 ## The story in one breath
@@ -44,7 +44,7 @@ Goal: free one unicorn friend per world. Each friend teaches a move.
 | 6 | Cloud Kingdom ✅ | Wind currents push you | Breeze ✅ (boss: Sir Huffalot) |
 | 7 | Frosty Peaks ✅ | Slippery ice, horn stomp | Snowdrop ✅ (boss: Grumblefrost) |
 | 8 | Bubble Lagoon ✅ | Swimming, bubble rides | Coral ✅ (boss: Captain Pinch) |
-| 9 | Tinker Gardens | Gears, switches, moving platforms | Cogsworth |
+| 9 | Tinker Gardens ✅ | Gears, switches, moving platforms | Cogsworth ✅ (boss: Sprocket) |
 | 10 | Moonrise Observatory | Telescope puzzles, night levels | Stella |
 
 - World 10 ending: Stella shows through the telescope that the Moon is losing

@@ -112,6 +112,19 @@ export const WORLDS = [
       { id: 'w8-boss', name: 'Captain Pinch', blurb: 'Free Coral', node: [915, 175], boss: true },
     ],
   },
+  {
+    n: 9, name: 'Tinker Gardens', theme: 'tinker', ability: 'Gears and switches', abilityHint: 'Hop onto the brass plates riding round the big gears. Step on a blue switch to make blue blocks solid; a red switch brings the red blocks back.', friend: 'Cogsworth',
+    levels: [
+      { id: 'w9-l1', name: 'Cogwheel Path', blurb: 'Ride the gears', node: [75, 300] },
+      { id: 'w9-l2', name: 'Switch Garden', blurb: 'Red and blue', node: [195, 185] },
+      { id: 'w9-l3', name: 'Gearworks', blurb: 'Lifts and wheels', node: [315, 300] },
+      { id: 'w9-l4', name: 'Clocktower Climb', blurb: 'Up the tower', node: [435, 185] },
+      { id: 'w9-l5', name: 'Midnight Workshop', blurb: 'Switches in the dark', node: [555, 300] },
+      { id: 'w9-sky', name: 'Kite Factory', blurb: 'Fly!', node: [675, 185], sky: true },
+      { id: 'w9-l6', name: 'Tick-Tock Beat', blurb: 'Run to the music', node: [795, 300], beat: true },
+      { id: 'w9-boss', name: 'Sprocket', blurb: 'Free Cogsworth', node: [915, 175], boss: true },
+    ],
+  },
 ];
 export const CHAIN = WORLDS.flatMap(w => w.levels);
 export const ALL_LEVELS = [PRACTICE, ...CHAIN];

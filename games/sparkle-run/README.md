@@ -6,7 +6,7 @@ fully offline on iPhone in landscape once it has been opened once.
 
 The unicorn is called **Sparklemane**.
 
-**Current stage:** eight worlds of eight stops each (Act 1 is complete: the rainbow is restored; Act 2 has begun), picked from a **world map**,
+**Current stage:** nine worlds of eight stops each (Act 1 is complete: the rainbow is restored; Act 2 has begun), picked from a **world map**,
 with a story that runs through them. The plan for all 20 worlds is in
 [ROADMAP.md](ROADMAP.md).
 
@@ -334,6 +334,27 @@ Jump to hop off (wings refill). **Jellyfish** sting. The land is higher here
 | 8-7 Steel Drum Beat | **Rhythm run** | As in 6-7 |
 | 8-8 Captain Pinch | **Boss**: a big crab. It crouches, then hops toward you; pearls roll out when it lands. After two hops it is tired: hop on its shell. 3 hops. | Apples on the two ledges and above the boss |
 
+## World 9: Tinker Gardens
+
+A neat garden full of clockwork, with big brass gears turning in the
+distance. **Gear wheels**: brass plates ride round a big turning gear; hop on,
+ride, hop off. **Switches**: a blue floor switch makes the blue blocks solid and
+the red ones open; a red switch does the opposite (red is solid at the start).
+Switches set a colour rather than toggling, so missing one never breaks a later
+puzzle. **Brass lifts and sliding plates** move up and down or side to side.
+The friend to free is **Cogsworth**.
+
+| Level | New idea | Secrets |
+|---|---|---|
+| 9-1 Cogwheel Path | **Gear wheels and switches**: a wheel over a pit, a red wall and a blue bridge, red steps, two wheels in a row | Apples over the bridge, between the two wheels and above the spring; the moon shard on the high ledge |
+| 9-2 Switch Garden | **Red and blue**: walls and bridges, a switch on a ledge that builds a blue stair, red-blue-red bridges | Apples above the stair, above the middle island and above the last wheel; the moon shard above the blue switch island |
+| 9-3 Gearworks | **Lifts and wheels**: a wheel up to a ledge, four brass lifts rising together, a switch island and a sliding plate | Apples on the high ledge, above the bridge and above the spring; the moon shard above the sliding plate |
+| 9-4 Clocktower Climb | **Up the tower**: wall-kick to a switch that opens a red door, lifts up a clock face, a big wheel | Apples above the tower, on the high ledge and over the sliding plates; the moon shard on top of the clock face |
+| 9-5 Midnight Workshop | **Dark switches**: switch walls in the dark, crystal doors, a switch-locked treasure room, a wheel up to the exit | Apples above the treasure room, near the switch and at the exit; the moon shard in the treasure room |
+| 9-6 Kite Factory | **Sky level** with brass towers, rain clouds and bees | As in 6-6 |
+| 9-7 Tick-Tock Beat | **Rhythm run** | As in 6-7 |
+| 9-8 Sprocket | **Boss**: a wind-up robot. It charges wall to wall; each bonk shakes loose bolts. When it is dizzy, hop (or stomp) on its head. 3 hops. | Apples on the two ledges and above the boss |
+
 ## The Practice field (sandbox)
 
 Left to right, each section tests one thing:
@@ -395,6 +416,7 @@ levels/w5-*.json         World 5 (Rainbow Castle)
 levels/w6-*.json         World 6 (Cloud Kingdom)
 levels/w7-*.json         World 7 (Frosty Peaks)
 levels/w8-*.json         World 8 (Bubble Lagoon)
+levels/w9-*.json         World 9 (Tinker Gardens)
 tools/make_levels.py     builds the level files
 src/main.js              boot and game loop (fixed 60 Hz physics, interpolated drawing)
 src/tuning.js            every movement number, plus the debug panel slider ranges
@@ -429,7 +451,7 @@ src/ui/                  rotate overlay, tuning panel, menus, world map, story c
 4. ~~Math Mode~~ first pass done: Rainbow Gates with bubbles, hints, spaced repetition, grown-ups screen. Still to come: other gate types (stepping stones, missing factor, treasure chest, finale), number-pad answers, speedy star
 5. Offline packaging: manifest, service worker and icons are in; only the airplane-mode check on a phone is left
 6. ~~World 1 levels and rhythm run~~ done, ~~world map~~ done. Still to come: save slots, wardrobe, level editor, Night versions (the moon shards)
-7. ~~World 2~~ done, with wings instead of the dash, a sky level and a boss in each world, and the story. ~~World 3~~, ~~World 4~~ and ~~World 5~~, ~~World 6~~, ~~World 7~~ and ~~World 8~~ done (glide, updrafts, wall-kick, Pip, horn shine, the Grumble Storm, wind, ice, horn stomp, swimming, bubbles). Still to come: Worlds 9–20 as laid out in ROADMAP.md, Wish Stars, Night versions, Herd Replay
+7. ~~World 2~~ done, with wings instead of the dash, a sky level and a boss in each world, and the story. ~~World 3~~, ~~World 4~~ and ~~World 5~~, ~~World 6~~, ~~World 7~~, ~~World 8~~ and ~~World 9~~ done (glide, updrafts, wall-kick, Pip, horn shine, the Grumble Storm, wind, ice, horn stomp, swimming, bubbles, gears, switches). Still to come: Worlds 10–20 as laid out in ROADMAP.md, Wish Stars, Night versions, Herd Replay
 8. Polish: music, juice, performance pass on a real iPhone
 
 Still open from the handover: whether to add same-device co-op later.

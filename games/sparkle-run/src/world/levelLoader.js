@@ -44,6 +44,13 @@ export const THEMES = {
     pebbles: ['#ffe066', '#b9a2ff', '#ffffff'], chasm: ['#7a6ab0', '#1d1538'], bramble: '#6a3f8f',
     light: { hemi: 0.75, sun: 1.1, fill: 1.0, rim: 1.2, bg: '#8f7fc8', ground: '#d9cdf0' },
   },
+  // Tinker Gardens: rich garden soil, neat green lawn, bright flowers
+  tinker: {
+    earth: { h: 0.07, hd: 0.02, s: 0.35, l: 0.42 }, strata: 0.06, grass: { h: 0.3, s: 0.55, l: 0.5 }, drip: '#7fd06a', tuft: '#5fbf5a',
+    flowers: ['#ff7aa2', '#ffd04a', '#7fb8ff'], flowerGlow: 0.15, shroom: '#ffb04a', shroomGlow: 0.25,
+    pebbles: ['#e0b050', '#c9a050', '#a07020'], chasm: ['#6a4a2a', '#2a1a0a'], bramble: '#5a3a6a',
+    light: { hemi: 0.95, sun: 1.35, fill: 1.0, rim: 1.0, bg: '#bfe8ff', ground: '#f0f8e0' },
+  },
   // Bubble Lagoon: warm sand with pale sand on top, pink coral flowers
   lagoon: {
     earth: { h: 0.11, hd: 0.02, s: 0.45, l: 0.68 }, strata: 0.06, grass: { h: 0.13, s: 0.55, l: 0.86 }, drip: '#fff4d6', tuft: '#7fd88a',
@@ -294,6 +301,9 @@ const SKIES = {
   // Rainbow Castle: above the clouds, under the Grumble Storm; towers just behind the path
   castle: { top: '#3d3478', mid: '#8f7fc8', horizon: '#ffd6ec', fog: '#b9a8e0', fogNear: 40, fogFar: 200, mtn: ['#ffffff', '#f4ecff'], cap: '#ffffff',
     hills: ['#ffffff', '#f4ecff'], trees: ['#ff9fd6', '#b9a2ff'], trunk: '#ffffff', bush: ['#ffffff', '#f4ecff'], towers: true, sun: false, cloud: '#8a80b8', noCastle: true, stormSky: true },
+  // Tinker Gardens: soft sky, green hills, clockwork gears turning in the distance
+  tinker: { top: '#6ab8ff', mid: '#bfe4ff', horizon: '#fff0d8', fog: '#dff0ff', mtn: ['#8fc89a', '#a0d4a8'], cap: '#c8e8c0',
+    hills: ['#8fd88a', '#7fcf7a'], trees: ['#4faf5a', '#5fbf6a'], trunk: '#7a5a3a', bush: ['#5fcf6a', '#7fdf7a'], gears: true, noCastle: true },
   // Bubble Lagoon: bright sky over a turquoise sea, palm trees, rising bubbles
   lagoon: { top: '#3fa8ff', mid: '#9fe0ff', horizon: '#fff4e0', fog: '#cff0ff', mtn: ['#7fc8a8', '#9fd8b8'], cap: '#9fd8b8',
     hills: ['#ffe8b8', '#ffd89a'], trees: ['#3faa5a', '#4fbf6a'], trunk: '#a0704a', bush: ['#5fcf7a', '#7fdf8a'], palms: true, sea: true, noCastle: true },
@@ -444,6 +454,24 @@ export function buildBackdrop(scene, level) {
 
   // Rainbow Castle: towers with pointed roofs and banners behind the path,
   // and the Grumble Storm hanging low over everything
+  // Tinker Gardens: big brass gears turning slowly behind the path
+  if (P.gears) {
+    const gm = m('#c9a050'), dm = m('#8a6a3a');
+    for (let x = 6, i = 0; x < W + 20; x += 14 + rnd(i * 11) * 12, i++) {
+      const R = 2 + rnd(i * 5) * 3, z = -12 - rnd(i * 3) * 16, y = 4 + rnd(i * 7) * 8;
+      const gear = new THREE.Group();
+      gear.add(new THREE.Mesh(new THREE.TorusGeometry(R, 0.35, 6, 28), gm));
+      const n = Math.round(R * 5);
+      for (let k = 0; k < n; k++) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.7, 0.5), gm); const a = k / n * Math.PI * 2; t.position.set(Math.cos(a) * (R + 0.4), Math.sin(a) * (R + 0.4), 0); t.rotation.z = a; gear.add(t); }
+      for (let k = 0; k < 3; k++) { const sp = new THREE.Mesh(new THREE.BoxGeometry(R * 2, 0.35, 0.3), gm); sp.rotation.z = k * Math.PI / 3; gear.add(sp); }
+      const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.6, 10), dm); hub.rotation.x = Math.PI / 2; gear.add(hub);
+      gear.position.set(x, y, z);
+      const sp = (i % 2 ? 1 : -1) * (0.25 + rnd(i * 13) * 0.3);
+      gear.onBeforeRender = () => {};
+      gear.children[0].onBeforeRender = () => { gear.rotation.z = performance.now() / 1000 * sp; };
+      group.add(gear);
+    }
+  }
   // Bubble Lagoon: a turquoise sea at the horizon and palm trees behind the path
   if (P.sea) {
     const sea = new THREE.Mesh(new THREE.PlaneGeometry(W + 400, 200), new THREE.MeshBasicMaterial({ color: '#3fc8e0' }));

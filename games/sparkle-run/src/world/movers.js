@@ -19,11 +19,12 @@ export function buildMovers(level, world, scene) {
       const w = e.w ?? 3;
       const g = new THREE.Group();
       const leaf = level.theme === 'woods';   // (Whispering Woods: a floating leaf instead of a crystal)
-      const top = new THREE.Mesh(new THREE.BoxGeometry(w, 0.32, 1.6), leaf ? mat('#5fc77a', { roughness: 0.6, emissive: '#1f6f3f', emissiveIntensity: 0.3 }) : mat('#b9a2ff', { roughness: 0.3, emissive: '#7f5cff', emissiveIntensity: 0.35 }));
+      const brass = level.theme === 'tinker'; // (Tinker Gardens: a brass plate)
+      const top = new THREE.Mesh(new THREE.BoxGeometry(w, 0.32, 1.6), brass ? mat('#e0b050', { roughness: 0.35, metalness: 0.5 }) : leaf ? mat('#5fc77a', { roughness: 0.6, emissive: '#1f6f3f', emissiveIntensity: 0.3 }) : mat('#b9a2ff', { roughness: 0.3, emissive: '#7f5cff', emissiveIntensity: 0.35 }));
       top.position.set(w / 2, -0.16, 0);
       g.add(top);
       const n = Math.max(2, Math.round(w * 1.5));
-      for (let i = 0; i < (leaf ? 0 : n); i++) {
+      for (let i = 0; i < (leaf || brass ? 0 : n); i++) {
         const c = new THREE.Mesh(slab, mat(['#7ff0ff', '#c9a2ff', '#ff9fd6'][i % 3], { emissive: ['#3cc7e6', '#8f6cff', '#ff6fb3'][i % 3], emissiveIntensity: 0.6, flatShading: true, roughness: 0.2 }));
         const h = 0.4 + ((i * 37) % 7) / 10;
         c.scale.set(0.35, h, 0.35); c.rotation.x = Math.PI;
@@ -36,8 +37,21 @@ export function buildMovers(level, world, scene) {
         const tip = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.12, 6, 10, Math.PI), mat('#5fc77a'));
         tip.position.set(w + 0.05, 0.1, 0); g.add(tip);
       }
+      if (brass) {   // rivets along the plate
+        for (let i = 0; i < w; i++) { const r = new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 4), mat('#a07020')); r.position.set(i + 0.5, 0.02, 0.81); g.add(r); }
+      }
+      if (e.axis === 'circle') {   // the big gear it turns on, behind the path
+        const gear = new THREE.Group(); const gm = mat('#c9a050', { roughness: 0.4, metalness: 0.6 });
+        const R = e.range ?? 4;
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(R, 0.25, 6, 32), gm); gear.add(ring);
+        for (let i = 0; i < 6; i++) { const sp = new THREE.Mesh(new THREE.BoxGeometry(R * 2, 0.3, 0.3), gm); sp.rotation.z = i * Math.PI / 6 * 2 / 2; gear.add(sp); }
+        for (let i = 0; i < 16; i++) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.6, 0.4), gm); const a = i / 16 * Math.PI * 2; t.position.set(Math.cos(a) * (R + 0.3), Math.sin(a) * (R + 0.3), 0); t.rotation.z = a; gear.add(t); }
+        const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.6, 12), mat('#8a6a3a')); hub.rotation.x = Math.PI / 2; gear.add(hub);
+        gear.position.set(e.x, e.y, -2.6); scene.add(gear);
+        g.userData.gear = gear;
+      }
       scene.add(g);
-      movers.push({ bx: e.x, by: e.y, w, axis: e.axis ?? 'x', range: e.range ?? 4, period: e.period ?? 4, phase: e.phase ?? 0, pause: e.pause ?? 0,
+      movers.push({ bx: e.x, by: e.y, w, axis: e.axis ?? 'x', range: e.range ?? 4, period: e.period ?? 4, phase: e.phase ?? 0, pause: e.pause ?? 0, dir: e.dir ?? 1,
         x0: e.x, x1: e.x + w, top: e.y, dx: 0, dy: 0, mesh: g, t: 0 });
     } else if (e.type === 'icicle') {
       const g = new THREE.Group();
@@ -86,6 +100,10 @@ export function buildMovers(level, world, scene) {
       else if (u < 2 * p + run) k = 1;
       else k = 0.5 + 0.5 * Math.cos((u - 2 * p - run) / run * Math.PI);
     } else k = 0.5 - 0.5 * Math.cos(u * Math.PI * 2);
+    if (m.axis === 'circle') {   // Tinker Gardens: a platform on a turning gear, round and round
+      const a = (m.t / m.period + m.phase) * Math.PI * 2 * (m.dir ?? 1);
+      return [m.bx - m.w / 2 + Math.cos(a) * m.range, m.by + Math.sin(a) * m.range];
+    }
     return m.axis === 'x' ? [m.bx + k * m.range, m.by] : [m.bx, m.by + k * m.range];
   };
   return {
@@ -119,7 +137,7 @@ export function buildMovers(level, world, scene) {
     },
     animate(dt, time) {
       shrooms.forEach((sh, i) => { sh.halo.material.opacity = 0.45 + Math.sin(time * 2 + i) * 0.1; });
-      for (const m of movers) m.mesh.position.set(m.x0, m.top, 0);
+      for (const m of movers) { m.mesh.position.set(m.x0, m.top, 0); if (m.mesh.userData.gear) m.mesh.userData.gear.rotation.z = (m.t / m.period + m.phase) * Math.PI * 2 * m.dir; }
       for (const c of icicles) {
         c.mesh.visible = c.state !== 'gone' || c.t > 2.0;
         const grow = c.state === 'gone' ? Math.min(1, (c.t - 2.0) / 0.5) : 1;

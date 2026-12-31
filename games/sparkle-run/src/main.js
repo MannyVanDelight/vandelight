@@ -279,6 +279,10 @@ async function boot() {
         addGems(e.gems);
         factsEl.textContent = engine.data.practised.length;
         break;
+      case 'switch':
+        sfx.play('click'); sfx.play('railOn');
+        sparks.burst(e.x + 0.5, e.y + 0.4, 12, { speed: 3, life: 0.5, size: 0.4, colors: e.on ? ['#4a8aff', '#9fc8ff', '#ffffff'] : ['#ff4a6a', '#ff9fb0', '#ffffff'] });
+        break;
       case 'splash':
         sfx.play('bounce');
         dust.burst(e.x, e.y, 16, { speed: 4 + Math.min(4, (e.speed || 0) * 0.3), angle: Math.PI / 2, spread: 1.6, life: 0.6, size: 0.45, g: 9, colors: ['#ffffff', '#9fe8ff', '#5fd0ff'] });
@@ -410,6 +414,8 @@ async function boot() {
     player.checkpoint = { ...spawn };
     for (const e of entities) if (e.type === 'checkpoint') { e.active = false; e.star.visible = false; }
     for (const e of entities) if (e.type === 'iceBlock') e.placed = false;   // ice blocks come back on a restart
+    for (const e of entities) if (e.type === 'swBlock') e.solid = undefined; // switch blocks back to red
+    if (entities.sw) entities.sw.on = false;
     player.safeMode = mode === 'math';
     player.reset(spawn.x, spawn.y); cam.snap(player);
     for (const g of gates) g.reset(mode === 'math');
@@ -442,6 +448,9 @@ async function boot() {
     else if (level.rhythm) toast('Run to the music!', 'Sparklemane runs by herself. Jump where the gems arc.');
     else if (level.dark && level.theme === 'castle') toast('Your horn shines', 'Sparklemane’s horn lights up the dark halls. Bump the crystal doors open.');
     else if (level.gimmick === 'gust') toast('Gusts!', 'Some winds come and go. When the white streaks fade, the wind is resting: go!');
+    else if (level.gimmick === 'switch') toast('Red and blue', 'A blue switch makes the blue blocks solid and the red ones open. A red switch does the opposite.');
+    else if (level.gimmick === 'climb') toast('Up the clocktower', 'Wall-kick up, ride the brass lifts, and step on the switch at the top.');
+    else if (level.dark && level.theme === 'tinker') toast('The midnight workshop', 'It is dark in here. The glowing mushrooms show the way.');
     else if (level.gimmick === 'bubble') toast('Bubble rides!', 'Touch a big bubble to ride it up. Tap Jump to hop off before it pops.');
     else if (level.gimmick === 'jelly') toast('Jellyfish!', 'Don’t touch the jellyfish. Swim low, or wait for them to drift away.');
     else if (level.dark && level.theme === 'lagoon') toast('Inside the ship', 'It is dark down here. The glowing mushrooms show the way.');

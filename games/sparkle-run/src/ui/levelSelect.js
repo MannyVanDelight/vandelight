@@ -75,6 +75,13 @@ SCENERY.lagoon = `<defs><linearGradient id="skyL" x1="0" y1="0" x2="0" y2="1"><s
     <g stroke="#a0704a" stroke-width="7" fill="none" stroke-linecap="round"><path d="M110 330q10-70 30-110"/><path d="M900 330q-8-60-26-100"/></g>
     <g fill="#3faa5a"><path d="M140 220q-40-10-60 14q30-6 60-14z"/><path d="M140 220q40-14 64 6q-34-4-64-6z"/><path d="M140 220q-10-34 10-50q-4 26-10 50z"/><path d="M874 230q-40-10-60 14q30-6 60-14z"/><path d="M874 230q40-14 64 6q-34-4-64-6z"/></g>
     <g fill="#ffe8b8"><ellipse cx="200" cy="470" rx="420" ry="230"/><ellipse cx="760" cy="480" rx="460" ry="240" fill="#ffdca0"/><ellipse cx="480" cy="520" rx="520" ry="230" fill="#fff0cc"/></g>`;
+SCENERY.tinker = `<defs><linearGradient id="skyT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6ab8ff"/><stop offset=".6" stop-color="#bfe4ff"/><stop offset="1" stop-color="#fff0d8"/></linearGradient></defs>
+    <rect width="1000" height="420" fill="url(#skyT)"/>
+    <g fill="none" stroke="#c9a050" stroke-width="10"><circle cx="160" cy="130" r="56"/><circle cx="820" cy="110" r="70"/><circle cx="520" cy="80" r="34"/></g>
+    <g stroke="#c9a050" stroke-width="8"><path d="M104 130h112M160 74v112M750 110h140M820 40v140M486 80h68M520 46v68"/></g>
+    <g fill="#c9a050"><circle cx="160" cy="130" r="12"/><circle cx="820" cy="110" r="14"/><circle cx="520" cy="80" r="8"/></g>
+    <g fill="#ff7aa2"><circle cx="300" cy="300" r="7"/><circle cx="680" cy="310" r="7"/></g><g fill="#ffd04a"><circle cx="340" cy="320" r="6"/><circle cx="640" cy="290" r="6"/></g>
+    <g fill="#8fd88a"><ellipse cx="200" cy="470" rx="420" ry="230"/><ellipse cx="760" cy="480" rx="460" ry="240" fill="#7fcf7a"/><ellipse cx="480" cy="520" rx="520" ry="230" fill="#9fe09a"/></g>`;
 const DARK_MAP = { cave: true, woods: true };
 
 export function initLevelSelect(h) {

@@ -32,6 +32,7 @@ export const HITS = 3;
 export const BOSS_TIPS = {
   grumblecloud: 'Stay out of the rain. When it is tired and low, hop on top. 3 hops!',
   rumblestone: 'Jump over it when it charges. When it is dizzy, hop on its head. 3 hops!',
+  robot: 'Jump over Sprocket when it charges. Bolts fall when it bonks the wall. When it is dizzy, hop on its head. 3 hops!',
   yeti: 'Jump over Grumblefrost when it charges. Icicles fall when it bonks the wall. When it is dizzy, hop on its head. 3 hops!',
   storm: 'Stay out of the rain and away from the sparkles where lightning strikes. When it sinks low and tired, hop on top. 3 hops!',
   puff: 'When Sir Huffalot breathes in, run toward it so the wind can’t blow you onto the thistles. Jump the little puffs. When it runs out of air, hop on top. 3 hops!',
@@ -39,7 +40,7 @@ export const BOSS_TIPS = {
   bonbon: 'Run away when it squishes, jump the gumballs. When it is out of breath, hop on top. 3 hops!',
   crab: 'Run away when Captain Pinch crouches, jump the rolling pearls. When it is tired, hop on its shell. 3 hops!',
 };
-export const BOSS_NAMES = { grumblecloud: 'King Grumblecloud', rumblestone: 'Rumblestone', bonbon: 'Big Bonbon', grumblebark: 'Old Grumblebark', storm: 'The Grumble Storm', puff: 'Sir Huffalot', yeti: 'Grumblefrost', crab: 'Captain Pinch' };
+export const BOSS_NAMES = { grumblecloud: 'King Grumblecloud', rumblestone: 'Rumblestone', bonbon: 'Big Bonbon', grumblebark: 'Old Grumblebark', storm: 'The Grumble Storm', puff: 'Sir Huffalot', yeti: 'Grumblefrost', crab: 'Captain Pinch', robot: 'Sprocket' };
 
 const overlap = (p, x0, y0, x1, y1) => p.x + p.hw > x0 && p.x - p.hw < x1 && p.y + p.h > y0 && p.y < y1;
 
@@ -172,6 +173,28 @@ function buildCrab() {
   return g;
 }
 
+// Sprocket (World 9): a round wind-up robot with a big key on its back.
+function buildRobot() {
+  const g = new THREE.Group();
+  const body = new THREE.Group(); g.add(body);
+  const tin = mat('#e0b050', { roughness: 0.3, metalness: 0.6 });
+  const b = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.7, 1.5), tin); b.position.y = 1.15; body.add(b);
+  const band = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.2, 1.55), mat('#a07020', { metalness: 0.5 })); band.position.y = 0.6; body.add(band);
+  const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.6, 5), mat('#8a6a3a')); ant.position.y = 2.3; body.add(ant);
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), mat('#ff5a6a', { emissive: '#ff2a4a', emissiveIntensity: 0.8 })); bulb.position.y = 2.65; body.add(bulb);
+  const key = new THREE.Group(); key.position.set(0, 1.3, -0.9); body.add(key);
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.5, 6), tin); shaft.rotation.x = Math.PI / 2; key.add(shaft);
+  for (const s of [-1, 1]) { const w = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.08, 6, 12), tin); w.position.set(s * 0.32, 0, -0.3); w.rotation.y = Math.PI / 2; key.add(w); }
+  const feet = [];
+  for (const s of [-1, 1]) {
+    const ft = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.3, 12), mat('#8a6a3a', { metalness: 0.4 }));
+    ft.rotation.x = Math.PI / 2; ft.position.set(s * 0.6, 0.25, 0.1); g.add(ft); feet.push(ft);
+  }
+  const f = face(body, 1.3, 0.95, 0.78);
+  g.userData = { body, rock: tin, feet, key, ...f };
+  return g;
+}
+
 function buildBonbon() {
   const g = new THREE.Group();
   const body = new THREE.Group(); g.add(body);
@@ -276,7 +299,7 @@ export function buildBoss(level, world, scene) {
   const e = level.entities.find(o => o.type === 'boss');
   if (!e) return null;
   const kind = e.kind || 'grumblecloud';
-  const mesh = kind === 'rumblestone' ? buildRumblestone() : kind === 'yeti' ? buildYeti() : kind === 'bonbon' ? buildBonbon() : kind === 'crab' ? buildCrab() : kind === 'grumblebark' ? buildGrumblebark() : kind === 'puff' ? buildPuff() : buildGrumblecloud(kind === 'storm');
+  const mesh = kind === 'rumblestone' ? buildRumblestone() : kind === 'yeti' ? buildYeti() : kind === 'robot' ? buildRobot() : kind === 'bonbon' ? buildBonbon() : kind === 'crab' ? buildCrab() : kind === 'grumblebark' ? buildGrumblebark() : kind === 'puff' ? buildPuff() : buildGrumblecloud(kind === 'storm');
   const S = kind === 'storm' ? 1.6 : 1;   // the Grumble Storm is a much bigger cloud
   mesh.scale.setScalar(S);
   const cloudy = kind === 'grumblecloud' || kind === 'storm';
@@ -289,7 +312,8 @@ export function buildBoss(level, world, scene) {
   };
   const shardRoot = new THREE.Group(); scene.add(shardRoot);
   const pool = Array.from({ length: 6 }, () => {
-    const m = kind === 'grumblebark' ? buildPinecone() : buildShard(); m.visible = false; shardRoot.add(m);
+    const m = kind === 'grumblebark' ? buildPinecone() : buildShard();
+    if (kind === 'robot') { m.material = m.material.clone(); m.material.color.set('#c8c8d8'); m.material.emissive.set('#404050'); } m.visible = false; shardRoot.add(m);
     const glint = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), new THREE.MeshBasicMaterial({ color: '#ffffff' }));
     glint.visible = false; shardRoot.add(glint);
     return { m, glint, state: 'off', x: 0, y: 0, vy: 0, t: 0 };
@@ -319,9 +343,9 @@ export function buildBoss(level, world, scene) {
   b.bolts = bolts;
   b.boltT = 0;
 
-  const W = kind === 'rumblestone' || kind === 'yeti' ? 2.4 : kind === 'bonbon' ? 2.4 : kind === 'crab' ? 3.2 : kind === 'grumblebark' ? 2.4 : kind === 'puff' ? 3.2 : 3.6;
-  const H = kind === 'rumblestone' || kind === 'yeti' ? 2.3 : kind === 'bonbon' ? 2.4 : kind === 'crab' ? 1.9 : kind === 'grumblebark' ? 6.5 : kind === 'puff' ? 4.0 : 2.0;
-  const ground = kind === 'rumblestone' || kind === 'yeti' || kind === 'bonbon' || kind === 'crab' || kind === 'grumblebark' || kind === 'puff';
+  const W = kind === 'rumblestone' || kind === 'yeti' || kind === 'robot' ? 2.4 : kind === 'bonbon' ? 2.4 : kind === 'crab' ? 3.2 : kind === 'grumblebark' ? 2.4 : kind === 'puff' ? 3.2 : 3.6;
+  const H = kind === 'rumblestone' || kind === 'yeti' || kind === 'robot' ? 2.3 : kind === 'bonbon' ? 2.4 : kind === 'crab' ? 1.9 : kind === 'grumblebark' ? 6.5 : kind === 'puff' ? 4.0 : 2.0;
+  const ground = kind === 'rumblestone' || kind === 'yeti' || kind === 'robot' || kind === 'bonbon' || kind === 'crab' || kind === 'grumblebark' || kind === 'puff';
   const hoverY = floor + (S > 1 ? 7.2 : 5.8), tiredY = floor + 1.25 * S;   // (hover low enough to stay on screen)
   b.w = W; b.h = H;
 
@@ -335,7 +359,7 @@ export function buildBoss(level, world, scene) {
     b.bend = 0; b.cycle = 0; b.boltT = 0;
     const u = mesh.userData;
     if (u.cm) u.cm.color.set(kind === 'storm' ? '#5d547f' : '#8f86b8');
-    if (u.rock) u.rock.color.set(kind === 'yeti' ? '#e8f2ff' : '#8370b5');
+    if (u.rock) u.rock.color.set(kind === 'yeti' ? '#e8f2ff' : kind === 'robot' ? '#e0b050' : '#8370b5');
     if (u.candy) u.candy.color.set('#ff7ab8');
     if (u.leaves) u.leaves.color.set('#3f8f5f');
     if (kind === 'puff') u.cm.color.set('#f4f8ff');
@@ -697,7 +721,8 @@ export function buildBoss(level, world, scene) {
       u.body.position.y = isHappy ? Math.abs(Math.sin(time * 6)) * 0.5 : 0;
       u.body.rotation.z = b.state === 'hop' && kind === 'bonbon' ? -b.dir * b.t * 4 : 0;
     } else {
-      const target = kind === 'yeti' ? (isHappy ? '#ffffff' : '#e8f2ff') : isHappy ? '#b996ff' : '#8370b5';
+      if (u.key) u.key.rotation.z += dt * (b.state === 'charge' ? 14 : b.state === 'dizzy' ? 0.5 : 3);
+      const target = kind === 'robot' ? (isHappy ? '#ffe08a' : b.state === 'dizzy' ? '#c9a060' : '#e0b050') : kind === 'yeti' ? (isHappy ? '#ffffff' : '#e8f2ff') : isHappy ? '#b996ff' : '#8370b5';
       u.rock.color.lerp(new THREE.Color(target), Math.min(1, dt * 4));
       mesh.position.set(b.x + (b.state === 'warn' ? Math.sin(time * 50) * 0.05 : 0), b.y, 0.2);
       mesh.rotation.y = b.dir > 0 ? 0.35 : -0.35;

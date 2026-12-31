@@ -90,6 +90,23 @@ export function buildEntities(level, gradient, scene) {
       }
       ent.rings = rings; ent.h = h; ent.w = w;
       ent.box = [e.x + 0.15, e.y + 0.3, e.x + w - 0.15, e.y + h];
+    } else if (e.type === 'switch') {    // Tinker Gardens: a red or blue floor button; step on it to make blocks of its colour solid
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.6, 0.15, 16), toon('#8a6a3a', { metalness: 0.4 }));
+      base.position.y = 0.07;
+      const isBlue = e.color === 'blue';
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.18, 16), toon(isBlue ? '#4a8aff' : '#ff5a6a', { emissive: isBlue ? '#1a4aff' : '#ff2a4a', emissiveIntensity: 0.4 }));
+      cap.position.y = 0.22;
+      g.add(base, cap); ent.cap = cap; ent.down = false;
+      ent.box = [e.x - 0.1, e.y - 0.05, e.x + 1.1, e.y + 0.4];
+    } else if (e.type === 'swBlock') {   // Tinker Gardens: a red or blue block, solid only while its colour is on
+      const w = e.w ?? 1, h = e.h ?? 1, blue = e.color === 'blue';
+      g.position.set(e.x + w / 2, e.y, 0);
+      const box = new THREE.Mesh(new THREE.BoxGeometry(w - 0.04, h - 0.04, 1.6), new THREE.MeshStandardMaterial({ color: blue ? '#4a8aff' : '#ff4a6a', roughness: 0.35, transparent: true, opacity: 0.95, emissive: blue ? '#1a3a9a' : '#9a1a3a', emissiveIntensity: 0.3 }));
+      box.position.y = h / 2;
+      const edge = new THREE.LineSegments(new THREE.EdgesGeometry(box.geometry), new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.8 }));
+      edge.position.y = h / 2;
+      g.add(box, edge); ent.boxMesh = box;
+      ent.tx = e.x; ent.ty = e.y; ent.w = w; ent.h = h; ent.solid = undefined;
     } else if (e.type === 'water') {     // Bubble Lagoon: a pool of water to swim in (from the floor of the pool up to y+h)
       const w = e.w ?? 6, h = e.h ?? 4;
       g.position.set(e.x + w / 2, e.y, 0);
@@ -156,6 +173,7 @@ const overlap = (p, b) => p.x + p.hw > b[0] && p.x - p.hw < b[2] && p.y + p.h > 
 // Runs at the fixed step after the player moves.
 export function stepEntities(list, p, dt, emit) {
   if (p.dead) return;
+  const S = list.sw ||= { on: false };   // Tinker Gardens: false = red blocks solid, true = blue blocks solid
   for (const e of list) {
     if (e.type === 'checkpoint') {
       if (!e.active && overlap(p, e.box)) {
@@ -173,6 +191,22 @@ export function stepEntities(list, p, dt, emit) {
       }
     } else if (e.type === 'updraft') {
       if (!p.grounded && !p.rail && overlap(p, e.box)) p.draft = 2;
+    } else if (e.type === 'switch') {
+      if (p.grounded && overlap(p, e.box)) {
+        const want = e.color === 'blue';
+        if (!e.down) { e.down = true; if (S.on !== want) { S.on = want; emit('switch', { x: e.x, y: e.y, on: S.on }); } }
+        e.cap.position.y = 0.12;
+      } else { e.down = false; e.cap.position.y = 0.22; }
+    } else if (e.type === 'swBlock') {
+      const want = (e.color === 'blue') === S.on;
+      if (want !== e.solid) {
+        const inside = p.x + p.hw > e.tx && p.x - p.hw < e.tx + e.w && p.y + p.h > e.ty && p.y < e.ty + e.h;
+        if (!(want && inside)) {   // (never close a block around Sparklemane: wait until she steps out)
+          for (let y = e.ty; y < e.ty + e.h; y++) for (let x = e.tx; x < e.tx + e.w; x++) p.world.set(x, y, want ? SOLID : EMPTY);
+          e.solid = want;
+          e.boxMesh.material.opacity = want ? 0.95 : 0.15;
+        }
+      }
     } else if (e.type === 'water') {
       if (!p.rail && overlap(p, e.box)) p.waterT = 2;
       e.line.position.y = (e.h ?? 4) - 0.05 + Math.sin(e.t * 2) * 0.03; e.t += dt;

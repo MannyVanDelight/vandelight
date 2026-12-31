@@ -47,6 +47,11 @@ export const BOSS_STORY = {
     { title: 'Into the Whispering Woods', text: 'The last piece fell into the Whispering Woods, where the trees grow tall and the paths are dark. A little star-owl called Pip will light the way.', art: { lit: 3, broken: true, storm: true } },
     { title: 'Wall-kick!', text: 'Sparklemane can now kick off walls: jump at a wall and press Jump again to bounce off it and climb higher.', art: { lit: 3, broken: true, unicorn: true } },
   ],
+  'w9-boss': [
+    { title: 'Sprocket winds down', text: '“Click… whirr… Thank you! My key was wound far too tight. I could not stop rushing about.” Sprocket opens a little brass cage.', art: { lit: 4, empty: true, night: true } },
+    { title: 'Cogsworth is free!', text: 'Out trots Cogsworth, a golden unicorn with a copper mane. “I fixed the big telescope at the Observatory before they caught me. Stella is up there. She knows what is wrong with the Moon.”', art: { lit: 4, empty: true, night: true, unicorn: true } },
+    { title: 'Next: Moonrise Observatory', text: 'Four friends found. Cogsworth waits at the castle with the others. High on the last hill, a silver dome points at the pale Moon…', art: { lit: 4, empty: true, night: true } },
+  ],
   'w8-boss': [
     { title: 'Captain Pinch lets go', text: '“Snip! Sorry! I only pinch when I’m scared. Nobody ever visits my lagoon.” Captain Pinch snips open a cage of shells.', art: { lit: 4, empty: true, night: true } },
     { title: 'Coral is free!', text: 'Out splashes Coral, a pink unicorn with a sea-green mane. “The last of the herd were taken up into the hills, where the clockwork gardens tick.”', art: { lit: 4, empty: true, night: true, unicorn: true } },

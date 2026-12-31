@@ -307,7 +307,7 @@ L.e("checkpoint", 44, 3)
 L.gem_row(45, 49, 4.2, 2)                                  # 3
 L.e("rainbowGate", 60, 3)                                  # bubbles at 52-56
 # Develop: rails over a pit, jump from one to the next
-L.gap(64, 100)
+L.gap(64, 95)
 L.rail([(62, 5.5), (80, 4.5)], gems=6)                     # 6
 L.gem_arc(79, 85, 5.5, 3, 4)                               # 4 (jump here!)
 L.rail([(84, 6.5), (101, 5)], gems=6)                      # 6
@@ -1063,7 +1063,7 @@ L.e("checkpoint", 42, 3)
 L.e("rainbowGate", 60, 3)                                  # bubbles at 52-56
 L.gem_row(43, 50, 4.2, 1.75)                               # 5
 # Develop: wafer steps up, then glide off the top
-L.gap(64, 100)
+L.gap(64, 95)
 for i, x in enumerate((66, 71, 76, 81)):
     L.fill(x, x + 2, 4 + i * 2, 4 + i * 2, 'c'); L.gem_row(x, x + 2, 5.8 + i * 2, 1)   # 12
 glide(L, 85, 12, 4)                                        # 4
@@ -2997,4 +2997,350 @@ L.gem_row(11, 14, 9.2, 1); L.gem_row(32, 35, 9.2, 1)       # 8
 L.gem_row(19, 26, 12, 1)                                   # 8
 L.e("goldenApple", 12.5, 12, index=0); L.e("goldenApple", 33.5, 12, index=1); L.e("goldenApple", 22.5, 14, index=2)
 L.e("goal", 22, 3, locked=True)
+L.save()
+
+
+# ================================================================ WORLD 9
+# Tinker Gardens. New: gear wheels (platforms that ride round a big turning
+# gear), floor switches that swap red and blue blocks (red solid at the start; a blue switch makes blue solid and red open, a red switch the other way),
+# and moving brass plates. The friend to free here: Cogsworth.
+
+def W9(lid, name, gimmick, W, **k):
+    return Level(lid, name, gimmick, W, world=9, theme="tinker", **k)
+
+def wheel(L, cx, cy, R=3.5, n=3, period=8, w=3, d=1):
+    """A gear wheel at (cx, cy) with n plates riding round it (radius R)."""
+    for i in range(n): L.e("mover", cx, cy, w=w, axis="circle", range=R, period=period, phase=i / n, dir=d)
+
+def sw(L, x, y=3, c="blue"):
+    """A floor switch: stepping on it makes the blocks of its colour (c) solid, the others open."""
+    L.e("switch", x, y, color=c)
+def red(L, x, y, w=1, h=1):
+    L.fill(x, x + w - 1, y, y + h - 1, '.'); L.e("swBlock", x, y, w=w, h=h, color="red")
+def blue(L, x, y, w=1, h=1):
+    L.fill(x, x + w - 1, y, y + h - 1, '.'); L.e("swBlock", x, y, w=w, h=h, color="blue")
+
+def top_up9(L, extra=()):
+    L.top_up(list(extra) + [(x + 0.5, 4.2) for x in range(2, 4)] + [(x + 0.25, 5.4) for x in range(5, 14)] + [(x + 0.75, 6.6) for x in range(5, 14)])
+
+# ---------------------------------------------------------------- 9-1 Cogwheel Path
+L = W9("w9-l1", "Cogwheel Path", "gear", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: a gear wheel over a pit: hop on a plate, ride, hop off
+L.gap(18, 29); wheel(L, 23.5, 5, R=4, n=4)
+L.gem_ring(23.5, 6, 4, 8)                                  # 8
+# Introduce switches: a red wall, a switch in front of it. Step on it!
+sw(L, 42); red(L, 48, 3, 1, 6); L.fill(48, 48, 9, 20, '#')
+L.gem_row(43, 47, 4.2, 1)                                  # 5
+L.e("checkpoint", 54, 3)
+L.e("rainbowGate", 72, 3)                                  # bubbles at 64-68
+L.gem_row(55, 62, 4.2, 2)                                  # 4
+# Develop: the switch also turned the blue blocks on: a blue bridge over a pit
+L.gap(84, 98); blue(L, 84, 2, 15, 1)
+L.gem_row(85, 97, 3.8, 2)                                  # 7
+red(L, 100, 3, 1, 5); L.fill(100, 100, 8, 20, '#')         # (red is off now, so this wall is open)
+L.e("goldenApple", 91, 8, index=0)
+L.e("checkpoint", 104, 3)
+# a second switch turns red back on: red steps up to a high ledge
+sw(L, 110, c="red")
+for i in range(4): red(L, 114 + i * 3, 4 + i * 2, 2, 1); L.gem_row(114 + i * 3, 115 + i * 3, 5.8 + i * 2, 1)   # 8
+L.ground(126, 136, 11); L.gem_row(127, 135, 11.8, 2)      # 5
+L.e("moonShard", 135, 12.6)
+L.ground(137, 160, 3)
+L.e("checkpoint", 140, 3)
+L.e("rainbowGate", 156, 3)                                 # bubbles at 148-152
+# Twist: two gear wheels in a row over a long pit
+L.gap(164, 187); wheel(L, 169.5, 5, R=4, n=4); wheel(L, 181.5, 5, R=4, n=4, d=-1)
+L.gem_ring(169.5, 6, 4, 8); L.gem_ring(181.5, 6, 4, 8)     # 16
+L.e("goldenApple", 175.5, 12, index=1)
+L.ground(188, 240, 3)
+L.e("checkpoint", 204, 3)
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+L.gem_row(205, 224, 4.2, 2)                                # 10
+# Victory lap: a moving plate over a pit, a spring, a glide
+L.gap(244, 258); L.e("mover", 244, 3, w=3, axis="x", range=11, period=4.5)
+L.gem_row(246, 256, 4.6, 2)                                # 6
+L.e("spring", 261, 3)
+L.gap(263, 274); glide(L, 262, 12, 4, step=3.6)            # 4
+L.e("goldenApple", 261.5, 16, index=2)
+L.ground(275, 288, 3)
+L.e("goal", 282, 3)
+top_up9(L, [(x + 0.5, 4.2) for x in range(276, 281)] + [(x + 0.5, 4.2) for x in range(141, 147)])
+L.save()
+
+
+# ---------------------------------------------------------------- 9-6 Kite Factory (sky, like 6-6)
+L = W9("w9-sky", "Kite Factory", "flight", 330, H=20)
+L.extra = {"flight": True, "noGates": True}
+L.fill(1, 12, 3, 7, '#')
+L.fill(13, 313, 2, 2, '~')                                 # soft cushions below (bouncy)
+L.fill(314, 328, 3, 5, '#')
+L.e("spawn", 4, 8); L.e("checkpoint", 4, 8)
+def pillar9(x, gc, gap=6.5, w=2):
+    a = int(round(gc - gap / 2))
+    L.fill(x, x + w - 1, 3, a - 1, '#')                    # a brass tower
+    L.storm(x + w / 2, (gc + gap / 2 + 19) / 2, w=w + 0.4, h=19 - (gc + gap / 2))   # a rain cloud above
+L.gem_arc(14, 40, 8, 3, 10)                                # 10
+L.fill(48, 49, 3, 7, '#'); L.gem_arc(44, 53, 10, 2, 5)     # 5
+L.storm(62, 14.5, w=3, h=3); L.gem_row(58, 66, 8, 2)       # 5
+L.e("checkpoint", 72, 9, float=True)
+for x, gc in ((84, 9), (97, 10), (110, 9.5), (123, 10.5), (136, 9), (149, 10)):
+    pillar9(x, gc); L.gem_row(x - 1, x + 1, gc, 1)          # 18
+L.e("goldenApple", 129.5, 13.5, index=0)
+L.e("checkpoint", 162, 9.5, float=True)
+L.e("bee", 174, 9, range=2.5, axis="y", speed=1.6)
+L.gem_row(170, 178, 14, 2)                                 # 5
+L.storm(190, 6, w=2.6, h=3, range=2, axis="y", speed=2.2)
+L.storm(204, 14.8, w=2.6, h=3, range=2, axis="y", speed=2.2, phase=1.5)
+L.gem_row(186, 194, 12, 2); L.gem_row(200, 208, 8, 2)      # 10
+L.e("bee", 218, 13, range=1.5, axis="y", speed=1.4, phase=1)
+L.e("goldenApple", 218, 6, index=1)
+L.e("checkpoint", 232, 9.5, float=True)
+L.fill(244, 253, 3, 12, "#"); L.fill(245, 252, 4, 11, "."); L.fill(244, 244, 4, 11, "*"); L.fill(253, 253, 4, 11, "*")   # the brass arch
+L.e("moonShard", 248.5, 7.6)
+L.gem_ring(266, 9, 2.2, 8); L.gem_ring(280, 7.5, 2.2, 8); L.gem_ring(294, 10, 2.2, 8)   # 24
+L.e("goldenApple", 287, 13.8, index=2)
+L.e("goal", 322, 6)
+L.top_up([(300 + i * 1.2, 9 - i * 0.25) for i in range(12)] + [(16 + i * 2, 5) for i in range(20)])
+L.save()
+
+# ---------------------------------------------------------------- 9-7 Tick-Tock Beat
+L = W9("w9-l6", "Tick-Tock Beat", "rhythm", 345)
+L.extra = {"rhythm": {"bpm": 140, "x0": X0, "tilesPerBeat": B, "tune": "tinker"}, "noGates": True}
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(bx(0), bx(3), 4.2, 3)                            # 4
+def hop9(k, top=3, n=4, h=3.2): L.gem_arc(bx(k), bx(k + 2), top + 0.9, h, n)
+for k in (4, 8, 12):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop9(k)       # 12
+L.e("checkpoint", bx(17), 3)
+for k in (20, 28):
+    L.ground(bx(k) + 3, bx(k) + 5, 11)
+    L.gem_col(bx(k) + 2, 5, 10)                            # 6 each
+    L.gem_row(bx(k) + 3, bx(k) + 5, 11.8, 1)               # 3 each
+L.e("goldenApple", bx(28) + 4, 16, index=0)
+L.e("checkpoint", bx(35), 3)
+for k in (38, 46):
+    L.gap(bx(k) + 2, bx(k) + 10); L.fill(bx(k) + 2, bx(k) + 10, 0, 0, '~')
+    L.gem_arc(bx(k), bx(k) + 6, 3.9, 3.2, 3); glide(L, bx(k) + 7, 6.2, 2, step=3)   # 5 each
+L.e("checkpoint", bx(53), 3)
+for k in (56, 58, 60, 62):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop9(k, n=3)  # 12
+L.e("checkpoint", bx(67), 3)
+L.ground(bx(70) + 3, bx(70) + 5, 14)
+L.gem_col(bx(70) + 2, 5, 13)                               # 9
+L.gap(bx(70) + 6, bx(70) + 30); L.fill(bx(70) + 6, bx(70) + 30, 0, 0, '~'); glide(L, bx(70) + 6, 14.5, 7)   # 7
+L.e("moonShard", bx(70) + 4, 20)
+L.e("checkpoint", bx(84), 3)
+for k in (86, 88):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop9(k, n=3)  # 6
+L.ground(bx(92) + 3, bx(92) + 5, 11); L.gem_col(bx(92) + 2, 5, 10); L.gem_row(bx(92) + 3, bx(92) + 5, 11.8, 1)   # 9
+L.e("goldenApple", bx(96), 8, index=1)
+L.e("goldenApple", bx(58) + 4, 8.4, index=2)
+L.gem_row(bx(100), bx(108), 4.2, 3)
+L.e("goal", bx(110), 3)
+L.top_up([(bx(k) + 0.5, 4.2) for k in range(15, 20)] + [(bx(k) + 0.5, 4.2) for k in range(64, 70)] + [(bx(k) + 0.5, 4.2) for k in range(81, 86)])
+L.save()
+
+
+
+
+# ---------------------------------------------------------------- 9-2 Switch Garden
+L = W9("w9-l2", "Switch Garden", "switch", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: a red wall and a blue pit-bridge: one switch swaps both
+sw(L, 18); red(L, 24, 3, 1, 5); L.fill(24, 24, 8, 20, '#')
+L.gap(28, 40); blue(L, 28, 2, 13, 1)
+L.gem_row(19, 23, 4.2, 1); L.gem_row(29, 39, 3.8, 2.5)    # 5 + 5
+# then a blue wall: the red switch turns blue off (and red on: a red bridge)
+sw(L, 46, c="red"); blue(L, 52, 3, 1, 5); L.fill(52, 52, 8, 20, '#')
+L.gap(56, 68); red(L, 56, 2, 13, 1)
+L.gem_row(47, 51, 4.2, 1); L.gem_row(57, 67, 3.8, 2.5)    # 5 + 5
+L.e("checkpoint", 72, 3)
+L.e("rainbowGate", 90, 3)                                  # bubbles at 82-86
+L.gem_row(73, 80, 4.2, 2)                                  # 4
+# Develop: a switch on a high ledge; jump up, step on it, a blue stair appears
+L.ground(96, 100, 7); L.fill(94, 95, 3, 4, '#')
+sw(L, 98, 7)
+for i in range(3): blue(L, 103 + i * 3, 8 + i * 2, 2, 1); L.gem_row(103 + i * 3, 104 + i * 3, 9.8 + i * 2, 1)   # 6
+L.ground(112, 122, 14); L.fill(112, 122, 3, 13, '#')
+L.gem_row(113, 121, 14.8, 2)                               # 5
+L.e("goldenApple", 117, 18, index=0)
+L.ground(123, 160, 3)
+L.e("checkpoint", 126, 3)
+L.e("rainbowGate", 156, 3)                                 # bubbles at 148-152
+# Twist: back and forth: red switch, red bridge, blue switch, blue bridge, red switch, red bridge
+sw(L, 162, c="red")
+L.gap(166, 214)
+red(L, 166, 2, 10, 1); L.ground(176, 178, 3); sw(L, 177)
+blue(L, 179, 2, 10, 1); L.ground(189, 191, 3); sw(L, 190, c="red")
+red(L, 192, 2, 10, 1); L.ground(202, 204, 3)
+L.gap(205, 214); L.e("mover", 205, 3, w=3, axis="x", range=7, period=3.5)
+L.gem_row(167, 175, 3.8, 2); L.gem_row(180, 188, 3.8, 2); L.gem_row(193, 201, 3.8, 2)   # 15
+L.e("moonShard", 190.5, 7)
+L.ground(215, 250, 3)
+L.e("checkpoint", 218, 3)
+L.e("rainbowGate", 246, 3)                                 # bubbles at 238-242
+L.gem_row(219, 234, 4.2, 2)                                # 8
+L.e("goldenApple", 177.5, 8, index=1)
+# Victory lap: a wheel to the finish
+L.gap(254, 266); wheel(L, 259.5, 5, R=4, n=4)
+L.gem_ring(259.5, 6, 4, 8)                                 # 8
+L.e("goldenApple", 260, 13, index=2)
+L.ground(267, 288, 3)
+L.e("goal", 282, 3)
+top_up9(L, [(x + 0.5, 4.2) for x in range(268, 280, 2)] + [(x + 0.5, 4.2) for x in range(127, 147, 2)])
+L.save()
+
+# ---------------------------------------------------------------- 9-3 Gearworks
+L = W9("w9-l3", "Gearworks", "gear", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: a wheel up to a high ledge
+L.ground(26, 40, 11); L.fill(26, 40, 3, 10, '#')
+wheel(L, 21.5, 7, R=4, n=4)
+L.gem_ring(21.5, 7, 4, 8)                                  # 8
+L.gem_row(27, 39, 11.8, 2)                                 # 7
+L.e("goldenApple", 33, 15, index=0)
+L.ground(41, 60, 3)
+L.e("checkpoint", 46, 3)
+L.e("rainbowGate", 58, 3)                                  # bubbles at 50-54
+# Develop: up and down plates (brass lifts) over a deep pit
+L.gap(64, 95)
+for x in (64, 72, 80, 88): L.e("mover", x, 3, w=3, axis="y", range=5, period=4, pause=0.15)   # all together: hop across at the top
+L.gem_row(65, 95, 9.5, 2)                                  # 16
+L.ground(101, 140, 3)
+L.e("checkpoint", 104, 3)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+# Twist: a wheel, a switch island and its bridge, then a sliding plate
+L.gap(144, 190); wheel(L, 149.5, 5, R=4, n=4)
+L.ground(155, 162, 3); sw(L, 161)                          # a little island with a switch at its far end
+blue(L, 163, 2, 10, 1)                                     # the switch turns this bridge on
+L.ground(173, 175, 3)
+L.e("mover", 176, 3, w=3, axis="x", range=11, period=4.5)   # a sliding plate to the far side
+L.gem_row(161, 173, 3.8, 2)                                # 7
+L.gem_ring(149.5, 6, 4, 8)                                 # 8
+L.e("moonShard", 182, 7.5)
+L.ground(191, 240, 3)
+L.e("checkpoint", 194, 3)
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+L.gem_row(195, 224, 4.2, 3)                                # 10
+L.e("goldenApple", 165, 9, index=1)
+# Victory lap: a sideways plate, a spring, a glide
+L.gap(244, 258); L.e("mover", 244, 3, w=3, axis="x", range=11, period=4.5)
+L.e("spring", 261, 3)
+L.gap(263, 274); glide(L, 262, 12, 4, step=3.6)            # 4
+L.e("goldenApple", 261.5, 16, index=2)
+L.ground(275, 288, 3)
+L.e("goal", 282, 3)
+top_up9(L, [(x + 0.5, 4.2) for x in range(276, 281)] + [(x + 0.5, 4.2) for x in range(105, 127, 2)])
+L.save()
+
+# ---------------------------------------------------------------- 9-4 Clocktower Climb
+L = W9("w9-l4", "Clocktower Climb", "climb", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: a tower to wall-kick up, a switch on top opens the way down the far side
+L.ground(18, 26, 13); climb(L, 18, 4, 12)                  # 5
+sw(L, 24, 13)
+L.ground(27, 40, 3)
+red(L, 34, 3, 1, 6); L.fill(34, 34, 9, 20, '#')            # the red door
+L.gem_row(27, 33, 4.2, 1.5)                                # 5
+L.e("goldenApple", 21.5, 17, index=0)
+L.e("checkpoint", 44, 3)
+L.e("rainbowGate", 62, 3)                                  # bubbles at 54-58
+L.gem_row(45, 52, 4.2, 2)                                  # 4
+# Develop: brass lifts up a tall clock face
+L.ground(70, 72, 3)
+L.e("mover", 73, 3, w=3, axis="y", range=6, period=4)
+L.ground(77, 80, 10)
+L.e("mover", 81, 10, w=3, axis="y", range=6, period=4, phase=0.5)
+L.ground(85, 96, 17); L.fill(85, 96, 3, 16, '#')
+L.gem_col(74, 5, 9); L.gem_col(82, 12, 16); L.gem_row(86, 95, 17.8, 2)   # 5 + 5 + 5
+L.e("moonShard", 95, 18.6)
+L.gap(73, 76); L.gap(81, 84)
+L.ground(97, 140, 3)
+L.gem_arc(95, 102, 17.5, 2, 4)                             # 4
+L.e("checkpoint", 104, 3)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+# Twist: a big wheel to climb on to a high gate, then down
+L.ground(153, 163, 13); L.fill(153, 163, 3, 12, '#')
+wheel(L, 145.5, 8, R=5, n=5, period=10)
+L.gem_ring(145.5, 8, 5, 10)                                # 10
+L.gem_row(154, 162, 13.8, 2)                               # 5
+L.e("goldenApple", 158, 17, index=1)
+L.ground(164, 240, 3)
+L.e("checkpoint", 168, 3)
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+L.gem_row(167, 224, 4.2, 4)                                # 15
+# Victory lap: two sideways plates
+L.gap(244, 270)
+L.e("mover", 244, 3, w=3, axis="x", range=10, period=4); L.e("mover", 257, 4.5, w=3, axis="x", range=10, period=4, phase=0.5)
+L.gem_row(246, 268, 6, 3)                                  # 8
+L.e("goldenApple", 257, 10, index=2)
+L.ground(271, 288, 3)
+L.e("goal", 282, 3)
+top_up9(L, [(x + 0.5, 4.2) for x in range(272, 281)] + [(x + 0.5, 4.2) for x in range(105, 127, 2)])
+L.save()
+
+# ---------------------------------------------------------------- 9-5 Midnight Workshop
+L = W9("w9-l5", "Midnight Workshop", "dark", 290)
+L.extra = {"dark": True}
+L.fill(0, L.W - 1, 16, L.H - 1, '#')
+def lamp9(x, y=3): L.e("glowShroom", x, y, h=1.3)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+for x in (8, 24, 44, 64): lamp9(x)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: switches in the dark
+sw(L, 18); red(L, 24, 3, 1, 13); blue(L, 34, 3, 1, 13); sw(L, 30, c="red")
+L.gem_row(19, 23, 4.2, 1); L.gem_row(25, 33, 4.2, 2)       # 5 + 5
+L.e("checkpoint", 40, 3)
+L.e("rainbowGate", 58, 3)                                  # bubbles at 50-54
+L.gem_row(41, 48, 4.2, 2)                                  # 4
+# Develop: a plate across a dark pit
+L.gap(64, 80); L.e("mover", 64, 3, w=3, axis="x", range=13, period=5)
+L.gem_row(66, 78, 4.6, 2)                                  # 7
+L.ground(81, 140, 3)
+L.e("checkpoint", 84, 3); lamp9(90); lamp9(110); lamp9(130)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+# Twist: crystal doors and a switch-locked treasure room
+for x in (146, 160): L.fill(x, x, 3, 15, '*'); L.gem_arc(x - 3, x + 3, 4.2, 3, 3)   # 6
+sw(L, 166)                                                  # (blue on: opens the red doors of the room)
+L.fill(170, 180, 3, 8, '#'); L.fill(171, 179, 3, 6, '.'); red(L, 170, 3, 1, 4); red(L, 180, 3, 1, 4)
+L.e("moonShard", 175, 3.6); L.gem_row(171, 179, 9.8, 1.5)   # 6
+L.e("goldenApple", 175, 12.5, index=0)
+for x in (150, 166, 184): lamp9(x)
+L.ground(181, 200, 3)
+L.e("checkpoint", 188, 3)
+L.e("rainbowGate", 222, 3)                                 # bubbles at 214-218
+L.gem_row(189, 210, 4.2, 2)                                # 11
+L.e("goldenApple", 205, 8, index=1)
+# Victory lap: a wheel up to the exit
+L.ground(226, 229, 3)
+L.gap(230, 238); wheel(L, 235.5, 5, R=4, n=4)
+L.ground(241, 288, 11); L.fill(241, 288, 3, 10, '#')
+L.gem_ring(235.5, 5.5, 4, 8)                               # 8
+L.e("goldenApple", 262, 14.5, index=2)
+lamp9(250, 11); lamp9(270, 11)
+L.e("goal", 280, 11)
+top_up9(L, [(x + 0.5, 11.8) for x in range(242, 278, 2)] + [(x + 0.5, 4.2) for x in range(85, 127, 2)])
+L.save()
+
+# ---------------------------------------------------------------- 9-8 Sprocket
+# A wind-up robot. Same pattern as Rumblestone: it charges wall to wall;
+# each bonk shakes loose bolts from the ceiling; then it is dizzy.
+L = Level("w9-boss", "Sprocket", "boss", 36, H=20, world=9, theme="tinker")
+L.want = 40
+C = 14
+L.fill(0, L.W - 1, C, L.H - 1, '#')
+L.extra = {"noGates": True, "boss": "robot"}
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.e("boss", 27, 3, kind="robot", x0=7, x1=35, ceil=C)
+L.fill(10, 12, 7, 7, '='); L.fill(29, 31, 7, 7, '=')
+L.gem_arc(8, 16, 4, 4, 8); L.gem_arc(17, 25, 4, 4, 8); L.gem_arc(26, 34, 4, 4, 8)   # 24
+L.gem_row(10, 12, 8.2, 1); L.gem_row(29, 31, 8.2, 1)       # 6
+L.gem_row(17, 26, 10.5, 1)                                 # 10
+L.e("goldenApple", 11, 11, index=0); L.e("goldenApple", 30, 11, index=1); L.e("goldenApple", 21.5, 12, index=2)
+L.e("goal", 21, 3, locked=True)
 L.save()
