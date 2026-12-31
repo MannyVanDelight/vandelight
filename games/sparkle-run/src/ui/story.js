@@ -47,6 +47,12 @@ export const BOSS_STORY = {
     { title: 'Into the Whispering Woods', text: 'The last piece fell into the Whispering Woods, where the trees grow tall and the paths are dark. A little star-owl called Pip will light the way.', art: { lit: 3, broken: true, storm: true } },
     { title: 'Wall-kick!', text: 'Sparklemane can now kick off walls: jump at a wall and press Jump again to bounce off it and climb higher.', art: { lit: 3, broken: true, unicorn: true } },
   ],
+  'w15-boss': [
+    { title: 'Glimmerfin smiles', text: '“A unicorn! I have not had a visitor since the Moon went dark.” With a flick of its tail, Glimmerfin splashes the last moonbeam up into the sky.', art: { lit: 4, night: true, unicorn: true } },
+    { title: 'The Moon shines again', text: 'All five moonbeams fly home and the Moon lights up, round and bright. It looks down kindly and says: “Thank you, Sparklemane. Now I can tell you the truth.”', art: { lit: 4, night: true } },
+    { title: 'Who sent the storm?', text: '“It was Gloom, a little shadow far beyond the clouds. Nobody ever played with Gloom. So Gloom made a storm, so that everybody would feel as lonely as they did.”', art: { lit: 4, night: true, storm: true } },
+    { title: 'A new journey', text: 'Sparklemane thinks for a long time. “Then I will not fight Gloom,” she says. “I will go and be their friend.” The road to Gloom’s Realm begins in the Dreamy Clouds…', art: { lit: 4, unicorn: true } },
+  ],
   'w14-boss': [
     { title: 'Grandpa Snooze wakes up', text: '“Oh my, I must have dozed off for a hundred years! Without the Moon, everyone here just kept sleeping.” He tips his nightcap, and out falls a moonbeam.', art: { lit: 4, night: true, unicorn: true } },
     { title: 'Four moonbeams of five', text: 'The friendly ghosts wave goodbye. The last moonbeam is waiting at the Silver Lake, where the water shows a whole other world…', art: { lit: 4, night: true } },

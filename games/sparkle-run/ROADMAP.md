@@ -7,7 +7,7 @@ next open item, ticks it off here, and notes anything left unfinished under
 ## Size of the game
 
 - 20 worlds, 8 stops each: 5 levels, 1 sky level, 1 rhythm run, 1 boss.
-- 160 stops in total. Done so far: 112 (Worlds 1–14; Acts 1 and 2 complete, Act 3 started).
+- 160 stops in total. Done so far: 120 (Worlds 1–15; Acts 1, 2 and 3 complete).
 - Pace: about one world per build session.
 
 ## The story in one breath
@@ -60,7 +60,7 @@ Goal: gather moonlight to relight the Moon.
 | 12 | Starsand Desert ✅ | Sand slides, sinking sand, crumbly sandstone, an oasis (boss: Whirly Dune; second moonbeam) |
 | 13 | Ember Hills ✅ | Steam geysers (timed and always-on), hot coals, lava gaps (boss: Puffy the Ember Drake; third moonbeam) |
 | 14 | Sleepy Ghost Manor ✅ | Sleepy ghosts to stand on, ghosts that carry you, see-through walls and secret rooms (boss: Grandpa Snooze; fourth moonbeam) |
-| 15 | Silver Lake | Mirror world: flip between two sides |
+| 15 | Silver Lake ✅ | Magic mirrors flip the world between the sun side (gold blocks) and the moon side (silver blocks); swimming, birches, flipping in mid-air (boss: Glimmerfin; fifth moonbeam) |
 
 - World 15 ending: the Moon is relit and tells the truth: Gloom, a lonely
   shadow, sent the storm because nobody ever played with them.

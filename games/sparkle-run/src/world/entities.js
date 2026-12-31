@@ -90,6 +90,17 @@ export function buildEntities(level, gradient, scene) {
       }
       ent.rings = rings; ent.h = h; ent.w = w;
       ent.box = [e.x + 0.15, e.y + 0.3, e.x + w - 0.15, e.y + h];
+    } else if (e.type === 'mirror') {    // Silver Lake: a tall magic mirror. Run through it to flip between the sun side and the moon side
+      const h = e.h ?? 3.2;
+      const frame = new THREE.Mesh(new THREE.TorusGeometry(1, 0.12, 8, 28), toon('#e8d8a0', { metalness: 0.6, roughness: 0.3 }));
+      frame.scale.set(0.7, h / 2, 1); frame.position.y = h / 2;
+      const glass = new THREE.Mesh(new THREE.CircleGeometry(1, 28), new THREE.MeshStandardMaterial({ color: '#d8e8ff', metalness: 0.9, roughness: 0.1, emissive: '#6a8acc', emissiveIntensity: 0.35, transparent: true, opacity: 0.75, side: THREE.DoubleSide }));
+      glass.scale.set(0.68, h / 2 - 0.05, 1); glass.position.set(0, h / 2, -0.02);
+      const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.2, 0), new THREE.MeshBasicMaterial({ color: '#fff4a0' })); star.position.y = h + 0.3;
+      const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 9, 12, 1, true), new THREE.MeshBasicMaterial({ color: '#fff8d0', transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide }));
+      beam.position.y = h + 4.5;
+      g.add(frame, glass, star, beam); g.position.set(e.x + 0.5, e.y, 0); ent.beam = beam;
+      ent.glass = glass; ent.star = star; ent.cx = e.x + 0.5; ent.y0 = e.y; ent.h = h; ent.side = -1; ent.cool = 0;   // (Sparklemane starts on its left)
     } else if (e.type === 'sleepy') {    // Ghost Manor: a sleepy ghost you can stand on. It dozes off now and then (fades away), then wakes up
       const w = e.w ?? 3;
       g.position.set(e.x + w / 2, e.y, 0);
@@ -190,9 +201,10 @@ export function buildEntities(level, gradient, scene) {
       g.add(base, cap); ent.cap = cap; ent.down = false;
       ent.box = [e.x - 0.1, e.y - 0.05, e.x + 1.1, e.y + 0.4];
     } else if (e.type === 'swBlock') {   // Tinker Gardens: a red or blue block, solid only while its colour is on
-      const w = e.w ?? 1, h = e.h ?? 1, blue = e.color === 'blue';
+      // (Silver Lake: 'sun' and 'moon' blocks follow the mirrors instead: sun blocks on the sun side, moon blocks on the moon side)
+      const w = e.w ?? 1, h = e.h ?? 1, blue = e.color === 'blue', sun = e.color === 'sun', moon = e.color === 'moon';
       g.position.set(e.x + w / 2, e.y, 0);
-      const box = new THREE.Mesh(new THREE.BoxGeometry(w - 0.04, h - 0.04, 1.6), new THREE.MeshStandardMaterial({ color: blue ? '#4a8aff' : '#ff4a6a', roughness: 0.35, transparent: true, opacity: 0.95, emissive: blue ? '#1a3a9a' : '#9a1a3a', emissiveIntensity: 0.3 }));
+      const box = new THREE.Mesh(new THREE.BoxGeometry(w - 0.04, h - 0.04, 1.6), new THREE.MeshStandardMaterial({ color: sun ? '#ffd060' : moon ? '#b8d0ff' : blue ? '#4a8aff' : '#ff4a6a', roughness: 0.3, metalness: sun || moon ? 0.5 : 0, transparent: true, opacity: 0.95, emissive: sun ? '#9a6a10' : moon ? '#4a6aaa' : blue ? '#1a3a9a' : '#9a1a3a', emissiveIntensity: 0.3 }));
       box.position.y = h / 2;
       const edge = new THREE.LineSegments(new THREE.EdgesGeometry(box.geometry), new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.8 }));
       edge.position.y = h / 2;
@@ -282,6 +294,16 @@ export function stepEntities(list, p, dt, emit) {
       }
     } else if (e.type === 'updraft') {
       if (!p.grounded && !p.rail && overlap(p, e.box)) p.draft = 2;
+    } else if (e.type === 'mirror') {
+      // which side of the mirror Sparklemane is on; crossing it flips the world
+      const side = Math.sign(p.x - e.cx) || e.side;
+      const inY = p.y < e.y0 + e.h + 9 && p.y + p.h > e.y0 - 0.5;   // (a beam of light above: jumping over a mirror still counts)
+      if (e.cool > 0) e.cool -= dt;
+      if (side !== e.side && inY && !p.dead && e.cool <= 0) { S.mirror = !S.mirror; e.cool = 0.3; emit('mirror', { x: e.cx, y: e.y0 + e.h / 2, moon: S.mirror }); }
+      e.side = side;
+      e.glass.material.emissive.set(S.mirror ? '#8aa8ff' : '#d8a840');
+      e.star.rotation.y += dt * 2;
+      e.beam.material.color.set(S.mirror ? '#c8d8ff' : '#fff0b0');
     } else if (e.type === 'sleepy') {
       const period = e.period ?? 4, awake = e.awake ?? 2.6;
       e.t += dt;
@@ -370,7 +392,7 @@ export function stepEntities(list, p, dt, emit) {
         e.cap.position.y = 0.12;
       } else { e.down = false; e.cap.position.y = 0.22; }
     } else if (e.type === 'swBlock') {
-      const want = (e.color === 'blue') === S.on;
+      const want = e.color === 'sun' ? !S.mirror : e.color === 'moon' ? !!S.mirror : (e.color === 'blue') === S.on;
       if (want !== e.solid) {
         const inside = p.x + p.hw > e.tx && p.x - p.hw < e.tx + e.w && p.y + p.h > e.ty && p.y < e.ty + e.h;
         if (!(want && inside)) {   // (never close a block around Sparklemane: wait until she steps out)

@@ -44,6 +44,13 @@ export const THEMES = {
     pebbles: ['#ffe066', '#b9a2ff', '#ffffff'], chasm: ['#7a6ab0', '#1d1538'], bramble: '#6a3f8f',
     light: { hemi: 0.75, sun: 1.1, fill: 1.0, rim: 1.2, bg: '#8f7fc8', ground: '#d9cdf0' },
   },
+  // Silver Lake: pale silver-grey stone, blue-green lawn, white and blue flowers
+  lake: {
+    earth: { h: 0.6, hd: 0.03, s: 0.15, l: 0.5 }, strata: 0.05, grass: { h: 0.45, s: 0.4, l: 0.5 }, drip: '#7fc8b0', tuft: '#8fd8c0',
+    flowers: ['#ffffff', '#bfe0ff', '#fff4a0'], flowerGlow: 0.6, shroom: '#bfe0ff', shroomGlow: 0.8,
+    pebbles: ['#c8d0e0', '#a8b8d0', '#e8ecf4'], chasm: ['#2a4a6a', '#05101a'], bramble: '#5a8aaa',
+    light: { hemi: 0.75, sun: 0.95, fill: 0.9, rim: 1.3, bg: '#8aa8d8', ground: '#5a7a8a' },
+  },
   // Sleepy Ghost Manor: grey-violet stone, a soft purple lawn, pale glowing flowers
   manor: {
     earth: { h: 0.72, hd: 0.03, s: 0.15, l: 0.32 }, strata: 0.06, grass: { h: 0.75, s: 0.25, l: 0.45 }, drip: '#8a7ab0', tuft: '#9a8ac0',
@@ -336,6 +343,9 @@ const SKIES = {
   // Rainbow Castle: above the clouds, under the Grumble Storm; towers just behind the path
   castle: { top: '#3d3478', mid: '#8f7fc8', horizon: '#ffd6ec', fog: '#b9a8e0', fogNear: 40, fogFar: 200, mtn: ['#ffffff', '#f4ecff'], cap: '#ffffff',
     hills: ['#ffffff', '#f4ecff'], trees: ['#ff9fd6', '#b9a2ff'], trunk: '#ffffff', bush: ['#ffffff', '#f4ecff'], towers: true, sun: false, cloud: '#8a80b8', noCastle: true, stormSky: true },
+  // Silver Lake: a soft blue twilight over a still lake, the nearly full Moon above, birches on the shore
+  lake: { top: '#2a3a7a', mid: '#7a9ad0', horizon: '#e0e8ff', fog: '#9ab0d8', fogNear: 40, fogFar: 200, mtn: ['#5a6a9a', '#6a7aaa'], cap: '#ffffff',
+    hills: ['#4a7a7a', '#558a85'], trees: ['#8fbfa0', '#9fcfb0', '#a8d8c0'], trunk: '#f0f0f0', bush: ['#5a8a7a', '#6a9a8a'], lake: true, starfield: true, sun: false, cloud: '#c8d0f0', noCastle: true },
   // Sleepy Ghost Manor: a purple night, a pale Moon, the old manor with warm windows on the hill
   manor: { top: '#1a1440', mid: '#4a3a80', horizon: '#a890d0', fog: '#3a3060', fogNear: 30, fogFar: 160, mtn: ['#2a2448', '#322a55'], cap: '#8a80b0',
     hills: ['#3a3460', '#433c6a'], trees: ['#2a2440', '#33294a'], trunk: '#2a2030', bush: ['#3a3058', '#433865'], manor: true, starfield: true, fireflies: true, sun: false, cloud: '#7a70a8', noCastle: true },
@@ -522,6 +532,13 @@ export function buildBackdrop(scene, level) {
     const scope = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 1.1, 8, 10), m('#c9a050'));
     base.position.set(W * 0.75, 3, -45); dome.position.set(W * 0.75, 6, -45); scope.position.set(W * 0.75 + 2, 10, -45); scope.rotation.z = -0.7;
     group.add(base, dome, scope);
+  }
+  // Silver Lake: a wide still lake behind the path that mirrors the sky
+  if (P.lake) {
+    const water = new THREE.Mesh(new THREE.PlaneGeometry(W + 200, 80), new THREE.MeshStandardMaterial({ color: '#8ab0e8', metalness: 0.8, roughness: 0.12, emissive: '#3a5a9a', emissiveIntensity: 0.25 }));
+    water.rotation.x = -Math.PI / 2; water.position.set(W / 2, -1.2, -48); group.add(water);
+    const glint = new THREE.Mesh(new THREE.PlaneGeometry(14, 60), new THREE.MeshBasicMaterial({ color: '#fff8e0', transparent: true, opacity: 0.25, fog: false }));
+    glint.rotation.x = -Math.PI / 2; glint.position.set(W * 0.6, -1.1, -60); group.add(glint);
   }
   // Sleepy Ghost Manor: the old house on the hill, with glowing windows and a crooked tower
   if (P.manor) {

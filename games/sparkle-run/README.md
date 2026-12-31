@@ -6,7 +6,7 @@ fully offline on iPhone in landscape once it has been opened once.
 
 The unicorn is called **Sparklemane**.
 
-**Current stage:** fourteen worlds of eight stops each (Act 1 is complete: the rainbow is restored; Act 2 has begun), picked from a **world map**,
+**Current stage:** fifteen worlds of eight stops each (Acts 1, 2 and 3 are complete: the rainbow and the Moon are restored), picked from a **world map**,
 with a story that runs through them. The plan for all 20 worlds is in
 [ROADMAP.md](ROADMAP.md).
 
@@ -457,6 +457,27 @@ floorboards crumble.
 | 14-7 Spooky Shuffle | **Rhythm run** | As in 6-7 |
 | 14-8 Grandpa Snooze | **Boss**: a big old ghost in a nightcap. Like Sir Huffalot he takes a big sleepy breath and yawns a gust (run toward him so it can't push you onto the thorns), then puffs little dream clouds to jump; when he runs out of breath and sags, hop on top. 3 hops. | Apples on the two ledges and above the boss |
 
+## World 15: Silver Lake
+
+The end of Act 3. A soft blue twilight over a still lake that mirrors the sky,
+white birches on the shore and the nearly full Moon above. **Magic mirrors**
+stand along the path, each with a faint beam of light above it. Run (or jump)
+through one and the whole world flips: on the **sun side** the gold blocks are
+solid and the silver ones are just shimmer; on the **moon side** it is the
+other way round. Every level starts on the sun side. Mirrors always stand on
+fixed ground, never on a block. Reeds are brambles.
+
+| Level | New idea | Secrets |
+|---|---|---|
+| 15-1 Mirror, Mirror | **Magic mirrors**: a gold wall opens and a silver bridge appears; a mirror on an island between two bridges; mirror after mirror over a long gap | Apples above the island mirror, over the long gap and above the spring; the moon shard above the long gap |
+| 15-2 Two Sides | Silver steps up to a ledge, **swimming** past a gold wall in the lake, a zigzag of gold and silver ledges over reeds | Apples on the ledge, above the zigzag and above the spring; the moon shard above the zigzag |
+| 15-3 Birch Grove | Reeds, a **birch wall to wall-kick**, silver steps down, crumbly boards between mirrors | Apples above the silver steps, over the boards and above the spring; the moon shard above the boards |
+| 15-4 Reflections | A silver floor under gold walls, a moving plate, **flipping in mid-air** by jumping through mirrors over a gap | Apples above the plate's mirror, above the mid-air mirror and above the spring; the moon shard above the mid-air mirror |
+| 15-5 Moonlit Shore | **Dark**: mirrors, crystal doors over a gold bridge, a treasure room behind a silver wall that opens on the sun side | Apples between the doors, above the treasure room and near the exit; the moon shard in the treasure room |
+| 15-6 Swan Flight | **Sky level** with birch trunks, clouds and bees | As in 6-6 |
+| 15-7 Moonlight Sonata | **Rhythm run** | As in 6-7 |
+| 15-8 Glimmerfin | **Boss**: a big silver fish with a little gold crown. Like Big Bonbon it flops toward you and silver bubbles roll out; jump them, and when it is tired, hop on its head. 3 hops. Then the Moon shines again and tells who sent the storm: Gloom, a lonely shadow. | Apples on the driftwood ledges and above the boss |
+
 ## The Practice field (sandbox)
 
 Left to right, each section tests one thing:
@@ -524,6 +545,7 @@ levels/w11-*.json        World 11 (Firefly Marsh)
 levels/w12-*.json        World 12 (Starsand Desert)
 levels/w13-*.json        World 13 (Ember Hills)
 levels/w14-*.json        World 14 (Sleepy Ghost Manor)
+levels/w15-*.json        World 15 (Silver Lake)
 tools/make_levels.py     builds the level files
 src/main.js              boot and game loop (fixed 60 Hz physics, interpolated drawing)
 src/tuning.js            every movement number, plus the debug panel slider ranges
@@ -558,7 +580,7 @@ src/ui/                  rotate overlay, tuning panel, menus, world map, story c
 4. ~~Math Mode~~ first pass done: Rainbow Gates with bubbles, hints, spaced repetition, grown-ups screen. Still to come: other gate types (stepping stones, missing factor, treasure chest, finale), number-pad answers, speedy star
 5. Offline packaging: manifest, service worker and icons are in; only the airplane-mode check on a phone is left
 6. ~~World 1 levels and rhythm run~~ done, ~~world map~~ done. Still to come: save slots, wardrobe, level editor, Night versions (the moon shards)
-7. ~~World 2~~ done, with wings instead of the dash, a sky level and a boss in each world, and the story. ~~World 3~~, ~~World 4~~ and ~~World 5~~, ~~World 6~~, ~~World 7~~, ~~World 8~~, ~~World 9~~, ~~World 10~~, ~~World 11~~, ~~World 12~~, ~~World 13~~ and ~~World 14~~ done (glide, updrafts, wall-kick, Pip, horn shine, the Grumble Storm, wind, ice, horn stomp, swimming, bubbles, gears, switches, star steps, telescopes, lily pads, fireflies, sand slides, sinking sand, steam geysers, friendly ghosts, see-through walls). Acts 1 and 2 are complete. Still to come: Worlds 15–20 as laid out in ROADMAP.md, Wish Stars, Night versions, Herd Replay
+7. ~~World 2~~ done, with wings instead of the dash, a sky level and a boss in each world, and the story. ~~World 3~~, ~~World 4~~ and ~~World 5~~, ~~World 6~~, ~~World 7~~, ~~World 8~~, ~~World 9~~, ~~World 10~~, ~~World 11~~, ~~World 12~~, ~~World 13~~, ~~World 14~~ and ~~World 15~~ done (glide, updrafts, wall-kick, Pip, horn shine, the Grumble Storm, wind, ice, horn stomp, swimming, bubbles, gears, switches, star steps, telescopes, lily pads, fireflies, sand slides, sinking sand, steam geysers, friendly ghosts, see-through walls, magic mirrors). Acts 1, 2 and 3 are complete. Still to come: Worlds 16–20 as laid out in ROADMAP.md, Wish Stars, Night versions, Herd Replay
 8. Polish: music, juice, performance pass on a real iPhone
 
 Still open from the handover: whether to add same-device co-op later.

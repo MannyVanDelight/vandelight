@@ -190,6 +190,19 @@ export const WORLDS = [
       { id: 'w14-boss', name: 'Grandpa Snooze', blurb: 'Win a moonbeam', node: [915, 175], boss: true },
     ],
   },
+  {
+    n: 15, name: 'Silver Lake', theme: 'lake', ability: 'Magic mirrors', abilityHint: 'Run through a magic mirror to flip the world. On the sun side the gold blocks are solid; on the moon side the silver ones are. Jumping over a mirror counts too!', moonbeam: true,
+    levels: [
+      { id: 'w15-l1', name: 'Mirror, Mirror', blurb: 'Flip the world', node: [75, 300] },
+      { id: 'w15-l2', name: 'Two Sides', blurb: 'Sun and moon', node: [195, 185] },
+      { id: 'w15-l3', name: 'Birch Grove', blurb: 'Up the white trees', node: [315, 300] },
+      { id: 'w15-l4', name: 'Reflections', blurb: 'Flip in mid-air', node: [435, 185] },
+      { id: 'w15-l5', name: 'Moonlit Shore', blurb: 'Mirrors in the dark', node: [555, 300] },
+      { id: 'w15-sky', name: 'Swan Flight', blurb: 'Fly!', node: [675, 185], sky: true },
+      { id: 'w15-l6', name: 'Moonlight Sonata', blurb: 'Run to the music', node: [795, 300], beat: true },
+      { id: 'w15-boss', name: 'Glimmerfin', blurb: 'Win the last moonbeam', node: [915, 175], boss: true },
+    ],
+  },
 ];
 export const CHAIN = WORLDS.flatMap(w => w.levels);
 export const ALL_LEVELS = [PRACTICE, ...CHAIN];

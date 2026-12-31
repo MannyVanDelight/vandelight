@@ -1,6 +1,6 @@
 // Sparkle Run offline cache. Bump VERSION whenever you upload a changed file,
 // and add any new file to FILES.
-const VERSION = 'sparkle-run-v20';
+const VERSION = 'sparkle-run-v21';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
   './lib/three.module.min.js',
@@ -29,6 +29,7 @@ const FILES = [
   './levels/w12-l1.json', './levels/w12-l2.json', './levels/w12-l3.json', './levels/w12-l4.json', './levels/w12-l5.json', './levels/w12-sky.json', './levels/w12-l6.json', './levels/w12-boss.json',
   './levels/w13-l1.json', './levels/w13-l2.json', './levels/w13-l3.json', './levels/w13-l4.json', './levels/w13-l5.json', './levels/w13-sky.json', './levels/w13-l6.json', './levels/w13-boss.json',
   './levels/w14-l1.json', './levels/w14-l2.json', './levels/w14-l3.json', './levels/w14-l4.json', './levels/w14-l5.json', './levels/w14-sky.json', './levels/w14-l6.json', './levels/w14-boss.json',
+  './levels/w15-l1.json', './levels/w15-l2.json', './levels/w15-l3.json', './levels/w15-l4.json', './levels/w15-l5.json', './levels/w15-sky.json', './levels/w15-l6.json', './levels/w15-boss.json',
   './icons/apple-touch-icon.png', './icons/icon-180.png', './icons/icon-192.png',
   './icons/icon-512.png', './icons/icon-maskable-512.png',
 ];

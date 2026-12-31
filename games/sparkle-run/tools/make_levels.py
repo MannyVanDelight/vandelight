@@ -4933,3 +4933,352 @@ L.e("goldenApple", 13.5, 12.8, index=0); L.e("goldenApple", 20.5, 12.8, index=1)
 L.e("goal", 22, 3, locked=True)
 L.top_up([(x + 0.5, 4.2) for x in range(6, 26)])
 L.save()
+
+
+# ================================================================ WORLD 15
+# Silver Lake (the end of Act 3). New: magic mirrors. Run through one and the
+# world flips between the sun side and the moon side: gold blocks are solid on
+# the sun side, silver blocks on the moon side. Every level starts on the sun
+# side. Reeds are brambles.
+
+def W15(lid, name, gimmick, W, **k):
+    return Level(lid, name, gimmick, W, world=15, theme="lake", **k)
+
+def mirror(L, x, y=3, h=3.2):
+    L.e("mirror", x, y, h=h)
+
+def sunb(L, x, y, w=1, h=1):
+    L.e("swBlock", x, y, w=w, h=h, color="sun")
+
+def moonb(L, x, y, w=1, h=1):
+    L.e("swBlock", x, y, w=w, h=h, color="moon")
+
+def top_up15(L, extra=()):
+    L.top_up(list(extra) + [(x + 0.5, 4.2) for x in range(2, 4)] + [(x + 0.25, 5.4) for x in range(5, 14)] + [(x + 0.75, 6.6) for x in range(5, 14)] + [(x + 0.5, 4.2) for x in range(201, 224, 2)])
+
+# ---------------------------------------------------------------- 15-1 Mirror, Mirror
+L = W15("w15-l1", "Mirror, Mirror", "mirror", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: a gold wall blocks the way: run through the mirror and it opens,
+# and a silver bridge appears over the gap
+mirror(L, 15)                                              # -> moon side
+sunb(L, 20, 3, 2, 10)
+L.gap(26, 36); moonb(L, 26, 2, 11, 1)
+L.gem_row(26, 36, 3.8, 2)                                  # 6
+L.ground(37, 60, 3)
+mirror(L, 40)                                              # -> sun side
+L.e("checkpoint", 46, 3)
+L.e("rainbowGate", 58, 3)                                  # bubbles at 50-54
+L.gem_row(41, 48, 4.2, 2)                                  # 4
+# Develop: a gold bridge, a mirror on an island, then a silver bridge
+L.gap(64, 90)
+sunb(L, 64, 2, 12, 1); L.ground(76, 78, 3); mirror(L, 77); moonb(L, 79, 2, 12, 1)   # -> moon side
+L.gem_row(64, 75, 3.8, 2); L.gem_row(79, 90, 3.8, 2)       # 6 + 6
+L.e("goldenApple", 77.5, 8.5, index=0)
+L.ground(91, 140, 3)
+mirror(L, 94)                                              # -> sun side
+L.e("checkpoint", 98, 3)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+L.gem_row(99, 126, 4.2, 2)                                 # 14
+# Twist: mirror after mirror over a long gap
+L.gap(144, 186)
+sunb(L, 144, 2, 9, 1); L.ground(153, 154, 3); mirror(L, 153)   # -> moon
+moonb(L, 155, 2, 9, 1); L.ground(164, 165, 3); mirror(L, 164)  # -> sun
+sunb(L, 166, 2, 9, 1); L.ground(175, 176, 3); mirror(L, 175)   # -> moon
+moonb(L, 177, 2, 10, 1)
+for x0 in (144, 155, 166, 177): L.gem_row(x0, x0 + 8, 3.8, 2)   # 20
+L.e("moonShard", 165, 9)
+L.ground(187, 240, 3)
+mirror(L, 190)                                             # -> sun
+L.e("checkpoint", 194, 3)
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+L.gem_row(195, 224, 4.2, 3)                                # 10
+L.e("goldenApple", 159, 8, index=1)
+# Victory lap
+L.e("spring", 243, 3)
+L.gap(246, 266); glide(L, 245, 13, 5, step=4)              # 5
+L.e("goldenApple", 243.5, 17, index=2)
+L.ground(267, 288, 3)
+L.e("goal", 282, 3)
+top_up15(L, [(x + 0.5, 4.2) for x in range(268, 281)])
+L.save()
+
+# ---------------------------------------------------------------- 15-2 Two Sides
+L = W15("w15-l2", "Two Sides", "mirror", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: silver steps up to a ledge appear only on the moon side
+mirror(L, 15)                                              # -> moon
+for k, x in enumerate((19, 23, 27)): moonb(L, x, 3 + k * 2, 3, 1); L.gem_row(x, x + 2, 4.8 + k * 2, 1)   # 9
+L.ground(31, 40, 9); L.fill(31, 40, 3, 8, '#'); mirror(L, 36, 9)   # -> sun
+L.gem_row(31, 35, 9.8, 2)                                  # 3
+L.e("goldenApple", 38, 13, index=0)
+L.ground(41, 60, 3)
+L.e("checkpoint", 46, 3)
+L.e("rainbowGate", 58, 3)                                  # bubbles at 50-54
+L.gem_row(47, 54, 4.2, 2)                                  # 4
+# Develop: the lake: swim across, a gold wall in the water opens on the moon side
+L.fill(64, 96, 1, 2, '.'); L.e("water", 64, 0, w=33, h=3); L.fill(64, 96, 0, 0, '#')
+mirror(L, 62)                                              # -> moon
+sunb(L, 80, 1, 1, 12)
+L.gem_row(66, 94, 2.2, 2)                                  # 15
+L.ground(97, 140, 3)
+mirror(L, 100)                                             # -> sun
+L.e("checkpoint", 104, 3)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+L.gem_row(105, 126, 4.2, 2)                                # 11
+# Twist: reeds below; gold and silver ledges in a zigzag, mirrors on them
+L.fill(144, 186, 3, 3, 'x'); L.fill(144, 186, 0, 2, '#')
+sunb(L, 145, 5, 4, 1)
+L.ground(150, 151, 6); L.fill(150, 151, 4, 5, '#'); mirror(L, 150, 6)      # posts hold the mirrors (never a block: it would vanish under you)
+moonb(L, 153, 7, 4, 1)
+L.ground(158, 159, 8); L.fill(158, 159, 4, 7, '#'); mirror(L, 158, 8)
+sunb(L, 161, 7, 4, 1)
+L.ground(166, 167, 6); L.fill(166, 167, 4, 5, '#'); mirror(L, 166, 6)
+moonb(L, 169, 5, 4, 1); moonb(L, 175, 4, 12, 1)
+for x0, y, n in ((145, 5, 4), (150, 6, 2), (153, 7, 4), (158, 8, 2), (161, 7, 4), (166, 6, 2), (169, 5, 4)): L.gem_row(x0, x0 + n - 1, y + 0.8, 1)   # 22
+L.e("moonShard", 158.5, 12)
+L.ground(187, 240, 3)
+L.e("checkpoint", 192, 3)
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+L.gem_row(193, 224, 4.2, 4)                                # 8
+L.e("goldenApple", 162, 12, index=1)
+# Victory lap
+L.e("spring", 243, 3)
+L.gap(246, 266); glide(L, 245, 13, 5, step=4)              # 5
+L.e("goldenApple", 243.5, 17, index=2)
+L.ground(267, 288, 3)
+L.e("goal", 282, 3)
+top_up15(L, [(x + 0.5, 4.2) for x in range(268, 281)])
+L.save()
+
+# ---------------------------------------------------------------- 15-3 Birch Grove
+L = W15("w15-l3", "Birch Grove", "mirror", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: reeds to hop
+for x in (18, 25, 32): L.fill(x, x + 1, 3, 3, 'x'); L.gem_arc(x - 2, x + 3, 4.6, 2.5, 4)   # 12
+L.e("checkpoint", 40, 3)
+L.e("rainbowGate", 58, 3)                                  # bubbles at 50-54
+L.gem_row(41, 48, 4.2, 2)                                  # 4
+# Develop: a birch wall to wall-kick, a mirror on top, a silver bridge down
+L.ground(64, 66, 3); L.ground(67, 69, 12); L.fill(67, 69, 3, 11, '#'); climb(L, 67, 4, 11)   # 5
+L.ground(70, 74, 12); L.fill(70, 74, 3, 11, '#'); mirror(L, 72, 12)   # -> moon
+L.gap(75, 100)
+for k, x in enumerate((76, 82, 88, 94)): moonb(L, x, 10 - k * 2, 4, 1); L.gem_row(x, x + 3, 10.8 - k * 2, 1)   # 16
+L.e("goldenApple", 86, 14, index=0)
+L.ground(101, 140, 3)
+mirror(L, 104)                                             # -> sun
+L.e("checkpoint", 108, 3)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+L.gem_row(109, 126, 4.2, 2)                                # 9
+# Twist: crumbly boards and mirrors together
+L.gap(144, 186)
+L.fill(145, 147, 2, 2, 'c'); L.ground(150, 151, 3); mirror(L, 150)   # -> moon
+moonb(L, 153, 2, 5, 1); L.fill(160, 162, 2, 2, 'c'); L.ground(165, 166, 3); mirror(L, 165)   # -> sun
+sunb(L, 168, 2, 5, 1); L.fill(175, 177, 2, 2, 'c'); L.fill(180, 182, 2, 2, 'c')
+for x0, n in ((145, 3), (153, 5), (160, 3), (168, 5), (175, 3), (180, 3)): L.gem_row(x0, x0 + n - 1, 3.8, 1)   # 22
+L.e("moonShard", 163, 9)
+L.ground(187, 240, 3)
+L.e("checkpoint", 192, 3)
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+L.gem_row(193, 224, 4.2, 3)                                # 11
+L.e("goldenApple", 157, 8, index=1)
+# Victory lap
+L.e("spring", 243, 3)
+L.gap(246, 266); glide(L, 245, 13, 5, step=4)              # 5
+L.e("goldenApple", 243.5, 17, index=2)
+L.ground(267, 288, 3)
+L.e("goal", 282, 3)
+top_up15(L, [(x + 0.5, 4.2) for x in range(268, 281)])
+L.save()
+
+# ---------------------------------------------------------------- 15-4 Reflections
+L = W15("w15-l4", "Reflections", "mirror", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: a gold roof and a silver floor: which side do you need?
+L.gap(18, 40)
+mirror(L, 15)                                              # -> moon
+moonb(L, 18, 2, 23, 1); sunb(L, 26, 3, 2, 8); sunb(L, 33, 3, 2, 8)
+L.gem_row(18, 40, 3.8, 3)                                  # 8
+L.ground(41, 60, 3)
+mirror(L, 44)                                              # -> sun
+L.e("checkpoint", 48, 3)
+L.e("rainbowGate", 58, 3)                                  # bubbles at 50-54
+L.gem_row(49, 54, 4.2, 2)                                  # 3
+# Develop: a moving plate between two mirrors
+L.gap(64, 96)
+L.e("mover", 64, 3, w=3, axis="x", range=12, period=4.5)
+L.ground(79, 81, 3); mirror(L, 80)                         # -> moon
+moonb(L, 82, 2, 15, 1)
+L.gem_row(65, 75, 4.6, 2); L.gem_row(82, 96, 3.8, 2)       # 6 + 8
+L.e("goldenApple", 80.5, 8.5, index=0)
+L.ground(97, 140, 3)
+mirror(L, 100)                                             # -> sun
+L.e("checkpoint", 104, 3)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+L.gem_row(105, 126, 4.2, 2)                                # 11
+# Twist: a mirror in the middle of a jump: flip in mid-air
+L.gap(144, 186)
+sunb(L, 144, 2, 8, 1); mirror(L, 156, 3, 6)                # -> moon (jump through it)
+moonb(L, 160, 2, 8, 1); L.ground(168, 169, 3); mirror(L, 172, 3, 6)   # -> sun
+sunb(L, 176, 2, 11, 1)
+L.gem_row(144, 151, 3.8, 2); L.gem_arc(151, 160, 6, 2.5, 5); L.gem_row(160, 167, 3.8, 2); L.gem_arc(169, 176, 6, 2.5, 4); L.gem_row(176, 186, 3.8, 2)   # 4+5+4+4+6
+L.e("moonShard", 156.5, 11)
+L.ground(187, 240, 3)
+L.e("checkpoint", 192, 3)
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+L.gem_row(193, 224, 4.2, 3)                                # 11
+L.e("goldenApple", 172.5, 11, index=1)
+# Victory lap
+L.e("spring", 243, 3)
+L.gap(246, 266); glide(L, 245, 13, 5, step=4)              # 5
+L.e("goldenApple", 243.5, 17, index=2)
+L.ground(267, 288, 3)
+L.e("goal", 282, 3)
+top_up15(L, [(x + 0.5, 4.2) for x in range(268, 281)])
+L.save()
+
+# ---------------------------------------------------------------- 15-5 Moonlit Shore
+L = W15("w15-l5", "Moonlit Shore", "dark", 290)
+L.extra = {"dark": True}
+L.fill(0, L.W - 1, 16, L.H - 1, '#')
+def lamp15(x, y=3): L.e("glowShroom", x, y, h=1.3)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+for x in (8, 44, 64): lamp15(x)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: the mirror opens the way in the dark
+mirror(L, 15)                                              # -> moon
+sunb(L, 20, 3, 2, 13)
+L.gap(26, 36); moonb(L, 26, 2, 11, 1)
+L.gem_row(26, 36, 3.8, 2)                                  # 6
+L.ground(37, 60, 3)
+mirror(L, 40)                                              # -> sun
+L.e("checkpoint", 46, 3)
+L.e("rainbowGate", 64, 3)                                  # bubbles at 56-60
+L.gem_row(47, 54, 4.2, 2)                                  # 4
+# Develop: crystal doors and a gold bridge
+L.gap(70, 92); sunb(L, 70, 2, 23, 1)
+for x in (76, 86): L.fill(x, x, 3, 15, '*'); L.gem_arc(x - 3, x + 3, 4.2, 2, 3)   # 6
+L.gem_row(70, 92, 3.8, 3)                                  # 8
+L.ground(93, 140, 3)
+L.e("checkpoint", 98, 3); lamp15(104); lamp15(124)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+L.gem_row(99, 126, 4.2, 2)                                 # 14
+L.e("goldenApple", 81, 8, index=0)
+# Twist: a treasure room behind a silver wall (open on the sun side) on a ledge
+L.fill(150, 160, 7, 13, '#'); L.fill(151, 159, 8, 11, '.'); L.fill(150, 150, 8, 11, '.'); L.fill(160, 160, 8, 11, '.'); moonb(L, 150, 8, 1, 4)
+L.fill(144, 146, 5, 5, '=')
+L.e("moonShard", 155, 8.6); L.gem_row(151, 159, 8.8, 1.5)  # 6
+L.e("goldenApple", 155, 14.5, index=1)
+for x in (144, 166, 184): lamp15(x)
+L.e("checkpoint", 168, 3)
+L.e("rainbowGate", 222, 3)                                 # bubbles at 214-218
+L.gem_row(169, 210, 4.2, 3)                                # 14
+# Victory lap: mirror and a silver bridge to the exit
+mirror(L, 226)                                             # -> moon
+L.gap(230, 250); moonb(L, 230, 2, 21, 1)
+L.gem_row(230, 250, 3.8, 2)                                # 11
+L.ground(251, 288, 3)
+L.e("goldenApple", 262, 8, index=2)
+lamp15(256); lamp15(276)
+L.e("goal", 280, 3)
+top_up15(L, [(x + 0.5, 4.2) for x in range(252, 278, 2)])
+L.save()
+
+# ---------------------------------------------------------------- 15-6 Swan Flight (sky, like 6-6)
+L = W15("w15-sky", "Swan Flight", "flight", 330, H=20)
+L.extra = {"flight": True, "noGates": True}
+L.fill(1, 12, 3, 7, '#')
+L.fill(13, 313, 2, 2, '~')                                 # soft clouds below (bouncy)
+L.fill(314, 328, 3, 5, '#')
+L.e("spawn", 4, 8); L.e("checkpoint", 4, 8)
+def pillar15(x, gc, gap=6.5, w=2):
+    a = int(round(gc - gap / 2))
+    L.fill(x, x + w - 1, 3, a - 1, '#')                    # a birch trunk
+    L.storm(x + w / 2, (gc + gap / 2 + 19) / 2, w=w + 0.4, h=19 - (gc + gap / 2))   # a rain cloud above
+L.gem_arc(14, 40, 8, 3, 10)                                # 10
+L.fill(48, 49, 3, 7, '#'); L.gem_arc(44, 53, 10, 2, 5)     # 5
+L.storm(62, 14.5, w=3, h=3); L.gem_row(58, 66, 8, 2)       # 5
+L.e("checkpoint", 72, 9, float=True)
+for x, gc in ((84, 9.5), (97, 9), (110, 10), (123, 10.5), (136, 9.5), (149, 10)):
+    pillar15(x, gc); L.gem_row(x - 1, x + 1, gc, 1)          # 18
+L.e("goldenApple", 129.5, 13.5, index=0)
+L.e("checkpoint", 162, 9.5, float=True)
+L.e("bee", 174, 9, range=2.5, axis="y", speed=1.6)
+L.gem_row(170, 178, 14, 2)                                 # 5
+L.storm(190, 6, w=2.6, h=3, range=2, axis="y", speed=2.2)
+L.storm(204, 14.8, w=2.6, h=3, range=2, axis="y", speed=2.2, phase=1.5)
+L.gem_row(186, 194, 12, 2); L.gem_row(200, 208, 8, 2)      # 10
+L.e("bee", 218, 13, range=1.5, axis="y", speed=1.4, phase=1)
+L.e("goldenApple", 218, 6, index=1)
+L.e("checkpoint", 232, 9.5, float=True)
+L.fill(244, 253, 3, 12, "#"); L.fill(245, 252, 4, 11, "."); L.fill(244, 244, 4, 11, "*"); L.fill(253, 253, 4, 11, "*")   # the silver arch
+L.e("moonShard", 248.5, 7.6)
+L.gem_ring(266, 9, 2.2, 8); L.gem_ring(280, 7.5, 2.2, 8); L.gem_ring(294, 10, 2.2, 8)   # 24
+L.e("goldenApple", 287, 13.8, index=2)
+L.e("goal", 322, 6)
+L.top_up([(300 + i * 1.2, 9 - i * 0.25) for i in range(12)] + [(16 + i * 2, 5) for i in range(20)])
+L.save()
+
+# ---------------------------------------------------------------- 15-7 Moonlight Sonata
+L = W15("w15-l6", "Moonlight Sonata", "rhythm", 345)
+L.extra = {"rhythm": {"bpm": 140, "x0": X0, "tilesPerBeat": B, "tune": "lake"}, "noGates": True}
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(bx(0), bx(3), 4.2, 3)                            # 4
+def hop15(k, top=3, n=4, h=3.2): L.gem_arc(bx(k), bx(k + 2), top + 0.9, h, n)
+for k in (4, 8, 12):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop15(k)       # 12
+L.e("checkpoint", bx(17), 3)
+for k in (20, 28):
+    L.ground(bx(k) + 3, bx(k) + 5, 11)
+    L.gem_col(bx(k) + 2, 5, 10)                            # 6 each
+    L.gem_row(bx(k) + 3, bx(k) + 5, 11.8, 1)               # 3 each
+L.e("goldenApple", bx(28) + 4, 16, index=0)
+L.e("checkpoint", bx(35), 3)
+for k in (38, 46):
+    L.gap(bx(k) + 2, bx(k) + 10); L.fill(bx(k) + 2, bx(k) + 10, 0, 0, '~')
+    L.gem_arc(bx(k), bx(k) + 6, 3.9, 3.2, 3); glide(L, bx(k) + 7, 6.2, 2, step=3)   # 5 each
+L.e("checkpoint", bx(53), 3)
+for k in (56, 58, 60, 62):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop15(k, n=3)  # 12
+L.e("checkpoint", bx(67), 3)
+L.ground(bx(70) + 3, bx(70) + 5, 14)
+L.gem_col(bx(70) + 2, 5, 13)                               # 9
+L.gap(bx(70) + 6, bx(70) + 30); L.fill(bx(70) + 6, bx(70) + 30, 0, 0, '~'); glide(L, bx(70) + 6, 14.5, 7)   # 7
+L.e("moonShard", bx(70) + 4, 20)
+L.e("checkpoint", bx(84), 3)
+for k in (86, 88):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop15(k, n=3)  # 6
+L.ground(bx(92) + 3, bx(92) + 5, 11); L.gem_col(bx(92) + 2, 5, 10); L.gem_row(bx(92) + 3, bx(92) + 5, 11.8, 1)   # 9
+L.e("goldenApple", bx(96), 8, index=1)
+L.e("goldenApple", bx(58) + 4, 8.4, index=2)
+L.gem_row(bx(100), bx(108), 4.2, 3)
+L.e("goal", bx(110), 3)
+L.top_up([(bx(k) + 0.5, 4.2) for k in range(15, 20)] + [(bx(k) + 0.5, 4.2) for k in range(64, 70)] + [(bx(k) + 0.5, 4.2) for k in range(81, 86)])
+L.save()
+
+
+
+
+
+
+
+
+
+
+# ---------------------------------------------------------------- 15-8 Glimmerfin
+L = W15("w15-boss", "Glimmerfin", "boss", 40, H=20)
+L.want = 40
+L.extra = {"noGates": True, "boss": "fish"}
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.e("boss", 30, 3, kind="fish", x0=7, x1=39)
+L.fill(11, 14, 8, 8, '='); L.fill(32, 35, 8, 8, '=')      # two driftwood ledges
+L.gem_arc(8, 17, 4, 4, 8); L.gem_arc(18, 27, 4, 4, 8); L.gem_arc(28, 37, 4, 4, 8)   # 24
+L.gem_row(11, 14, 9.2, 1); L.gem_row(32, 35, 9.2, 1)       # 8
+L.gem_row(19, 26, 12, 1)                                   # 8
+L.e("goldenApple", 12.5, 12, index=0); L.e("goldenApple", 33.5, 12, index=1); L.e("goldenApple", 22.5, 14, index=2)
+L.e("goal", 22, 3, locked=True)
+L.save()

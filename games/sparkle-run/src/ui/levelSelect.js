@@ -114,6 +114,14 @@ SCENERY.manor = `<defs><linearGradient id="skyMn" x1="0" y1="0" x2="0" y2="1"><s
     <g fill="#ffd88a"><rect x="440" y="175" width="18" height="24"/><rect x="480" y="175" width="18" height="24"/><rect x="560" y="175" width="18" height="24"/><rect x="520" y="215" width="18" height="24"/><rect x="626" y="120" width="12" height="18"/></g>
     <g fill="#3a3460"><ellipse cx="180" cy="460" rx="400" ry="190"/><ellipse cx="800" cy="470" rx="420" ry="190" fill="#433c6a"/></g>
     <g fill="#f4f0ff" opacity=".8"><path d="M300 200 q14 -30 28 0 v18 l-7 -6 l-7 6 l-7 -6 l-7 6 z"/><path d="M760 230 q12 -26 24 0 v16 l-6 -5 l-6 5 l-6 -5 l-6 5 z"/></g>`;
+SCENERY.lake = `<defs><linearGradient id="skyLk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3a7a"/><stop offset=".55" stop-color="#7a9ad0"/><stop offset="1" stop-color="#e0e8ff"/></linearGradient></defs>
+    <rect width="1000" height="420" fill="url(#skyLk)"/>
+    <circle cx="780" cy="80" r="40" fill="#f4f0dc"/>
+    <rect x="0" y="230" width="1000" height="190" fill="#8ab0e8"/>
+    <ellipse cx="780" cy="300" rx="22" ry="60" fill="#fff8e0" opacity=".35"/>
+    <g stroke="#f0f0f0" stroke-width="7"><line x1="90" y1="380" x2="95" y2="200"/><line x1="150" y1="390" x2="146" y2="220"/><line x1="880" y1="390" x2="885" y2="210"/></g>
+    <g fill="#9fcfb0"><ellipse cx="95" cy="200" rx="34" ry="44"/><ellipse cx="146" cy="220" rx="30" ry="40"/><ellipse cx="885" cy="210" rx="34" ry="44"/></g>
+    <g fill="#4a7a7a"><ellipse cx="200" cy="470" rx="420" ry="170"/><ellipse cx="820" cy="480" rx="400" ry="170" fill="#558a85"/></g>`;
 const DARK_MAP = { cave: true, woods: true, moon: true, manor: true };
 
 export function initLevelSelect(h) {
