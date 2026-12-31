@@ -47,6 +47,10 @@ export const BOSS_STORY = {
     { title: 'Into the Whispering Woods', text: 'The last piece fell into the Whispering Woods, where the trees grow tall and the paths are dark. A little star-owl called Pip will light the way.', art: { lit: 3, broken: true, storm: true } },
     { title: 'Wall-kick!', text: 'Sparklemane can now kick off walls: jump at a wall and press Jump again to bounce off it and climb higher.', art: { lit: 3, broken: true, unicorn: true } },
   ],
+  'w12-boss': [
+    { title: 'Whirly Dune settles down', text: '“Whoosh… sorry! I was spinning around looking for the Moon, and I made a sandstorm.” When the sand settles, a silver moonbeam is lying on the dune.', art: { lit: 4, night: true, unicorn: true } },
+    { title: 'Two moonbeams of five', text: 'The Moon glows a tiny bit brighter. Far away, steam is rising from the Ember Hills…', art: { lit: 4, night: true } },
+  ],
   'w11-boss': [
     { title: 'Old Croaker smiles', text: '“Ribbit! Sorry. The marsh got so dark that I got grumpy.” Under his lily crown a silver light is glowing: the first moonbeam!', art: { lit: 4, night: true, unicorn: true } },
     { title: 'One moonbeam of five', text: 'Stella says the Moon needs five moonbeams to shine again. The fireflies point the way to the next one: across the Starsand Desert…', art: { lit: 4, night: true } },

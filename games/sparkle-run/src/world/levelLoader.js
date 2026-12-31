@@ -44,6 +44,13 @@ export const THEMES = {
     pebbles: ['#ffe066', '#b9a2ff', '#ffffff'], chasm: ['#7a6ab0', '#1d1538'], bramble: '#6a3f8f',
     light: { hemi: 0.75, sun: 1.1, fill: 1.0, rim: 1.2, bg: '#8f7fc8', ground: '#d9cdf0' },
   },
+  // Starsand Desert: warm golden sandstone, sandy top, little desert flowers
+  desert: {
+    earth: { h: 0.09, hd: 0.02, s: 0.45, l: 0.6 }, strata: 0.08, grass: { h: 0.11, s: 0.55, l: 0.74 }, drip: '#e8c890', tuft: '#9fbf5a',
+    flowers: ['#ff9fd6', '#fff27a', '#ff8a5a'], flowerGlow: 0.3, shroom: '#ffb36a', shroomGlow: 0.6,
+    pebbles: ['#c89a58', '#e8c890', '#a87a40'], chasm: ['#6a4a3a', '#1a100a'], bramble: '#4f9f4a',
+    light: { hemi: 0.8, sun: 1.15, fill: 0.8, rim: 1.1, bg: '#ffd8a8', ground: '#c8a070' },
+  },
   // Firefly Marsh: dark peat, soft green moss, reeds and pink lilies
   marsh: {
     earth: { h: 0.09, hd: 0.03, s: 0.28, l: 0.3 }, grass: { h: 0.27, s: 0.42, l: 0.42 }, drip: '#5f9f4a', tuft: '#6faf4a',
@@ -315,12 +322,15 @@ const SKIES = {
   // Rainbow Castle: above the clouds, under the Grumble Storm; towers just behind the path
   castle: { top: '#3d3478', mid: '#8f7fc8', horizon: '#ffd6ec', fog: '#b9a8e0', fogNear: 40, fogFar: 200, mtn: ['#ffffff', '#f4ecff'], cap: '#ffffff',
     hills: ['#ffffff', '#f4ecff'], trees: ['#ff9fd6', '#b9a2ff'], trunk: '#ffffff', bush: ['#ffffff', '#f4ecff'], towers: true, sun: false, cloud: '#8a80b8', noCastle: true, stormSky: true },
+  // Starsand Desert: a golden evening, rolling dunes, cacti, the first stars and the pale Moon
+  desert: { top: '#5a5aa0', mid: '#f0a080', horizon: '#ffe0a0', fog: '#f0c8a0', fogNear: 40, fogFar: 200, mtn: ['#d8a070', '#e8b880'], cap: '#f8d8a8',
+    hills: ['#e8c080', '#f0cc90'], trees: ['#4f9f4a', '#5faf55'], trunk: '#4f9f4a', bush: ['#9fbf5a', '#afcf6a'], cacti: true, starfield: true, sun: false, cloud: '#f8c8b0', noCastle: true },
   // Firefly Marsh: a warm dusk over the marsh, willows and fireflies
   marsh: { top: '#3a3a70', mid: '#8a6aa0', horizon: '#ffb98a', fog: '#6a6a80', fogNear: 30, fogFar: 160, mtn: ['#4a5a6a', '#55657a'], cap: '#8a9aaa',
     hills: ['#3f6a4a', '#4a7a55'], trees: ['#4f8a4a', '#5f9a5a', '#3f7a4a'], trunk: '#4a3a2a', bush: ['#4f7a45', '#5f8a50'], forest: true, fireflies: true, sun: false, cloud: '#a08ab0', noCastle: true },
   // Moonrise Observatory: a starry night, a big pale Moon, the observatory dome on the hill
   moon: { top: '#141440', mid: '#3a3a80', horizon: '#9a8fd0', fog: '#2a2a60', fogNear: 30, fogFar: 170, mtn: ['#2a2f5a', '#323866'], cap: '#c8d8ff',
-    hills: ['#2a3a5a', '#34466a'], trees: ['#3a5a8a', '#4a6a9a'], trunk: '#3a3050', bush: ['#3a5a7a', '#4a6a8a'], fireflies: true, sun: false, cloud: '#6a6aa0', starfield: true, noCastle: true },
+    hills: ['#2a3a5a', '#34466a'], trees: ['#3a5a8a', '#4a6a9a'], trunk: '#3a3050', bush: ['#3a5a7a', '#4a6a8a'], fireflies: true, sun: false, cloud: '#6a6aa0', starfield: true, observatory: true, noCastle: true },
   // Tinker Gardens: soft sky, green hills, clockwork gears turning in the distance
   tinker: { top: '#6ab8ff', mid: '#bfe4ff', horizon: '#fff0d8', fog: '#dff0ff', mtn: ['#8fc89a', '#a0d4a8'], cap: '#c8e8c0',
     hills: ['#8fd88a', '#7fcf7a'], trees: ['#4faf5a', '#5fbf6a'], trunk: '#7a5a3a', bush: ['#5fcf6a', '#7fdf7a'], gears: true, noCastle: true },
@@ -484,12 +494,27 @@ export function buildBackdrop(scene, level) {
     moonM.position.set(W * 0.6, 46, -95); group.add(moonM);
     const halo = new THREE.Mesh(new THREE.CircleGeometry(14, 32), new THREE.MeshBasicMaterial({ color: '#c8c0ff', transparent: true, opacity: 0.18, fog: false }));
     halo.position.set(W * 0.6, 46, -96); group.add(halo);
+  }
+  if (P.observatory) {
     const dm = m('#d8dcf0'), bm = m('#6a6a9a');
     const dome = new THREE.Mesh(new THREE.SphereGeometry(6, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), dm);
     const base = new THREE.Mesh(new THREE.CylinderGeometry(6, 6.5, 6, 20), bm);
     const scope = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 1.1, 8, 10), m('#c9a050'));
     base.position.set(W * 0.75, 3, -45); dome.position.set(W * 0.75, 6, -45); scope.position.set(W * 0.75 + 2, 10, -45); scope.rotation.z = -0.7;
     group.add(base, dome, scope);
+  }
+  // Starsand Desert: tall cacti with round arms dotted over the dunes
+  if (P.cacti) {
+    const cm = m('#4f9f4a');
+    for (let i = 0; i < Math.ceil(W / 14); i++) {
+      const c = new THREE.Group(), h = 2.5 + rnd(i * 5.1) * 3;
+      const trunk = new THREE.Mesh(new THREE.CapsuleGeometry(0.45, h, 4, 10), cm); trunk.position.y = h / 2 + 0.4; c.add(trunk);
+      for (const sd of [-1, 1]) if (rnd(i * 3.3 + sd) > 0.3) {
+        const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.3, 1.2, 4, 8), cm); arm.position.set(sd * 0.85, h * 0.6 + 0.6, 0); c.add(arm);
+        const elbow = new THREE.Mesh(new THREE.CapsuleGeometry(0.3, 0.5, 4, 8), cm); elbow.rotation.z = Math.PI / 2; elbow.position.set(sd * 0.5, h * 0.6, 0); c.add(elbow);
+      }
+      c.position.set(i * 14 + rnd(i * 7.7) * 8 - 10, -0.5, -14 - rnd(i * 2.2) * 16); group.add(c);
+    }
   }
   // Tinker Gardens: big brass gears turning slowly behind the path
   if (P.gears) {

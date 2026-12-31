@@ -462,6 +462,9 @@ async function boot() {
     else if (level.rhythm) toast('Run to the music!', 'Sparklemane runs by herself. Jump where the gems arc.');
     else if (level.dark && level.theme === 'castle') toast('Your horn shines', 'Sparklemane’s horn lights up the dark halls. Bump the crystal doors open.');
     else if (level.gimmick === 'gust') toast('Gusts!', 'Some winds come and go. When the white streaks fade, the wind is resting: go!');
+    else if (level.gimmick === 'slide') toast('Sand slides', 'The sand slides carry you fast. Jump off the end for a long leap!');
+    else if (level.gimmick === 'sand') toast('Sinking sand', 'Sinking sand is slow. Stand still and you sink, so your jumps get small. Keep moving!');
+    else if (level.dark && level.theme === 'desert') toast('Starlit tombs', 'It is dark down here. The glowing mushrooms show the way.');
     else if (level.gimmick === 'lily') toast('Lily pads', 'Lily pads sink if you stand still on them. Keep hopping!');
     else if (level.dark && level.theme === 'marsh') toast('Follow the fireflies', 'The fireflies fly ahead and light the way. Go after them!');
     else if (level.gimmick === 'telescope') toast('Telescopes', 'Stand on the telescope: a star bridge appears. Hurry, it blinks before it fades!');
@@ -482,7 +485,7 @@ async function boot() {
     else if (level.gimmick === 'updraft') toast('Warm candy air!', 'Jump into a pink updraft and hold Jump to float up.');
     else if (level.gimmick === 'whirlwind') toast('Leaf whirlwinds!', 'Jump into the green swirl and hold Jump to float up.');
     else if (level.gimmick === 'wallKick') toast('Kick off the walls!', 'Jump at a wall, then tap Jump again. Keep pushing toward it to climb. Not on thorns!');
-    else if (boss) toast(`${boss.name}!`, BOSS_TIPS[boss.kind] || BOSS_TIPS.grumblecloud);
+    else if (boss) toast(`${boss.name}!`, boss.tip || BOSS_TIPS[boss.kind] || BOSS_TIPS.grumblecloud);
   };
   const toastEl = document.getElementById('toast');
   let toastTimer = null;
@@ -570,7 +573,7 @@ async function boot() {
     const a = running ? acc / STEP : 1;
     const rx = player.px + (player.x - player.px) * a;
     const ry = player.py + (player.y - player.py) * a;
-    unicorn.root.position.set(rx, ry, 0);
+    unicorn.root.position.set(rx, ry - Math.min(0.55, player.sandStill * 0.5), 0);   // (sinking sand)
     unicorn.root.visible = !player.dead;
     unicorn.update(dt, player);
 

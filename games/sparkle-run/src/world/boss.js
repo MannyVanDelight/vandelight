@@ -39,6 +39,7 @@ export const BOSS_TIPS = {
   puff: 'When Sir Huffalot breathes in, run toward it so the wind can’t blow you onto the thistles. Jump the little puffs. When it runs out of air, hop on top. 3 hops!',
   grumblebark: 'Dodge the pinecones and the roots. When it bends down sleepy, hop on its head. 3 hops!',
   bonbon: 'Run away when it squishes, jump the gumballs. When it is out of breath, hop on top. 3 hops!',
+  dust: 'When Whirly Dune breathes in, run toward it so the wind can’t blow you onto the cactus. Jump the little sand puffs. When it runs out of breath and sags, hop on top. 3 hops!',
   frog: 'Run away when Old Croaker crouches, jump the rolling seed pods. When it is tired, hop on its head. 3 hops!',
   crab: 'Run away when Captain Pinch crouches, jump the rolling pearls. When it is tired, hop on its shell. 3 hops!',
 };
@@ -299,10 +300,11 @@ function buildGrumblebark() {
 // (cheeks swell), then blows a long gust that pushes you toward the thistles at
 // the far side; then it blows little puffs that roll along the floor. Out of
 // breath it sags down low: hop on top.
-function buildPuff() {
+// look 'dust' (World 12, Whirly Dune): the same, but a swirl of golden sand with a jewel on top
+function buildPuff(look) {
   const g = new THREE.Group();
   const body = new THREE.Group(); g.add(body);
-  const cm = mat('#f4f8ff', { roughness: 1 });
+  const cm = mat(look === 'dust' ? '#e8c890' : '#f4f8ff', { roughness: 1 });
   for (const [x, y, r] of [[0, 1.9, 1.6], [-1.2, 1.3, 1.1], [1.2, 1.4, 1.15], [-0.5, 3.0, 1.0], [0.7, 2.9, 1.05], [0, 0.8, 1.2]]) {
     const c = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), cm); c.position.set(x, y, 0); body.add(c);
   }
@@ -312,7 +314,7 @@ function buildPuff() {
     ch.position.set(sd * 0.95, 1.55, 1.25); body.add(ch); cheeks.push(ch);
   }
   // a little blue feather cap
-  const cap = new THREE.Mesh(new THREE.ConeGeometry(0.35, 1.0, 10), mat('#6fc8ff', { roughness: 0.5 }));
+  const cap = new THREE.Mesh(look === 'dust' ? new THREE.OctahedronGeometry(0.4, 0) : new THREE.ConeGeometry(0.35, 1.0, 10), mat(look === 'dust' ? '#7fd8ff' : '#6fc8ff', { roughness: 0.5, ...(look === 'dust' ? { emissive: '#2f8fbf', emissiveIntensity: 0.5 } : {}) }));
   cap.position.set(0.3, 4.0, 0); cap.rotation.z = -0.4; body.add(cap);
   const f = face(body, 2.0, 1.45, 1.1);
   g.userData = { body, cm, cheeks, ...f };
@@ -350,14 +352,14 @@ export function buildBoss(level, world, scene) {
   const e = level.entities.find(o => o.type === 'boss');
   if (!e) return null;
   const kind = e.kind || 'grumblecloud';
-  const mesh = kind === 'rumblestone' ? buildRumblestone() : kind === 'yeti' ? buildYeti() : kind === 'robot' ? buildRobot() : kind === 'moth' ? buildMoth() : kind === 'bonbon' ? buildBonbon() : kind === 'crab' ? buildCrab() : kind === 'frog' ? buildFrog() : kind === 'grumblebark' ? buildGrumblebark() : kind === 'puff' ? buildPuff() : buildGrumblecloud(kind === 'storm');
+  const mesh = kind === 'rumblestone' ? buildRumblestone() : kind === 'yeti' ? buildYeti() : kind === 'robot' ? buildRobot() : kind === 'moth' ? buildMoth() : kind === 'bonbon' ? buildBonbon() : kind === 'crab' ? buildCrab() : kind === 'frog' ? buildFrog() : kind === 'grumblebark' ? buildGrumblebark() : kind === 'puff' ? buildPuff(e.look) : buildGrumblecloud(kind === 'storm');
   const S = kind === 'storm' ? 1.6 : 1;   // the Grumble Storm is a much bigger cloud
   mesh.scale.setScalar(S);
   const cloudy = kind === 'grumblecloud' || kind === 'storm' || kind === 'moth';
   scene.add(mesh);
   const floor = e.y, ceil = e.ceil ?? world.h - 1;
   const b = {
-    kind, name: BOSS_NAMES[kind], mesh, floor, ceil,
+    kind, name: e.look === 'dust' ? 'Whirly Dune' : BOSS_NAMES[kind], tip: e.look === 'dust' ? BOSS_TIPS.dust : BOSS_TIPS[kind], look: e.look, mesh, floor, ceil,
     x0: e.x0 ?? 6, x1: e.x1 ?? level.size[0] - 2,
     hits: 0, state: 'intro', t: 0, x: e.x + 0.5, y: 0, dir: -1, shards: [], happyT: 0,
   };
@@ -376,7 +378,7 @@ export function buildBoss(level, world, scene) {
     return { m, on: false, x: 0, dir: 1, sp: 6 };
   });
   b.gums = gums;
-  if (kind === 'puff') for (const gm of gums) gm.m.material.color.set('#dfe9f5');
+  if (kind === 'puff') for (const gm of gums) gm.m.material.color.set(e.look === 'dust' ? '#e8c890' : '#dfe9f5');
   if (kind === 'crab') for (const gm of gums) gm.m.material.color.set('#fff6ee');   // pearls
   if (kind === 'frog') for (const gm of gums) gm.m.material.color.set('#9fd86a');   // seed pods
   const roots = Array.from({ length: 3 }, () => {
@@ -414,7 +416,7 @@ export function buildBoss(level, world, scene) {
     if (u.rock) u.rock.color.set(kind === 'yeti' ? '#e8f2ff' : kind === 'robot' ? '#e0b050' : '#8370b5');
     if (u.candy) u.candy.color.set('#ff7ab8');
     if (u.leaves) u.leaves.color.set('#3f8f5f');
-    if (kind === 'puff') u.cm.color.set('#f4f8ff');
+    if (kind === 'puff') u.cm.color.set(e.look === 'dust' ? '#e8c890' : '#f4f8ff');
     u.mouth.rotation.z = 0; u.mouth.position.y = kind === 'grumblebark' ? 2.6 - 0.38 * 1.2 : kind === 'puff' ? 2.0 - 0.42 : (ground ? 1.3 - 0.38 * 1.1 : 0.15 - 0.38 * 1.3);
   };
   b.reset();
@@ -748,7 +750,8 @@ export function buildBoss(level, world, scene) {
       if (isHappy) mesh.position.y = b.y + Math.min(3, b.happyT * 1.2) + Math.sin(time * 2) * 0.15;
       mesh.rotation.z = dazed ? Math.sin(time * 3) * 0.08 : 0;
     } else if (kind === 'puff') {
-      const target = isHappy ? '#ffffff' : b.state === 'blow' || b.state === 'inhale' ? '#e6eefc' : '#f4f8ff';
+      const target = b.look === 'dust' ? (isHappy ? '#fff0c8' : b.state === 'blow' || b.state === 'inhale' ? '#d8b070' : '#e8c890') : isHappy ? '#ffffff' : b.state === 'blow' || b.state === 'inhale' ? '#e6eefc' : '#f4f8ff';
+      if (b.look === 'dust') u.body.rotation.y += dt * (b.state === 'blow' ? 6 : 1.5);
       u.cm.color.lerp(new THREE.Color(target), Math.min(1, dt * 4));
       mesh.position.set(b.x + (b.state === 'blow' ? Math.sin(time * 40) * 0.04 : 0), b.y, 0.2);
       const swell = b.state === 'inhale' ? Math.min(1, b.t) * 0.18 : b.state === 'blow' ? 0.18 * (1 - Math.min(1, b.t / 2.4)) : 0;

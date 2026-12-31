@@ -28,6 +28,8 @@ export class Player {
     this.canStomp = false;   // World 7 on: horn stomp (in the air, press Stomp to slam straight down)
     this.iceT = 0;           // steps left standing on slippery ice (set by the ice object)
     this.waterT = 0;         // steps left in water (Bubble Lagoon), set by the water object
+    this.slideT = 0; this.slideDir = 1;   // Starsand Desert: on a sand slide (set by the slide object)
+    this.sandT = 0; this.sandStill = 0;   // Starsand Desert: in sinking sand, and how long standing still in it
     this.reset(spawn.x, spawn.y);
   }
 
@@ -207,7 +209,7 @@ export class Player {
           this.launch(d.bounceHighVelocity, 'bounce');
           this.emit('bounce', { x: this.x, y: this.y, tiles: feet.filter(t => t[2] === BOUNCY) });
           this.buffer = 0;
-        } else this.doJump(d.jumpVelocity, 'jump');
+        } else this.doJump(d.jumpVelocity * (this.sandT > 0 ? (this.sandStill > 0.6 ? 0.6 : 0.82) : 1), 'jump');
       }
     } else if (this.buffer > 0 && (toggles.wallKick || this.canWallKick) && !this.flying && !this.grounded && this.wallDir !== 0) {
       this.lastJump = 'wall-kick';
@@ -236,7 +238,7 @@ export class Player {
       // ---- Horizontal ----
       const air = this.grounded ? 1 : tuning.airControl;
       // (in a candy updraft the warm air holds you back, so you have time to rise)
-      const target = this.flying ? tuning.flightSpeed : moveX * tuning.runSpeed * (this.draft > 0 && !this.grounded ? tuning.draftSlow : 1) * (this.swimming ? 0.6 : 1);
+      const target = this.flying ? tuning.flightSpeed : moveX * tuning.runSpeed * (this.draft > 0 && !this.grounded ? tuning.draftSlow : 1) * (this.swimming ? 0.6 : 1) * (this.sandT > 0 && this.grounded ? 0.5 : 1);
       const over = Math.abs(this.vx) > tuning.runSpeed + 0.01;
       let rate;
       if (over && (moveX === 0 || Math.sign(moveX) === Math.sign(this.vx))) {
@@ -250,6 +252,12 @@ export class Player {
       // Wind current: it moves the speed you settle at, so you drift with it and run slower against it
       let wind = 0;
       if (this.windT > 0 && !this.flying) { this.windT--; wind = this.windV; } else this.windV = 0;
+      // Sand slide: the sand carries you along fast (jump off the end for a long leap)
+      if (this.slideT > 0) { this.slideT--; if (this.grounded) { wind += this.slideDir * 7; rate = Math.max(rate, d.runAccel); this.slideAir = true; } }
+      else if (this.grounded) this.slideAir = false;
+      if (this.slideAir && !this.grounded && over) rate = Math.min(rate, 1.5);   // a leap off a slide keeps its speed
+      // Sinking sand: slow going, and standing still makes you sink (weaker jumps)
+      if (this.sandT > 0) { this.sandT--; this.sandStill = this.grounded && Math.abs(this.vx) < 1 ? this.sandStill + dt : Math.max(0, this.sandStill - dt * 2); } else this.sandStill = 0;
       // Slippery ice: speeding up and slowing down both take much longer
       if (this.iceT > 0) { this.iceT--; if (this.grounded) rate *= moveX !== 0 && Math.sign(moveX) === Math.sign(this.vx) ? 0.3 : 0.12; }
       this.vx = approach(this.vx, target + wind, (wind && moveX === 0 ? Math.max(rate, d.runAccel * 0.6 * air) : rate) * dt);

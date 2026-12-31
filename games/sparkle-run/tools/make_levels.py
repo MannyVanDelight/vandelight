@@ -3972,3 +3972,321 @@ L.gem_row(19, 26, 12, 1)                                   # 8
 L.e("goldenApple", 12.5, 12, index=0); L.e("goldenApple", 33.5, 12, index=1); L.e("goldenApple", 22.5, 14, index=2)
 L.e("goal", 22, 3, locked=True)
 L.save()
+
+
+# ================================================================ WORLD 12
+# Starsand Desert (Act 3). New: sand slides that carry you fast (jump off the
+# end for a long leap) and sinking sand (slow; stand still and you sink, so
+# your jumps get small). Cacti are brambles.
+
+def W12(lid, name, gimmick, W, **k):
+    return Level(lid, name, gimmick, W, world=12, theme="desert", **k)
+
+def slide(L, x, y, w, dir=1):
+    L.e("slide", x, y, w=w, dir=dir)
+
+def sand(L, x, y, w):
+    L.e("sand", x, y, w=w)
+
+def top_up12(L, extra=()):
+    L.top_up(list(extra) + [(x + 0.5, 4.2) for x in range(2, 4)] + [(x + 0.25, 5.4) for x in range(5, 14)] + [(x + 0.75, 6.6) for x in range(5, 14)] + [(x + 0.5, 4.2) for x in range(201, 224, 2)])
+
+# ---------------------------------------------------------------- 12-1 Dune Slide
+L = W12("w12-l1", "Dune Slide", "slide", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: a sand slide, then a wide gap: jump off the end for a long leap
+slide(L, 16, 3, 14)
+L.gem_row(17, 29, 4.2, 2)                                  # 7
+L.gap(31, 40); L.gem_arc(30, 41, 5, 3, 6)                  # 6
+L.e("checkpoint", 46, 3)
+L.e("rainbowGate", 64, 3)                                  # bubbles at 56-60
+L.gem_row(47, 54, 4.2, 2)                                  # 4
+# Develop: dunes stepping down, each with a slide and a gap
+L.ground(68, 78, 7); L.fill(68, 78, 3, 6, '#'); slide(L, 70, 7, 9)
+L.gem_row(70, 78, 7.8, 2)                                 # 5
+L.gap(79, 86)
+L.ground(87, 97, 5); L.fill(87, 97, 3, 4, '#'); slide(L, 88, 5, 10)
+L.gem_row(88, 97, 5.8, 2)                                  # 5
+L.gap(98, 106)
+L.e("goldenApple", 82.5, 12, index=0)
+L.ground(107, 140, 3)
+L.gem_arc(97, 108, 6.5, 2, 6)                              # 6
+L.e("checkpoint", 112, 3)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+L.gem_row(113, 126, 4.2, 2)                                # 7
+# Twist: a long slide with cacti to jump at full speed, then a wide gap
+slide(L, 142, 3, 34)
+L.fill(152, 152, 3, 3, 'x'); L.fill(164, 164, 3, 3, 'x')
+L.gem_arc(149, 155, 5, 2, 4); L.gem_arc(161, 167, 5, 2, 4) # 8
+L.gap(177, 186); L.gem_arc(176, 187, 6, 3.5, 7)            # 7
+L.e("moonShard", 181.5, 10.5)
+L.ground(187, 240, 3)
+L.e("checkpoint", 194, 3)
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+L.gem_row(195, 224, 4.2, 3)                                # 10
+L.e("goldenApple", 158, 9, index=1)
+# Victory lap: a spring and a glide
+L.e("spring", 243, 3)
+L.gap(246, 266); glide(L, 245, 13, 5, step=4)              # 5
+L.e("goldenApple", 243.5, 17, index=2)
+L.ground(267, 288, 3)
+L.e("goal", 282, 3)
+top_up12(L, [(x + 0.5, 4.2) for x in range(268, 281)])
+L.save()
+
+# ---------------------------------------------------------------- 12-2 Sinking Sands
+L = W12("w12-l2", "Sinking Sands", "sand", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: a pool of sinking sand with a low rock: keep moving to jump it
+sand(L, 18, 3, 16); L.fill(26, 26, 3, 4, '#')
+L.gem_row(18, 25, 4.2, 2); L.gem_row(27, 33, 4.2, 2); L.gem_row(26, 26, 5.8, 1)   # 4 + 4 + 1
+L.e("checkpoint", 40, 3)
+L.e("rainbowGate", 58, 3)                                  # bubbles at 50-54
+L.gem_row(41, 48, 4.2, 2)                                  # 4
+# Develop: rock steps rising out of the sand
+sand(L, 62, 3, 27)
+for k, x in enumerate((65, 71, 77, 83)): L.fill(x, x + 2, 3, 3 + k, '#'); L.gem_row(x, x + 1, 4.8 + k, 1)   # 8
+L.ground(89, 98, 8); L.fill(89, 98, 3, 7, '#'); L.gem_row(90, 98, 8.8, 2)   # 5
+L.e("goldenApple", 95, 12, index=0)
+L.ground(99, 140, 3)
+L.e("checkpoint", 104, 3)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+L.gem_row(105, 126, 4.2, 2)                                # 11
+# Twist: a slide that throws you over a long sand pool to a high ledge
+slide(L, 142, 3, 14)
+sand(L, 156, 3, 26); L.fill(168, 169, 3, 4, '#')
+L.ground(182, 186, 6); L.fill(182, 186, 3, 5, '#')
+L.gem_arc(155, 167, 5.5, 2.5, 7); L.gem_row(182, 186, 6.8, 1)   # 7 + 5
+L.e("moonShard", 168.5, 9)
+L.ground(187, 240, 3)
+L.e("checkpoint", 192, 3)
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+L.gem_row(193, 224, 4.2, 3)                                # 11
+L.e("goldenApple", 184, 10, index=1)
+# Victory lap
+L.e("spring", 243, 3)
+L.gap(246, 266); glide(L, 245, 13, 5, step=4)              # 5
+L.e("goldenApple", 243.5, 17, index=2)
+L.ground(267, 288, 3)
+L.e("goal", 282, 3)
+top_up12(L, [(x + 0.5, 4.2) for x in range(268, 281)])
+L.save()
+
+# ---------------------------------------------------------------- 12-3 Cactus Canyon
+L = W12("w12-l3", "Cactus Canyon", "slide", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: cactus patches to hop
+for x in (18, 25, 32): L.fill(x, x + 1, 3, 3, 'x'); L.gem_arc(x - 2, x + 3, 4.6, 2.5, 4)   # 12
+L.e("checkpoint", 40, 3)
+L.e("rainbowGate", 58, 3)                                  # bubbles at 50-54
+L.gem_row(41, 48, 4.2, 2)                                  # 4
+# Develop: a canyon wall to wall-kick, then slide down the far side
+L.ground(64, 66, 3); L.ground(67, 69, 12); L.fill(67, 69, 3, 11, '#'); climb(L, 67, 4, 11)   # 5
+L.ground(70, 84, 12); L.fill(70, 84, 3, 11, '#'); slide(L, 71, 12, 13)
+L.gem_row(71, 83, 12.8, 2)                                 # 7
+L.gap(85, 100); L.gem_arc(84, 101, 11, 3, 8)               # 8
+L.e("goldenApple", 92.5, 16, index=0)
+L.ground(101, 140, 3)
+L.e("checkpoint", 106, 3)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+L.gem_row(107, 126, 4.2, 2)                                # 10
+# Twist: sinking sand, then a slide, cacti between
+sand(L, 142, 3, 12); L.fill(147, 147, 3, 3, 'x')
+slide(L, 156, 3, 18); L.fill(162, 162, 3, 3, 'x')
+L.gap(175, 185)
+L.gem_row(142, 146, 4.2, 1); L.gem_row(148, 153, 4.2, 1); L.gem_arc(159, 165, 5, 2, 4); L.gem_arc(174, 186, 6, 3, 7)   # 5 + 6 + 4 + 7
+L.e("moonShard", 180, 10)
+L.ground(186, 240, 3)
+L.e("checkpoint", 192, 3)
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+L.gem_row(193, 224, 4.2, 3)                                # 11
+L.e("goldenApple", 162.5, 9, index=1)
+# Victory lap
+L.e("spring", 243, 3)
+L.gap(246, 266); glide(L, 245, 13, 5, step=4)              # 5
+L.e("goldenApple", 243.5, 17, index=2)
+L.ground(267, 288, 3)
+L.e("goal", 282, 3)
+top_up12(L, [(x + 0.5, 4.2) for x in range(268, 281)])
+L.save()
+
+# ---------------------------------------------------------------- 12-4 Oasis
+L = W12("w12-l4", "Oasis", "sand", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: crumbly sandstone over a gap
+L.gap(18, 36)
+for x in (19, 24, 29): L.fill(x, x + 2, 2, 2, 'c'); L.gem_row(x, x + 2, 3.8, 1)   # 9  (each piece crumbles on its own)
+L.fill(34, 36, 2, 2, 'c')
+L.e("checkpoint", 42, 3)
+L.e("rainbowGate", 60, 3)                                  # bubbles at 52-56
+L.gem_row(43, 50, 4.2, 2)                                  # 4
+# Develop: the oasis pool: swim across, sinking sand on the far bank
+L.fill(64, 90, 1, 2, '.'); L.e("water", 64, 0, w=27, h=3)
+L.fill(64, 90, 0, 0, '#')
+L.gem_row(66, 88, 2.2, 2)                                  # 12
+sand(L, 91, 3, 10); L.fill(96, 96, 3, 4, '#'); L.gem_row(96, 96, 5.8, 1)   # 1
+L.e("goldenApple", 77, 8, index=0)
+L.ground(101, 140, 3)
+L.e("checkpoint", 104, 3)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+L.gem_row(105, 126, 4.2, 2)                                # 11
+# Twist: palms on moving plates over a gap, then crumbly steps up
+L.gap(144, 190)
+L.e("mover", 144, 3, w=3, axis="x", range=13, period=4.5)
+L.ground(160, 162, 3)
+for k, x in enumerate((165, 171, 177)): L.fill(x, x + 2, 3 + k * 2, 3 + k * 2, 'c'); L.gem_row(x, x + 2, 4.8 + k * 2, 1)   # 9
+L.ground(183, 190, 8); L.fill(183, 190, 3, 7, '#')
+L.gem_row(145, 157, 4.6, 2); L.gem_row(184, 189, 8.8, 1)   # 7 + 6
+L.e("moonShard", 186.5, 12)
+L.ground(191, 240, 3)
+L.e("checkpoint", 194, 3)
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+L.gem_row(195, 224, 4.2, 3)                                # 10
+L.e("goldenApple", 161, 8, index=1)
+# Victory lap
+L.e("spring", 243, 3)
+L.gap(246, 266); glide(L, 245, 13, 5, step=4)              # 5
+L.e("goldenApple", 243.5, 17, index=2)
+L.ground(267, 288, 3)
+L.e("goal", 282, 3)
+top_up12(L, [(x + 0.5, 4.2) for x in range(268, 281)])
+L.save()
+
+# ---------------------------------------------------------------- 12-5 Starlit Tomb
+L = W12("w12-l5", "Starlit Tomb", "dark", 290)
+L.extra = {"dark": True}
+L.fill(0, L.W - 1, 16, L.H - 1, '#')
+def lamp12(x, y=3): L.e("glowShroom", x, y, h=1.3)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+for x in (8, 30, 50, 64): lamp12(x)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: a slide in the dark, then a long leap
+slide(L, 16, 3, 12); L.gap(29, 37); L.gem_arc(28, 38, 5, 2.5, 6)   # 6
+L.gem_row(17, 27, 4.2, 2)                                  # 6
+L.e("checkpoint", 42, 3)
+L.e("rainbowGate", 64, 3)                                  # bubbles at 56-60
+L.gem_row(43, 54, 4.2, 2)                                  # 6
+# Develop: crystal doors and sinking sand
+sand(L, 70, 3, 24)
+for x in (76, 86): L.fill(x, x, 3, 15, '*'); L.gem_arc(x - 3, x + 3, 4.2, 2, 3)   # 6
+L.ground(95, 140, 3)
+L.e("checkpoint", 98, 3); lamp12(104); lamp12(124)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+L.gem_row(99, 126, 4.2, 2)                                 # 14
+L.e("goldenApple", 81, 8, index=0)
+# Twist: a treasure room up on crumbly steps
+L.fill(150, 160, 8, 13, '#'); L.fill(151, 159, 8, 11, '.'); L.fill(150, 150, 8, 11, '*')
+L.fill(144, 146, 5, 5, 'c')
+L.e("moonShard", 155, 8.6); L.gem_row(151, 159, 8.8, 1.5)  # 6
+L.e("goldenApple", 155, 14.5, index=1)
+for x in (144, 166, 184): lamp12(x)
+L.e("checkpoint", 168, 3)
+L.e("rainbowGate", 222, 3)                                 # bubbles at 214-218
+L.gem_row(169, 210, 4.2, 3)                                # 14
+# Victory lap: a slide to the exit
+slide(L, 226, 3, 14); L.gap(241, 251)
+L.gem_arc(240, 252, 5.5, 3, 6)                             # 6
+L.ground(252, 288, 3)
+L.e("goldenApple", 262, 8, index=2)
+lamp12(256); lamp12(276)
+L.e("goal", 280, 3)
+top_up12(L, [(x + 0.5, 4.2) for x in range(253, 278, 2)])
+L.save()
+
+# ---------------------------------------------------------------- 12-6 Shooting Star Sky (sky, like 6-6)
+L = W12("w12-sky", "Shooting Star Sky", "flight", 330, H=20)
+L.extra = {"flight": True, "noGates": True}
+L.fill(1, 12, 3, 7, '#')
+L.fill(13, 313, 2, 2, '~')                                 # soft clouds below (bouncy)
+L.fill(314, 328, 3, 5, '#')
+L.e("spawn", 4, 8); L.e("checkpoint", 4, 8)
+def pillar12(x, gc, gap=6.5, w=2):
+    a = int(round(gc - gap / 2))
+    L.fill(x, x + w - 1, 3, a - 1, '#')                    # a sandstone tower
+    L.storm(x + w / 2, (gc + gap / 2 + 19) / 2, w=w + 0.4, h=19 - (gc + gap / 2))   # a rain cloud above
+L.gem_arc(14, 40, 8, 3, 10)                                # 10
+L.fill(48, 49, 3, 7, '#'); L.gem_arc(44, 53, 10, 2, 5)     # 5
+L.storm(62, 14.5, w=3, h=3); L.gem_row(58, 66, 8, 2)       # 5
+L.e("checkpoint", 72, 9, float=True)
+for x, gc in ((84, 10), (97, 9), (110, 10.5), (123, 9.5), (136, 10.5), (149, 9)):
+    pillar12(x, gc); L.gem_row(x - 1, x + 1, gc, 1)          # 18
+L.e("goldenApple", 129.5, 13.5, index=0)
+L.e("checkpoint", 162, 9.5, float=True)
+L.e("bee", 174, 9, range=2.5, axis="y", speed=1.6)
+L.gem_row(170, 178, 14, 2)                                 # 5
+L.storm(190, 6, w=2.6, h=3, range=2, axis="y", speed=2.2)
+L.storm(204, 14.8, w=2.6, h=3, range=2, axis="y", speed=2.2, phase=1.5)
+L.gem_row(186, 194, 12, 2); L.gem_row(200, 208, 8, 2)      # 10
+L.e("bee", 218, 13, range=1.5, axis="y", speed=1.4, phase=1)
+L.e("goldenApple", 218, 6, index=1)
+L.e("checkpoint", 232, 9.5, float=True)
+L.fill(244, 253, 3, 12, "#"); L.fill(245, 252, 4, 11, "."); L.fill(244, 244, 4, 11, "*"); L.fill(253, 253, 4, 11, "*")   # the sandstone arch
+L.e("moonShard", 248.5, 7.6)
+L.gem_ring(266, 9, 2.2, 8); L.gem_ring(280, 7.5, 2.2, 8); L.gem_ring(294, 10, 2.2, 8)   # 24
+L.e("goldenApple", 287, 13.8, index=2)
+L.e("goal", 322, 6)
+L.top_up([(300 + i * 1.2, 9 - i * 0.25) for i in range(12)] + [(16 + i * 2, 5) for i in range(20)])
+L.save()
+
+# ---------------------------------------------------------------- 12-7 Desert Drums
+L = W12("w12-l6", "Desert Drums", "rhythm", 345)
+L.extra = {"rhythm": {"bpm": 140, "x0": X0, "tilesPerBeat": B, "tune": "desert"}, "noGates": True}
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(bx(0), bx(3), 4.2, 3)                            # 4
+def hop12(k, top=3, n=4, h=3.2): L.gem_arc(bx(k), bx(k + 2), top + 0.9, h, n)
+for k in (4, 8, 12):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop12(k)       # 12
+L.e("checkpoint", bx(17), 3)
+for k in (20, 28):
+    L.ground(bx(k) + 3, bx(k) + 5, 11)
+    L.gem_col(bx(k) + 2, 5, 10)                            # 6 each
+    L.gem_row(bx(k) + 3, bx(k) + 5, 11.8, 1)               # 3 each
+L.e("goldenApple", bx(28) + 4, 16, index=0)
+L.e("checkpoint", bx(35), 3)
+for k in (38, 46):
+    L.gap(bx(k) + 2, bx(k) + 10); L.fill(bx(k) + 2, bx(k) + 10, 0, 0, '~')
+    L.gem_arc(bx(k), bx(k) + 6, 3.9, 3.2, 3); glide(L, bx(k) + 7, 6.2, 2, step=3)   # 5 each
+L.e("checkpoint", bx(53), 3)
+for k in (56, 58, 60, 62):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop12(k, n=3)  # 12
+L.e("checkpoint", bx(67), 3)
+L.ground(bx(70) + 3, bx(70) + 5, 14)
+L.gem_col(bx(70) + 2, 5, 13)                               # 9
+L.gap(bx(70) + 6, bx(70) + 30); L.fill(bx(70) + 6, bx(70) + 30, 0, 0, '~'); glide(L, bx(70) + 6, 14.5, 7)   # 7
+L.e("moonShard", bx(70) + 4, 20)
+L.e("checkpoint", bx(84), 3)
+for k in (86, 88):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop12(k, n=3)  # 6
+L.ground(bx(92) + 3, bx(92) + 5, 11); L.gem_col(bx(92) + 2, 5, 10); L.gem_row(bx(92) + 3, bx(92) + 5, 11.8, 1)   # 9
+L.e("goldenApple", bx(96), 8, index=1)
+L.e("goldenApple", bx(58) + 4, 8.4, index=2)
+L.gem_row(bx(100), bx(108), 4.2, 3)
+L.e("goal", bx(110), 3)
+L.top_up([(bx(k) + 0.5, 4.2) for k in range(15, 20)] + [(bx(k) + 0.5, 4.2) for k in range(64, 70)] + [(bx(k) + 0.5, 4.2) for k in range(81, 86)])
+L.save()
+
+
+
+
+
+
+
+# ---------------------------------------------------------------- 12-8 Whirly Dune
+L = W12("w12-boss", "Whirly Dune", "boss", 36, H=20)
+L.want = 40
+L.extra = {"noGates": True, "boss": "puff"}
+L.fill(2, 4, 3, 3, 'x')                                    # the cactus patch the wind pushes you toward
+L.e("spawn", 9, 3); L.e("checkpoint", 9, 3)
+L.e("boss", 30, 3, kind="puff", look="dust", x0=5, x1=35)
+L.fill(12, 15, 8, 8, '='); L.fill(19, 22, 8, 8, '=')       # two sandstone ledges
+L.gem_arc(6, 14, 4, 4, 8); L.gem_arc(15, 24, 4, 4, 8)     # 16
+L.gem_row(12, 15, 9.2, 1); L.gem_row(19, 22, 9.2, 1)       # 8
+L.gem_row(9, 25, 12, 1.5)                                  # 11
+L.e("goldenApple", 13.5, 12.8, index=0); L.e("goldenApple", 20.5, 12.8, index=1); L.e("goldenApple", 30, 9.5, index=2)
+L.e("goal", 22, 3, locked=True)
+L.top_up([(x + 0.5, 4.2) for x in range(6, 26)])
+L.save()

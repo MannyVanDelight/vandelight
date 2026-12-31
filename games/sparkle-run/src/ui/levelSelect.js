@@ -95,6 +95,12 @@ SCENERY.marsh = `<defs><linearGradient id="skyMa" x1="0" y1="0" x2="0" y2="1"><s
     <g fill="#3f6a4a"><ellipse cx="120" cy="250" rx="70" ry="60"/><ellipse cx="880" cy="240" rx="80" ry="70"/><rect x="114" y="250" width="12" height="80" fill="#4a3a2a"/><rect x="874" y="240" width="12" height="90" fill="#4a3a2a"/></g>
     <g fill="#3a6a5a"><ellipse cx="500" cy="440" rx="560" ry="150"/></g><g fill="#4a8a6a" opacity=".7"><ellipse cx="500" cy="380" rx="420" ry="40"/></g>
     <g fill="#5fbf4a"><ellipse cx="300" cy="380" rx="30" ry="9"/><ellipse cx="460" cy="372" rx="26" ry="8"/><ellipse cx="640" cy="384" rx="32" ry="9"/></g>`;
+SCENERY.desert = `<defs><linearGradient id="skyD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a5aa0"/><stop offset=".55" stop-color="#f0a080"/><stop offset="1" stop-color="#ffe0a0"/></linearGradient></defs>
+    <rect width="1000" height="420" fill="url(#skyD)"/>
+    <circle cx="800" cy="70" r="30" fill="#f4f0e0" opacity=".8"/>
+    <g fill="#fff8e0"><circle cx="120" cy="40" r="2"/><circle cx="260" cy="70" r="2.5"/><circle cx="420" cy="30" r="2"/><circle cx="600" cy="60" r="2"/><circle cx="920" cy="40" r="2.5"/></g>
+    <g fill="#e8b880"><ellipse cx="180" cy="420" rx="360" ry="170"/><ellipse cx="760" cy="430" rx="420" ry="190" fill="#f0cc90"/><ellipse cx="480" cy="470" rx="520" ry="170" fill="#e8c080"/></g>
+    <g fill="#4f9f4a"><rect x="140" y="200" width="16" height="70" rx="8"/><rect x="124" y="222" width="12" height="30" rx="6"/><rect x="858" y="210" width="16" height="60" rx="8"/><rect x="874" y="226" width="12" height="26" rx="6"/></g>`;
 const DARK_MAP = { cave: true, woods: true, moon: true };
 
 export function initLevelSelect(h) {

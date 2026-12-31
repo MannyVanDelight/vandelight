@@ -90,6 +90,27 @@ export function buildEntities(level, gradient, scene) {
       }
       ent.rings = rings; ent.h = h; ent.w = w;
       ent.box = [e.x + 0.15, e.y + 0.3, e.x + w - 0.15, e.y + h];
+    } else if (e.type === 'slide') {     // Starsand Desert: a streaming sand slide that carries you fast
+      const w = e.w, dir = e.dir ?? 1;
+      g.position.set(e.x + w / 2, e.y, 0);
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(w, 0.12, 1.7), toon('#f0c878', { roughness: 0.9 }));
+      strip.position.y = 0.02; g.add(strip);
+      const arrows = new THREE.Group(); g.add(arrows);
+      for (let i = 0; i < w; i += 1.5) {
+        const a = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.5, 3), new THREE.MeshBasicMaterial({ color: '#fff4c8' }));
+        a.rotation.z = -dir * Math.PI / 2; a.rotation.y = Math.PI / 2; a.position.set(i - w / 2 + 0.5, 0.1, 0.5); arrows.add(a);
+      }
+      ent.arrows = arrows; ent.w = w; ent.dir = dir; ent.box = [e.x, e.y - 0.05, e.x + w, e.y + 0.3];
+    } else if (e.type === 'sand') {      // Starsand Desert: sinking sand. Slow going; stand still and you sink
+      const w = e.w;
+      g.position.set(e.x + w / 2, e.y, 0);
+      const pool = new THREE.Mesh(new THREE.BoxGeometry(w, 0.16, 1.7), toon('#c89a58', { roughness: 1 }));
+      pool.position.y = 0.0; g.add(pool);
+      for (let i = 0; i < w; i += 2) {
+        const sw = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.04, 4, 14), new THREE.MeshBasicMaterial({ color: '#a87a40' }));
+        sw.rotation.x = -Math.PI / 2; sw.position.set(i - w / 2 + 1, 0.1, 0.2 + (i % 4) * 0.1); g.add(sw);
+      }
+      ent.pool = pool; ent.box = [e.x, e.y - 0.05, e.x + w, e.y + 0.3];
     } else if (e.type === 'lily') {      // Firefly Marsh: a lily pad on the bog. Stand still too long and it sinks
       const w = e.w ?? 2;
       g.position.set(e.x + w / 2, e.y, 0);
@@ -232,6 +253,12 @@ export function stepEntities(list, p, dt, emit) {
       }
     } else if (e.type === 'updraft') {
       if (!p.grounded && !p.rail && overlap(p, e.box)) p.draft = 2;
+    } else if (e.type === 'slide') {
+      if (p.grounded && overlap(p, e.box)) { p.slideT = 2; p.slideDir = e.dir; }
+      e.arrows.children.forEach((a, i) => { a.position.x = ((i * 1.5 + e.t * 4 * e.dir) % e.w + e.w) % e.w - e.w / 2 + 0.25; });
+      e.t = (e.t || 0) + dt;
+    } else if (e.type === 'sand') {
+      if (p.grounded && overlap(p, e.box)) p.sandT = 2;
     } else if (e.type === 'lily') {
       if (!e.placed) { for (let x = e.tx; x < e.tx + e.w; x++) p.world.set(x, e.ty, ONEWAY); e.placed = true; }
       const on = p.grounded && Math.abs(p.y - (e.ty + 1)) < 0.1 && p.x + p.hw > e.tx && p.x - p.hw < e.tx + e.w;

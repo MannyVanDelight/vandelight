@@ -6,7 +6,7 @@ fully offline on iPhone in landscape once it has been opened once.
 
 The unicorn is called **Sparklemane**.
 
-**Current stage:** eleven worlds of eight stops each (Act 1 is complete: the rainbow is restored; Act 2 has begun), picked from a **world map**,
+**Current stage:** twelve worlds of eight stops each (Act 1 is complete: the rainbow is restored; Act 2 has begun), picked from a **world map**,
 with a story that runs through them. The plan for all 20 worlds is in
 [ROADMAP.md](ROADMAP.md).
 
@@ -397,6 +397,26 @@ and light the way.
 | 11-7 Frog Chorus | **Rhythm run** | As in 6-7 |
 | 11-8 Old Croaker | **Boss**: a big grumpy frog. Like Captain Pinch it hops toward you and seed pods roll out: run when it crouches, jump the pods, hop on its head when it is tired. 3 hops. | Apples on the two logs and above the boss |
 
+## World 12: Starsand Desert
+
+A golden evening over rolling dunes, with cacti and the first stars. **Sand
+slides** (streaming sand with arrows) carry Sparklemane fast; jump off the end
+and the leap keeps its speed, so it goes much further. **Sinking sand** is slow
+going; stand still in it and she sinks, and her jumps get small (keep moving
+to jump high). Cacti are prickly (brambles), sandstone crumbles, and there is
+an oasis to swim across.
+
+| Level | New idea | Secrets |
+|---|---|---|
+| 12-1 Dune Slide | **Sand slides**: a long leap over a wide gap, dunes stepping down, a long slide with cacti | Apples between the dunes, above the cacti and above the spring; the moon shard over the last gap |
+| 12-2 Sinking Sands | **Sinking sand**: a low rock in the sand, rock steps rising out of it, a slide that throws you over a long pool | Apples on the high ledge, on the far ledge and above the spring; the moon shard above the rock |
+| 12-3 Cactus Canyon | **Cacti**, a canyon wall to wall-kick, a slide off the top over a wide gap, sand and a slide in turn | Apples over the canyon gap, above the cactus and above the spring; the moon shard over the last gap |
+| 12-4 Oasis | **Crumbly sandstone** pieces over a gap, the **oasis** to swim, a floating plate and crumbly steps up | Apples above the oasis, above the island and above the spring; the moon shard on the high ledge |
+| 12-5 Starlit Tomb | **Dark**: a slide in the dark, crystal doors in sinking sand, a treasure room | Apples above the sand, in the treasure room and near the exit; the moon shard in the treasure room |
+| 12-6 Shooting Star Sky | **Sky level** with sandstone towers, clouds and bees | As in 6-6 |
+| 12-7 Desert Drums | **Rhythm run** | As in 6-7 |
+| 12-8 Whirly Dune | **Boss**: a spinning swirl of sand. Like Sir Huffalot it breathes in and blows (run toward it so the wind can't push you onto the cactus), then blows little sand puffs to jump; when it runs out of breath and sags, hop on top. 3 hops. | Apples on the two ledges and above the boss |
+
 ## The Practice field (sandbox)
 
 Left to right, each section tests one thing:
@@ -461,6 +481,7 @@ levels/w8-*.json         World 8 (Bubble Lagoon)
 levels/w9-*.json         World 9 (Tinker Gardens)
 levels/w10-*.json        World 10 (Moonrise Observatory)
 levels/w11-*.json        World 11 (Firefly Marsh)
+levels/w12-*.json        World 12 (Starsand Desert)
 tools/make_levels.py     builds the level files
 src/main.js              boot and game loop (fixed 60 Hz physics, interpolated drawing)
 src/tuning.js            every movement number, plus the debug panel slider ranges
@@ -495,7 +516,7 @@ src/ui/                  rotate overlay, tuning panel, menus, world map, story c
 4. ~~Math Mode~~ first pass done: Rainbow Gates with bubbles, hints, spaced repetition, grown-ups screen. Still to come: other gate types (stepping stones, missing factor, treasure chest, finale), number-pad answers, speedy star
 5. Offline packaging: manifest, service worker and icons are in; only the airplane-mode check on a phone is left
 6. ~~World 1 levels and rhythm run~~ done, ~~world map~~ done. Still to come: save slots, wardrobe, level editor, Night versions (the moon shards)
-7. ~~World 2~~ done, with wings instead of the dash, a sky level and a boss in each world, and the story. ~~World 3~~, ~~World 4~~ and ~~World 5~~, ~~World 6~~, ~~World 7~~, ~~World 8~~, ~~World 9~~, ~~World 10~~ and ~~World 11~~ done (glide, updrafts, wall-kick, Pip, horn shine, the Grumble Storm, wind, ice, horn stomp, swimming, bubbles, gears, switches, star steps, telescopes, lily pads, fireflies). Acts 1 and 2 are complete. Still to come: Worlds 12–20 as laid out in ROADMAP.md, Wish Stars, Night versions, Herd Replay
+7. ~~World 2~~ done, with wings instead of the dash, a sky level and a boss in each world, and the story. ~~World 3~~, ~~World 4~~ and ~~World 5~~, ~~World 6~~, ~~World 7~~, ~~World 8~~, ~~World 9~~, ~~World 10~~, ~~World 11~~ and ~~World 12~~ done (glide, updrafts, wall-kick, Pip, horn shine, the Grumble Storm, wind, ice, horn stomp, swimming, bubbles, gears, switches, star steps, telescopes, lily pads, fireflies, sand slides, sinking sand). Acts 1 and 2 are complete. Still to come: Worlds 13–20 as laid out in ROADMAP.md, Wish Stars, Night versions, Herd Replay
 8. Polish: music, juice, performance pass on a real iPhone
 
 Still open from the handover: whether to add same-device co-op later.

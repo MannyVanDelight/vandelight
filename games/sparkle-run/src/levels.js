@@ -151,6 +151,19 @@ export const WORLDS = [
       { id: 'w11-boss', name: 'Old Croaker', blurb: 'Win a moonbeam', node: [915, 175], boss: true },
     ],
   },
+  {
+    n: 12, name: 'Starsand Desert', theme: 'desert', ability: 'Sand slides and sinking sand', abilityHint: 'Sand slides carry you fast: jump off the end for a long leap. Sinking sand is slow, and if you stand still you sink and your jumps get small. Keep moving!', moonbeam: true,
+    levels: [
+      { id: 'w12-l1', name: 'Dune Slide', blurb: 'Whoosh!', node: [75, 300] },
+      { id: 'w12-l2', name: 'Sinking Sands', blurb: 'Keep moving', node: [195, 185] },
+      { id: 'w12-l3', name: 'Cactus Canyon', blurb: 'Prickly!', node: [315, 300] },
+      { id: 'w12-l4', name: 'Oasis', blurb: 'A cool swim', node: [435, 185] },
+      { id: 'w12-l5', name: 'Starlit Tomb', blurb: 'Down in the dark', node: [555, 300] },
+      { id: 'w12-sky', name: 'Shooting Star Sky', blurb: 'Fly!', node: [675, 185], sky: true },
+      { id: 'w12-l6', name: 'Desert Drums', blurb: 'Run to the music', node: [795, 300], beat: true },
+      { id: 'w12-boss', name: 'Whirly Dune', blurb: 'Win a moonbeam', node: [915, 175], boss: true },
+    ],
+  },
 ];
 export const CHAIN = WORLDS.flatMap(w => w.levels);
 export const ALL_LEVELS = [PRACTICE, ...CHAIN];
