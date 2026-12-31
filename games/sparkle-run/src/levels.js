@@ -125,6 +125,19 @@ export const WORLDS = [
       { id: 'w9-boss', name: 'Sprocket', blurb: 'Free Cogsworth', node: [915, 175], boss: true },
     ],
   },
+  {
+    n: 10, name: 'Moonrise Observatory', theme: 'moon', ability: 'Star steps and telescopes', abilityHint: 'Star steps light up when your horn comes close: then you can stand on them. Stand on a telescope and it shows a star bridge for a few seconds. Hurry before it blinks away!', friend: 'Stella',
+    levels: [
+      { id: 'w10-l1', name: 'Starlight Steps', blurb: 'Steps of light', node: [75, 300] },
+      { id: 'w10-l2', name: 'Telescope Hill', blurb: 'Look, then hurry', node: [195, 185] },
+      { id: 'w10-l3', name: 'Comet Climb', blurb: 'Up to the stars', node: [315, 300] },
+      { id: 'w10-l4', name: 'Night Garden', blurb: 'Roses and stars', node: [435, 185] },
+      { id: 'w10-l5', name: 'The Dark Side', blurb: 'Stars in the dark', node: [555, 300] },
+      { id: 'w10-sky', name: 'Shooting Stars', blurb: 'Fly!', node: [675, 185], sky: true },
+      { id: 'w10-l6', name: 'Moonlight Waltz', blurb: 'Run to the music', node: [795, 300], beat: true },
+      { id: 'w10-boss', name: 'Duskwing', blurb: 'Free Stella', node: [915, 175], boss: true },
+    ],
+  },
 ];
 export const CHAIN = WORLDS.flatMap(w => w.levels);
 export const ALL_LEVELS = [PRACTICE, ...CHAIN];

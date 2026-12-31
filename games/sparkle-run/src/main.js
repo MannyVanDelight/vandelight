@@ -279,6 +279,13 @@ async function boot() {
         addGems(e.gems);
         factsEl.textContent = engine.data.practised.length;
         break;
+      case 'telescope':
+        sfx.play('moon');
+        sparks.burst(e.x, e.y, 20, { speed: 3, life: 0.9, size: 0.45, colors: ['#fff4a0', '#bfe0ff', '#ffffff'] });
+        break;
+      case 'starOn':
+        sfx.play('gem', { quiet: true });
+        break;
       case 'switch':
         sfx.play('click'); sfx.play('railOn');
         sparks.burst(e.x + 0.5, e.y + 0.4, 12, { speed: 3, life: 0.5, size: 0.4, colors: e.on ? ['#4a8aff', '#9fc8ff', '#ffffff'] : ['#ff4a6a', '#ff9fb0', '#ffffff'] });
@@ -415,7 +422,8 @@ async function boot() {
     for (const e of entities) if (e.type === 'checkpoint') { e.active = false; e.star.visible = false; }
     for (const e of entities) if (e.type === 'iceBlock') e.placed = false;   // ice blocks come back on a restart
     for (const e of entities) if (e.type === 'swBlock') e.solid = undefined; // switch blocks back to red
-    if (entities.sw) entities.sw.on = false;
+    if (entities.sw) { entities.sw.on = false; entities.sw.star = {}; }
+    for (const e of entities) if (e.type === 'telescope') e.timer = 0;
     player.safeMode = mode === 'math';
     player.reset(spawn.x, spawn.y); cam.snap(player);
     for (const g of gates) g.reset(mode === 'math');
@@ -448,6 +456,9 @@ async function boot() {
     else if (level.rhythm) toast('Run to the music!', 'Sparklemane runs by herself. Jump where the gems arc.');
     else if (level.dark && level.theme === 'castle') toast('Your horn shines', 'Sparklemane’s horn lights up the dark halls. Bump the crystal doors open.');
     else if (level.gimmick === 'gust') toast('Gusts!', 'Some winds come and go. When the white streaks fade, the wind is resting: go!');
+    else if (level.gimmick === 'telescope') toast('Telescopes', 'Stand on the telescope: a star bridge appears. Hurry, it blinks before it fades!');
+    else if (level.gimmick === 'stars') toast('Star steps', 'Star steps light up when your horn is close. Then you can stand on them.');
+    else if (level.dark && level.theme === 'moon') toast('The dark side', 'Your horn lights the star steps. The glowing mushrooms show the way.');
     else if (level.gimmick === 'switch') toast('Red and blue', 'A blue switch makes the blue blocks solid and the red ones open. A red switch does the opposite.');
     else if (level.gimmick === 'climb') toast('Up the clocktower', 'Wall-kick up, ride the brass lifts, and step on the switch at the top.');
     else if (level.dark && level.theme === 'tinker') toast('The midnight workshop', 'It is dark in here. The glowing mushrooms show the way.');

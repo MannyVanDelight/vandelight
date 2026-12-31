@@ -44,6 +44,13 @@ export const THEMES = {
     pebbles: ['#ffe066', '#b9a2ff', '#ffffff'], chasm: ['#7a6ab0', '#1d1538'], bramble: '#6a3f8f',
     light: { hemi: 0.75, sun: 1.1, fill: 1.0, rim: 1.2, bg: '#8f7fc8', ground: '#d9cdf0' },
   },
+  // Moonrise Observatory: dark blue-grey stone, silvery moss, glowing night flowers
+  moon: {
+    earth: { h: 0.65, hd: 0.03, s: 0.2, l: 0.34 }, strata: 0.06, grass: { h: 0.6, s: 0.25, l: 0.6 }, drip: '#c8d8ff', tuft: '#9fb8e8',
+    flowers: ['#fff4a0', '#bfe0ff', '#e0c8ff'], flowerGlow: 0.8, shroom: '#bfe0ff', shroomGlow: 0.9,
+    pebbles: ['#8fa0c0', '#c8d8ff', '#fff4a0'], chasm: ['#1a1a40', '#05050f'], bramble: '#6a4faf',
+    light: { hemi: 0.65, sun: 0.8, fill: 0.95, rim: 1.4, bg: '#2a2a5a', ground: '#3a4060' },
+  },
   // Tinker Gardens: rich garden soil, neat green lawn, bright flowers
   tinker: {
     earth: { h: 0.07, hd: 0.02, s: 0.35, l: 0.42 }, strata: 0.06, grass: { h: 0.3, s: 0.55, l: 0.5 }, drip: '#7fd06a', tuft: '#5fbf5a',
@@ -301,6 +308,9 @@ const SKIES = {
   // Rainbow Castle: above the clouds, under the Grumble Storm; towers just behind the path
   castle: { top: '#3d3478', mid: '#8f7fc8', horizon: '#ffd6ec', fog: '#b9a8e0', fogNear: 40, fogFar: 200, mtn: ['#ffffff', '#f4ecff'], cap: '#ffffff',
     hills: ['#ffffff', '#f4ecff'], trees: ['#ff9fd6', '#b9a2ff'], trunk: '#ffffff', bush: ['#ffffff', '#f4ecff'], towers: true, sun: false, cloud: '#8a80b8', noCastle: true, stormSky: true },
+  // Moonrise Observatory: a starry night, a big pale Moon, the observatory dome on the hill
+  moon: { top: '#141440', mid: '#3a3a80', horizon: '#9a8fd0', fog: '#2a2a60', fogNear: 30, fogFar: 170, mtn: ['#2a2f5a', '#323866'], cap: '#c8d8ff',
+    hills: ['#2a3a5a', '#34466a'], trees: ['#3a5a8a', '#4a6a9a'], trunk: '#3a3050', bush: ['#3a5a7a', '#4a6a8a'], fireflies: true, sun: false, cloud: '#6a6aa0', starfield: true, noCastle: true },
   // Tinker Gardens: soft sky, green hills, clockwork gears turning in the distance
   tinker: { top: '#6ab8ff', mid: '#bfe4ff', horizon: '#fff0d8', fog: '#dff0ff', mtn: ['#8fc89a', '#a0d4a8'], cap: '#c8e8c0',
     hills: ['#8fd88a', '#7fcf7a'], trees: ['#4faf5a', '#5fbf6a'], trunk: '#7a5a3a', bush: ['#5fcf6a', '#7fdf7a'], gears: true, noCastle: true },
@@ -454,6 +464,23 @@ export function buildBackdrop(scene, level) {
 
   // Rainbow Castle: towers with pointed roofs and banners behind the path,
   // and the Grumble Storm hanging low over everything
+  // Moonrise Observatory: a field of stars, a big pale Moon and the domed observatory far behind
+  if (P.starfield) {
+    const n = 500, pos = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { pos[i * 3] = rnd(i * 1.7) * (W + 160) - 80; pos[i * 3 + 1] = 12 + rnd(i * 2.9) * 70; pos[i * 3 + 2] = -60 - rnd(i * 4.3) * 40; }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    group.add(new THREE.Points(geo, new THREE.PointsMaterial({ color: '#fff8e0', size: 0.5, sizeAttenuation: true, fog: false })));
+    const moonM = new THREE.Mesh(new THREE.CircleGeometry(9, 32), new THREE.MeshBasicMaterial({ color: '#e8e4d0', fog: false }));
+    moonM.position.set(W * 0.6, 46, -95); group.add(moonM);
+    const halo = new THREE.Mesh(new THREE.CircleGeometry(14, 32), new THREE.MeshBasicMaterial({ color: '#c8c0ff', transparent: true, opacity: 0.18, fog: false }));
+    halo.position.set(W * 0.6, 46, -96); group.add(halo);
+    const dm = m('#d8dcf0'), bm = m('#6a6a9a');
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(6, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), dm);
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(6, 6.5, 6, 20), bm);
+    const scope = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 1.1, 8, 10), m('#c9a050'));
+    base.position.set(W * 0.75, 3, -45); dome.position.set(W * 0.75, 6, -45); scope.position.set(W * 0.75 + 2, 10, -45); scope.rotation.z = -0.7;
+    group.add(base, dome, scope);
+  }
   // Tinker Gardens: big brass gears turning slowly behind the path
   if (P.gears) {
     const gm = m('#c9a050'), dm = m('#8a6a3a');

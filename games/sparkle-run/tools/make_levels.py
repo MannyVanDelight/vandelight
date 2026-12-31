@@ -3344,3 +3344,314 @@ L.gem_row(17, 26, 10.5, 1)                                 # 10
 L.e("goldenApple", 11, 11, index=0); L.e("goldenApple", 30, 11, index=1); L.e("goldenApple", 21.5, 12, index=2)
 L.e("goal", 21, 3, locked=True)
 L.save()
+
+
+# ================================================================ WORLD 10
+# Moonrise Observatory (the end of Act 2). Night levels. New: star steps, ledges
+# of starlight that are only there while Sparklemane's horn is close (they light
+# up as she comes near), and telescopes: stand on one and it shows a hidden star
+# bridge for 8 seconds (it blinks before it fades). The friend: Stella.
+
+def W10(lid, name, gimmick, W, **k):
+    return Level(lid, name, gimmick, W, world=10, theme="moon", **k)
+
+def star(L, x, y, w=3):
+    """A star step: a starlight ledge (top at y) that appears when you come near."""
+    L.e("starStep", x, y, w=w)
+
+def scope(L, x, y=3, group="a", time=8):
+    L.e("telescope", x, y, group=group, time=time)
+
+def sbridge(L, x, y, w, group="a"):
+    L.e("starBridge", x, y, w=w, group=group)
+
+def top_up10(L, extra=()):
+    L.top_up(list(extra) + [(x + 0.5, 4.2) for x in range(2, 4)] + [(x + 0.25, 5.4) for x in range(5, 14)] + [(x + 0.75, 6.6) for x in range(5, 14)])
+
+# ---------------------------------------------------------------- 10-1 Starlight Steps
+L = W10("w10-l1", "Starlight Steps", "stars", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: star steps over a pit: they light up as you come close
+L.gap(18, 40)
+for x in (21, 28, 35): star(L, x, 4); L.gem_row(x, x + 2, 4.8, 1)   # 9
+L.e("checkpoint", 46, 3)
+L.e("rainbowGate", 64, 3)                                  # bubbles at 56-60
+L.gem_row(47, 54, 4.2, 2)                                  # 4
+# Develop: star steps going up to a high ledge
+for i, x in enumerate((70, 75, 80, 85)): star(L, x, 5 + 2 * i, 4); L.gem_row(x, x + 2, 5.8 + 2 * i, 1)   # 12
+L.ground(90, 100, 13); L.fill(90, 100, 3, 12, '#'); L.gem_row(91, 99, 13.8, 2)   # 5
+L.e("goldenApple", 95, 17, index=0)
+L.ground(101, 140, 3)
+L.e("checkpoint", 104, 3)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+# Twist: a long pit with star steps far apart: flap and glide between
+L.gap(144, 190)
+for x in (147, 158, 169, 180): star(L, x, 6); L.gem_arc(x - 3, x + 3, 6.8, 2.5, 4)   # 16
+L.e("moonShard", 186, 10.5)
+L.ground(191, 240, 3)
+L.e("checkpoint", 194, 3)
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+L.gem_row(195, 224, 4.2, 3)                                # 10
+L.e("goldenApple", 169.5, 12, index=1)
+# Victory lap: a spring and a glide over star steps
+L.e("spring", 243, 3)
+L.gap(246, 266); star(L, 255, 7)
+glide(L, 245, 13, 3, step=3.6); L.gem_row(255, 257, 7.8, 1)   # 3 + 3
+L.e("goldenApple", 243.5, 17, index=2)
+L.ground(267, 288, 3)
+L.e("goal", 282, 3)
+top_up10(L, [(x + 0.5, 4.2) for x in range(274, 281)] + [(x + 0.5, 4.2) for x in range(105, 127, 2)])
+L.save()
+
+# ---------------------------------------------------------------- 10-2 Telescope Hill
+L = W10("w10-l2", "Telescope Hill", "telescope", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: stand on the telescope: a star bridge appears over the pit. Hurry!
+scope(L, 15, group="a", time=8)
+L.gap(19, 40); sbridge(L, 19, 3, 22, group="a")
+L.gem_row(20, 39, 3.8, 2)                                  # 10
+L.e("checkpoint", 46, 3)
+L.e("rainbowGate", 64, 3)                                  # bubbles at 56-60
+L.gem_row(47, 54, 4.2, 2)                                  # 4
+# Develop: a telescope on a ledge shows stairs up to a high gate
+L.ground(68, 74, 7); L.fill(66, 67, 3, 4, '#'); scope(L, 73, 7, group="b", time=9)   # (the telescope at the far end of the ledge)
+for i in range(3): sbridge(L, 76 + i * 4, 9 + i * 2, 3, group="b"); L.gem_row(76 + i * 4, 78 + i * 4, 9.8 + i * 2, 1)   # 9
+L.ground(88, 98, 15); L.fill(88, 98, 3, 14, '#'); L.gem_row(89, 97, 15.8, 2)   # 5
+L.e("goldenApple", 92.5, 19, index=0)
+L.ground(99, 140, 3)
+L.gem_arc(97, 104, 15.5, 2, 4)                             # 4
+L.e("checkpoint", 108, 3)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+# Twist: two telescopes: the first bridge leads to the second telescope
+scope(L, 142, group="c", time=6)
+L.gap(146, 196); sbridge(L, 146, 3, 18, group="c")
+L.ground(164, 167, 3); scope(L, 165, group="d", time=8)
+sbridge(L, 168, 3, 28, group="d")
+L.gem_row(147, 162, 3.8, 2); L.gem_row(169, 195, 3.8, 3)  # 8 + 9
+L.e("moonShard", 165.5, 8)
+L.ground(197, 240, 3)
+L.e("checkpoint", 200, 3)
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+L.gem_row(201, 224, 4.2, 3)                                # 8
+L.e("goldenApple", 180, 8, index=1)
+# Victory lap: star steps to the finish
+L.gap(244, 270)
+for x in (247, 255, 263): star(L, x, 5); L.gem_row(x, x + 2, 5.8, 1)   # 9
+L.e("goldenApple", 255.5, 10, index=2)
+L.ground(271, 288, 3)
+L.e("goal", 282, 3)
+top_up10(L, [(x + 0.5, 4.2) for x in range(272, 281)] + [(x + 0.5, 4.2) for x in range(109, 127, 2)])
+L.save()
+
+# ---------------------------------------------------------------- 10-3 Comet Climb
+L = W10("w10-l3", "Comet Climb", "stars", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: a tall wall with star steps beside it
+L.ground(28, 40, 15); L.fill(28, 40, 3, 14, '#')
+for i, y in enumerate((5, 8, 11)): star(L, 18 + i * 3, y, 3); L.gem_row(18 + i * 3, 20 + i * 3, y + 0.8, 1)   # 9
+L.gem_row(29, 39, 15.8, 2)                                 # 6
+L.e("goldenApple", 34, 19, index=0)
+L.ground(41, 60, 3)
+L.e("checkpoint", 46, 3)
+L.e("rainbowGate", 58, 3)                                  # bubbles at 50-54
+# Develop: a shaft to wall-kick up, star steps at the top to cross a pit
+L.ground(64, 66, 14); climb(L, 64, 4, 13)                  # 5
+L.gap(67, 92)
+for x in (70, 77, 84): star(L, x, 13); L.gem_row(x, x + 2, 13.8, 1)   # 9
+L.ground(93, 140, 3)
+L.e("checkpoint", 96, 3)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+L.gem_row(97, 124, 4.2, 3)                                 # 10
+# Twist: star steps mixed with moving plates
+L.gap(144, 190)
+star(L, 146, 5); L.e("mover", 150, 5, w=3, axis="x", range=10, period=4); star(L, 166, 7); star(L, 173, 8); star(L, 180, 9)
+L.gem_row(146, 148, 5.8, 1); L.gem_row(166, 168, 7.8, 1); L.gem_row(180, 182, 9.8, 1)   # 9
+L.e("moonShard", 174, 14)
+L.ground(191, 240, 3)
+L.e("checkpoint", 194, 3)
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+L.gem_row(195, 224, 4.2, 3)                                # 10
+L.e("goldenApple", 160, 9, index=1)
+# Victory lap: a spring up to star steps
+L.e("spring", 243, 3)
+L.gap(246, 272); star(L, 250, 10); star(L, 260, 8)
+L.gem_row(250, 252, 10.8, 1); L.gem_row(260, 262, 8.8, 1)  # 6
+L.e("goldenApple", 243.5, 17, index=2)
+L.ground(273, 288, 3)
+L.e("goal", 282, 3)
+top_up10(L, [(x + 0.5, 4.2) for x in range(274, 281)] + [(x + 0.5, 4.2) for x in range(42, 49)])
+L.save()
+
+# ---------------------------------------------------------------- 10-4 Night Garden
+L = W10("w10-l4", "Night Garden", "telescope", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: thorny night roses (brambles) under a star bridge
+scope(L, 15, group="a", time=7)
+L.fill(19, 40, 3, 3, 'x'); sbridge(L, 19, 6, 22, group="a")
+L.gem_row(20, 39, 6.8, 2)                                  # 10
+L.ground(41, 60, 3)
+L.e("checkpoint", 46, 3)
+L.e("rainbowGate", 58, 3)                                  # bubbles at 50-54
+# Develop: star steps over bramble beds, with crystal doors
+L.fill(64, 96, 3, 3, 'x')                                   # a bed of night roses (brambles)
+for x in (66, 74, 82, 90): star(L, x, 6); L.gem_row(x, x + 2, 6.8, 1)   # 12
+L.fill(98, 98, 4, 15, '*'); L.fill(64, 100, 0, 2, '#')
+L.e("goldenApple", 86, 11, index=0)
+L.ground(101, 140, 3)
+L.e("checkpoint", 104, 3)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+L.gem_row(105, 126, 4.2, 3)                                # 8
+# Twist: a telescope bridge that leads to a second set of star steps
+scope(L, 142, group="b", time=6)
+L.gap(146, 194); sbridge(L, 146, 3, 14, group="b")
+for x in (163, 171, 179, 187): star(L, x, 5 + (x - 163) // 8); L.gem_row(x, x + 2, 5.8 + (x - 163) // 8, 1)   # 12
+L.gem_row(147, 158, 3.8, 2)                                # 6
+L.e("moonShard", 175, 11)
+L.ground(195, 240, 3)
+L.e("checkpoint", 198, 3)
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+L.gem_row(199, 224, 4.2, 3)                                # 9
+L.e("goldenApple", 171, 11, index=1)
+# Victory lap
+L.e("spring", 243, 3)
+L.gap(246, 272); glide(L, 245, 13, 5, step=4)              # 5
+L.e("goldenApple", 243.5, 17, index=2)
+L.ground(273, 288, 3)
+L.e("goal", 282, 3)
+top_up10(L, [(x + 0.5, 4.2) for x in range(274, 281)] + [(x + 0.5, 4.2) for x in range(42, 49)] + [(x + 0.5, 4.2) for x in range(225, 228)])
+L.save()
+
+# ---------------------------------------------------------------- 10-5 The Dark Side
+L = W10("w10-l5", "The Dark Side", "dark", 290)
+L.extra = {"dark": True}
+L.fill(0, L.W - 1, 16, L.H - 1, '#')
+def lamp10(x, y=3): L.e("glowShroom", x, y, h=1.3)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+for x in (8, 26, 44, 64): lamp10(x)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: star steps in the dark: your horn finds them
+L.gap(18, 40)
+for x in (21, 28, 35): star(L, x, 4); L.gem_row(x, x + 2, 4.8, 1)   # 9
+L.e("checkpoint", 46, 3)
+L.e("rainbowGate", 64, 3)                                  # bubbles at 56-60
+L.gem_row(47, 54, 4.2, 2)                                  # 4
+# Develop: a telescope bridge across a dark chasm
+scope(L, 70, group="a", time=8)
+L.gap(74, 100); sbridge(L, 74, 3, 27, group="a")
+L.gem_row(75, 99, 3.8, 3)                                  # 9
+L.ground(101, 140, 3)
+L.e("checkpoint", 104, 3); lamp10(110); lamp10(130)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+# Twist: crystal doors and a treasure room up on star steps
+for x in (146, 160): L.fill(x, x, 3, 15, '*'); L.gem_arc(x - 3, x + 3, 4.2, 3, 3)   # 6
+L.fill(170, 180, 8, 13, '#'); L.fill(171, 179, 8, 11, '.'); L.fill(170, 170, 8, 11, '*')
+star(L, 166, 6, 3)
+L.e("moonShard", 175, 8.6); L.gem_row(171, 179, 8.8, 1.5)  # 6
+L.e("goldenApple", 175, 14.5, index=0)
+for x in (150, 166, 184): lamp10(x)
+L.e("checkpoint", 188, 3)
+L.e("rainbowGate", 222, 3)                                 # bubbles at 214-218
+L.gem_row(189, 210, 4.2, 2)                                # 11
+L.e("goldenApple", 205, 8, index=1)
+# Victory lap: star steps up to the exit
+for i, x in enumerate((228, 234, 240)): star(L, x, 5 + 2 * i); L.gem_row(x, x + 2, 5.8 + 2 * i, 1)   # 9
+L.ground(246, 288, 11); L.fill(246, 288, 3, 10, '#')
+L.e("goldenApple", 262, 14.5, index=2)
+lamp10(250, 11); lamp10(270, 11)
+L.e("goal", 280, 11)
+top_up10(L, [(x + 0.5, 11.8) for x in range(247, 278, 2)] + [(x + 0.5, 4.2) for x in range(105, 127, 2)])
+L.save()
+
+# ---------------------------------------------------------------- 10-6 Shooting Stars (sky, like 6-6)
+L = W10("w10-sky", "Shooting Stars", "flight", 330, H=20)
+L.extra = {"flight": True, "noGates": True}
+L.fill(1, 12, 3, 7, '#')
+L.fill(13, 313, 2, 2, '~')                                 # soft clouds below (bouncy)
+L.fill(314, 328, 3, 5, '#')
+L.e("spawn", 4, 8); L.e("checkpoint", 4, 8)
+def pillar10(x, gc, gap=6.5, w=2):
+    a = int(round(gc - gap / 2))
+    L.fill(x, x + w - 1, 3, a - 1, '#')                    # a stone pillar
+    L.storm(x + w / 2, (gc + gap / 2 + 19) / 2, w=w + 0.4, h=19 - (gc + gap / 2))   # a rain cloud above
+L.gem_arc(14, 40, 8, 3, 10)                                # 10
+L.fill(48, 49, 3, 7, '#'); L.gem_arc(44, 53, 10, 2, 5)     # 5
+L.storm(62, 14.5, w=3, h=3); L.gem_row(58, 66, 8, 2)       # 5
+L.e("checkpoint", 72, 9, float=True)
+for x, gc in ((84, 10.5), (97, 9), (110, 10), (123, 9), (136, 10), (149, 9.5)):
+    pillar10(x, gc); L.gem_row(x - 1, x + 1, gc, 1)          # 18
+L.e("goldenApple", 129.5, 13.5, index=0)
+L.e("checkpoint", 162, 9.5, float=True)
+L.e("bee", 174, 9, range=2.5, axis="y", speed=1.6)
+L.gem_row(170, 178, 14, 2)                                 # 5
+L.storm(190, 6, w=2.6, h=3, range=2, axis="y", speed=2.2)
+L.storm(204, 14.8, w=2.6, h=3, range=2, axis="y", speed=2.2, phase=1.5)
+L.gem_row(186, 194, 12, 2); L.gem_row(200, 208, 8, 2)      # 10
+L.e("bee", 218, 13, range=1.5, axis="y", speed=1.4, phase=1)
+L.e("goldenApple", 218, 6, index=1)
+L.e("checkpoint", 232, 9.5, float=True)
+L.fill(244, 253, 3, 12, "#"); L.fill(245, 252, 4, 11, "."); L.fill(244, 244, 4, 11, "*"); L.fill(253, 253, 4, 11, "*")   # the stone arch
+L.e("moonShard", 248.5, 7.6)
+L.gem_ring(266, 9, 2.2, 8); L.gem_ring(280, 7.5, 2.2, 8); L.gem_ring(294, 10, 2.2, 8)   # 24
+L.e("goldenApple", 287, 13.8, index=2)
+L.e("goal", 322, 6)
+L.top_up([(300 + i * 1.2, 9 - i * 0.25) for i in range(12)] + [(16 + i * 2, 5) for i in range(20)])
+L.save()
+
+# ---------------------------------------------------------------- 10-7 Moonlight Waltz
+L = W10("w10-l6", "Moonlight Waltz", "rhythm", 345)
+L.extra = {"rhythm": {"bpm": 140, "x0": X0, "tilesPerBeat": B, "tune": "moon"}, "noGates": True}
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(bx(0), bx(3), 4.2, 3)                            # 4
+def hop10(k, top=3, n=4, h=3.2): L.gem_arc(bx(k), bx(k + 2), top + 0.9, h, n)
+for k in (4, 8, 12):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop10(k)       # 12
+L.e("checkpoint", bx(17), 3)
+for k in (20, 28):
+    L.ground(bx(k) + 3, bx(k) + 5, 11)
+    L.gem_col(bx(k) + 2, 5, 10)                            # 6 each
+    L.gem_row(bx(k) + 3, bx(k) + 5, 11.8, 1)               # 3 each
+L.e("goldenApple", bx(28) + 4, 16, index=0)
+L.e("checkpoint", bx(35), 3)
+for k in (38, 46):
+    L.gap(bx(k) + 2, bx(k) + 10); L.fill(bx(k) + 2, bx(k) + 10, 0, 0, '~')
+    L.gem_arc(bx(k), bx(k) + 6, 3.9, 3.2, 3); glide(L, bx(k) + 7, 6.2, 2, step=3)   # 5 each
+L.e("checkpoint", bx(53), 3)
+for k in (56, 58, 60, 62):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop10(k, n=3)  # 12
+L.e("checkpoint", bx(67), 3)
+L.ground(bx(70) + 3, bx(70) + 5, 14)
+L.gem_col(bx(70) + 2, 5, 13)                               # 9
+L.gap(bx(70) + 6, bx(70) + 30); L.fill(bx(70) + 6, bx(70) + 30, 0, 0, '~'); glide(L, bx(70) + 6, 14.5, 7)   # 7
+L.e("moonShard", bx(70) + 4, 20)
+L.e("checkpoint", bx(84), 3)
+for k in (86, 88):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop10(k, n=3)  # 6
+L.ground(bx(92) + 3, bx(92) + 5, 11); L.gem_col(bx(92) + 2, 5, 10); L.gem_row(bx(92) + 3, bx(92) + 5, 11.8, 1)   # 9
+L.e("goldenApple", bx(96), 8, index=1)
+L.e("goldenApple", bx(58) + 4, 8.4, index=2)
+L.gem_row(bx(100), bx(108), 4.2, 3)
+L.e("goal", bx(110), 3)
+L.top_up([(bx(k) + 0.5, 4.2) for k in range(15, 20)] + [(bx(k) + 0.5, 4.2) for k in range(64, 70)] + [(bx(k) + 0.5, 4.2) for k in range(81, 86)])
+L.save()
+
+
+
+
+
+# ---------------------------------------------------------------- 10-8 Duskwing
+L = W10("w10-boss", "Duskwing", "boss", 48, H=20)
+L.want = 40
+L.extra = {"noGates": True, "boss": "moth"}
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.e("boss", 30, 3, kind="moth", x0=7, x1=47)
+L.fill(12, 15, 7, 7, '='); L.fill(39, 42, 7, 7, '=')      # two stone ledges to hop from
+L.gem_arc(8, 18, 4, 4, 8); L.gem_arc(22, 32, 4, 4, 8); L.gem_arc(36, 46, 4, 4, 8)   # 24
+L.gem_row(12, 15, 8.2, 1); L.gem_row(39, 42, 8.2, 1)       # 8
+L.gem_row(24, 31, 11, 1)                                   # 8
+L.e("goldenApple", 13.5, 11, index=0); L.e("goldenApple", 40.5, 11, index=1); L.e("goldenApple", 27.5, 12, index=2)
+L.e("goal", 27, 3, locked=True)
+L.save()

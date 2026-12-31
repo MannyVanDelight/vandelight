@@ -47,6 +47,11 @@ export const BOSS_STORY = {
     { title: 'Into the Whispering Woods', text: 'The last piece fell into the Whispering Woods, where the trees grow tall and the paths are dark. A little star-owl called Pip will light the way.', art: { lit: 3, broken: true, storm: true } },
     { title: 'Wall-kick!', text: 'Sparklemane can now kick off walls: jump at a wall and press Jump again to bounce off it and climb higher.', art: { lit: 3, broken: true, unicorn: true } },
   ],
+  'w10-boss': [
+    { title: 'Duskwing flutters down', text: '“Oh! I only wanted to be close to the Moon. Its light was going out, and I was so scared of the dark.” Duskwing opens the dome, and Stella steps out.', art: { lit: 4, empty: true, night: true, unicorn: true } },
+    { title: 'Stella shows the Moon', text: 'Through the big telescope the Moon is pale and cracked. “Its light broke into pieces,” says Stella. “The moon shards! Every one you found is a piece of the Moon.”', art: { lit: 4, empty: true, night: true } },
+    { title: 'Five friends found!', text: 'Breeze, Snowdrop, Coral, Cogsworth and Stella are safe. Now: gather the moonlight and relight the Moon. Next: Firefly Marsh…', art: { lit: 4, empty: true, night: true, unicorn: true } },
+  ],
   'w9-boss': [
     { title: 'Sprocket winds down', text: '“Click… whirr… Thank you! My key was wound far too tight. I could not stop rushing about.” Sprocket opens a little brass cage.', art: { lit: 4, empty: true, night: true } },
     { title: 'Cogsworth is free!', text: 'Out trots Cogsworth, a golden unicorn with a copper mane. “I fixed the big telescope at the Observatory before they caught me. Stella is up there. She knows what is wrong with the Moon.”', art: { lit: 4, empty: true, night: true, unicorn: true } },

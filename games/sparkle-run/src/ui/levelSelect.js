@@ -82,7 +82,13 @@ SCENERY.tinker = `<defs><linearGradient id="skyT" x1="0" y1="0" x2="0" y2="1"><s
     <g fill="#c9a050"><circle cx="160" cy="130" r="12"/><circle cx="820" cy="110" r="14"/><circle cx="520" cy="80" r="8"/></g>
     <g fill="#ff7aa2"><circle cx="300" cy="300" r="7"/><circle cx="680" cy="310" r="7"/></g><g fill="#ffd04a"><circle cx="340" cy="320" r="6"/><circle cx="640" cy="290" r="6"/></g>
     <g fill="#8fd88a"><ellipse cx="200" cy="470" rx="420" ry="230"/><ellipse cx="760" cy="480" rx="460" ry="240" fill="#7fcf7a"/><ellipse cx="480" cy="520" rx="520" ry="230" fill="#9fe09a"/></g>`;
-const DARK_MAP = { cave: true, woods: true };
+SCENERY.moon = `<defs><linearGradient id="skyM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141440"/><stop offset=".6" stop-color="#3a3a80"/><stop offset="1" stop-color="#9a8fd0"/></linearGradient></defs>
+    <rect width="1000" height="420" fill="url(#skyM)"/>
+    <circle cx="820" cy="80" r="46" fill="#e8e4d0" opacity=".85"/><circle cx="820" cy="80" r="64" fill="#c8c0ff" opacity=".15"/>
+    <g fill="#fff8e0"><circle cx="80" cy="50" r="2.5"/><circle cx="160" cy="110" r="2"/><circle cx="260" cy="40" r="3"/><circle cx="380" cy="90" r="2"/><circle cx="470" cy="30" r="2.5"/><circle cx="560" cy="120" r="2"/><circle cx="640" cy="60" r="3"/><circle cx="700" cy="150" r="2"/><circle cx="930" cy="170" r="2.5"/><circle cx="330" cy="170" r="2"/></g>
+    <g><rect x="560" y="200" width="90" height="70" fill="#6a6a9a"/><path d="M552 200a53 53 0 0 1 106 0z" fill="#d8dcf0"/><rect x="616" y="150" width="14" height="60" fill="#c9a050" transform="rotate(35 623 180)"/></g>
+    <g fill="#2a3a5a"><ellipse cx="200" cy="470" rx="420" ry="230"/><ellipse cx="760" cy="480" rx="460" ry="240" fill="#34466a"/><ellipse cx="480" cy="520" rx="520" ry="230" fill="#2f405f"/></g>`;
+const DARK_MAP = { cave: true, woods: true, moon: true };
 
 export function initLevelSelect(h) {
   const box = document.getElementById('levels');

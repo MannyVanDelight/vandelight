@@ -33,6 +33,7 @@ export const BOSS_TIPS = {
   grumblecloud: 'Stay out of the rain. When it is tired and low, hop on top. 3 hops!',
   rumblestone: 'Jump over it when it charges. When it is dizzy, hop on its head. 3 hops!',
   robot: 'Jump over Sprocket when it charges. Bolts fall when it bonks the wall. When it is dizzy, hop on its head. 3 hops!',
+  moth: 'Duskwing sprinkles sleepy moon dust: stay out from under it. When it gets tired and sinks low, hop on its head. 3 hops!',
   yeti: 'Jump over Grumblefrost when it charges. Icicles fall when it bonks the wall. When it is dizzy, hop on its head. 3 hops!',
   storm: 'Stay out of the rain and away from the sparkles where lightning strikes. When it sinks low and tired, hop on top. 3 hops!',
   puff: 'When Sir Huffalot breathes in, run toward it so the wind can’t blow you onto the thistles. Jump the little puffs. When it runs out of air, hop on top. 3 hops!',
@@ -40,7 +41,7 @@ export const BOSS_TIPS = {
   bonbon: 'Run away when it squishes, jump the gumballs. When it is out of breath, hop on top. 3 hops!',
   crab: 'Run away when Captain Pinch crouches, jump the rolling pearls. When it is tired, hop on its shell. 3 hops!',
 };
-export const BOSS_NAMES = { grumblecloud: 'King Grumblecloud', rumblestone: 'Rumblestone', bonbon: 'Big Bonbon', grumblebark: 'Old Grumblebark', storm: 'The Grumble Storm', puff: 'Sir Huffalot', yeti: 'Grumblefrost', crab: 'Captain Pinch', robot: 'Sprocket' };
+export const BOSS_NAMES = { grumblecloud: 'King Grumblecloud', rumblestone: 'Rumblestone', bonbon: 'Big Bonbon', grumblebark: 'Old Grumblebark', storm: 'The Grumble Storm', puff: 'Sir Huffalot', yeti: 'Grumblefrost', crab: 'Captain Pinch', robot: 'Sprocket', moth: 'Duskwing' };
 
 const overlap = (p, x0, y0, x1, y1) => p.x + p.hw > x0 && p.x - p.hw < x1 && p.y + p.h > y0 && p.y < y1;
 
@@ -195,6 +196,32 @@ function buildRobot() {
   return g;
 }
 
+// Duskwing (World 10): a big fluffy night moth with moon-spotted wings.
+// Same pattern as King Grumblecloud: it floats, sprinkles dust, gets tired and sinks.
+function buildMoth() {
+  const g = new THREE.Group();
+  const cm = mat('#5a4a8a', { roughness: 0.9 });
+  const body = new THREE.Mesh(new THREE.SphereGeometry(1.0, 18, 14), cm); body.scale.set(1.1, 0.95, 0.8); g.add(body);
+  const fluff = new THREE.Mesh(new THREE.SphereGeometry(0.7, 14, 10), mat('#e8e0ff', { roughness: 1 })); fluff.position.set(0, -0.55, 0.45); fluff.scale.set(1.2, 0.6, 0.6); g.add(fluff);
+  const wm = mat('#7a6ab0', { roughness: 0.7, transparent: true, opacity: 0.92, side: THREE.DoubleSide });
+  const spot = new THREE.MeshBasicMaterial({ color: '#fff4c0' });
+  const wings = [];
+  for (const sd of [-1, 1]) {
+    const w = new THREE.Group(); w.position.set(sd * 0.7, 0.2, -0.3); g.add(w);
+    const big = new THREE.Mesh(new THREE.CircleGeometry(1.4, 20), wm); big.position.set(sd * 1.2, 0.5, 0); big.scale.set(1, 0.8, 1); w.add(big);
+    const small = new THREE.Mesh(new THREE.CircleGeometry(0.9, 16), wm); small.position.set(sd * 0.9, -0.7, 0.01); w.add(small);
+    const moonSpot = new THREE.Mesh(new THREE.CircleGeometry(0.35, 14), spot); moonSpot.position.set(sd * 1.4, 0.6, 0.02); w.add(moonSpot);
+    wings.push(w);
+  }
+  for (const sd of [-1, 1]) {
+    const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.9, 5), cm); ant.position.set(sd * 0.3, 1.2, 0.3); ant.rotation.z = -sd * 0.4; g.add(ant);
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), spot); tip.position.set(sd * 0.48, 1.62, 0.3); g.add(tip);
+  }
+  const f = face(g, 0.15, 0.72, 0.85);
+  g.userData = { cm, wings, ...f };
+  return g;
+}
+
 function buildBonbon() {
   const g = new THREE.Group();
   const body = new THREE.Group(); g.add(body);
@@ -299,10 +326,10 @@ export function buildBoss(level, world, scene) {
   const e = level.entities.find(o => o.type === 'boss');
   if (!e) return null;
   const kind = e.kind || 'grumblecloud';
-  const mesh = kind === 'rumblestone' ? buildRumblestone() : kind === 'yeti' ? buildYeti() : kind === 'robot' ? buildRobot() : kind === 'bonbon' ? buildBonbon() : kind === 'crab' ? buildCrab() : kind === 'grumblebark' ? buildGrumblebark() : kind === 'puff' ? buildPuff() : buildGrumblecloud(kind === 'storm');
+  const mesh = kind === 'rumblestone' ? buildRumblestone() : kind === 'yeti' ? buildYeti() : kind === 'robot' ? buildRobot() : kind === 'moth' ? buildMoth() : kind === 'bonbon' ? buildBonbon() : kind === 'crab' ? buildCrab() : kind === 'grumblebark' ? buildGrumblebark() : kind === 'puff' ? buildPuff() : buildGrumblecloud(kind === 'storm');
   const S = kind === 'storm' ? 1.6 : 1;   // the Grumble Storm is a much bigger cloud
   mesh.scale.setScalar(S);
-  const cloudy = kind === 'grumblecloud' || kind === 'storm';
+  const cloudy = kind === 'grumblecloud' || kind === 'storm' || kind === 'moth';
   scene.add(mesh);
   const floor = e.y, ceil = e.ceil ?? world.h - 1;
   const b = {
@@ -358,7 +385,7 @@ export function buildBoss(level, world, scene) {
     for (const o of bolts) { o.state = 'off'; o.g.visible = false; }
     b.bend = 0; b.cycle = 0; b.boltT = 0;
     const u = mesh.userData;
-    if (u.cm) u.cm.color.set(kind === 'storm' ? '#5d547f' : '#8f86b8');
+    if (u.cm) u.cm.color.set(kind === 'storm' ? '#5d547f' : kind === 'moth' ? '#5a4a8a' : '#8f86b8');
     if (u.rock) u.rock.color.set(kind === 'yeti' ? '#e8f2ff' : kind === 'robot' ? '#e0b050' : '#8370b5');
     if (u.candy) u.candy.color.set('#ff7ab8');
     if (u.leaves) u.leaves.color.set('#3f8f5f');
@@ -689,7 +716,8 @@ export function buildBoss(level, world, scene) {
       o.bolt.scale.y = Math.max(0.1, top); o.bolt.position.y = top / 2; o.bolt.rotation.z = Math.sin(time * 60) * 0.06;
     }
     if (cloudy) {
-      const target = isHappy ? '#ffffff' : kind === 'storm' ? (angry ? '#463e66' : dazed ? '#8a80b8' : '#5d547f') : angry ? '#6f6699' : dazed ? '#b3abd6' : '#8f86b8';
+      if (u.wings) u.wings.forEach((w, i) => { w.rotation.y = (i ? -1 : 1) * (0.3 + Math.sin(time * (dazed ? 3 : 9)) * 0.45); });
+      const target = kind === 'moth' ? (isHappy ? '#e8e0ff' : angry ? '#3a2a6a' : dazed ? '#9a8ac8' : '#5a4a8a') : isHappy ? '#ffffff' : kind === 'storm' ? (angry ? '#463e66' : dazed ? '#8a80b8' : '#5d547f') : angry ? '#6f6699' : dazed ? '#b3abd6' : '#8f86b8';
       u.cm.color.lerp(new THREE.Color(target), Math.min(1, dt * 5));
       mesh.position.set(b.x, b.y + Math.sin(time * 1.6) * 0.12 + (b.state === 'warn' ? Math.sin(time * 45) * 0.05 : 0), 0.2);
       if (isHappy) mesh.position.y = b.y + Math.min(3, b.happyT * 1.2) + Math.sin(time * 2) * 0.15;

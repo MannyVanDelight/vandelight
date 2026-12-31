@@ -6,7 +6,7 @@ fully offline on iPhone in landscape once it has been opened once.
 
 The unicorn is called **Sparklemane**.
 
-**Current stage:** nine worlds of eight stops each (Act 1 is complete: the rainbow is restored; Act 2 has begun), picked from a **world map**,
+**Current stage:** ten worlds of eight stops each (Act 1 is complete: the rainbow is restored; Act 2 has begun), picked from a **world map**,
 with a story that runs through them. The plan for all 20 worlds is in
 [ROADMAP.md](ROADMAP.md).
 
@@ -355,6 +355,27 @@ The friend to free is **Cogsworth**.
 | 9-7 Tick-Tock Beat | **Rhythm run** | As in 6-7 |
 | 9-8 Sprocket | **Boss**: a wind-up robot. It charges wall to wall; each bonk shakes loose bolts. When it is dizzy, hop (or stomp) on its head. 3 hops. | Apples on the two ledges and above the boss |
 
+## World 10: Moonrise Observatory (end of Act 2)
+
+A starry night with a big pale Moon and the domed observatory on the hill.
+**Star steps**: ledges of starlight that are only there while Sparklemane's
+horn is close (they light up as she comes near; you can jump up through them).
+**Telescopes**: stand on the pad and the telescope shows a hidden **star
+bridge** for 6–9 seconds; it blinks for the last two seconds before it fades.
+The friend to free is **Stella**, who shows that the moon shards are pieces of
+the Moon. Act 3 (gathering moonlight) starts after this world.
+
+| Level | New idea | Secrets |
+|---|---|---|
+| 10-1 Starlight Steps | **Star steps** over a pit, up to a high ledge, far apart over a long pit | Apples on the high ledge, over the long pit and above the spring; the moon shard at the end of the long pit |
+| 10-2 Telescope Hill | **Telescopes**: a bridge over a pit, a star stair to a high ledge, two telescopes in a row | Apples on the high ledge, over the second bridge and over the last star steps; the moon shard above the middle telescope |
+| 10-3 Comet Climb | **Climbing on starlight**: star steps beside a tall wall, a wall-kick shaft, star steps with a sliding plate | Apples on the tall wall, between the star steps and above the spring; the moon shard above the star steps |
+| 10-4 Night Garden | **Night roses**: a star bridge over brambles, star steps over a rose bed, a crystal door, a telescope bridge to rising star steps | Apples above the rose bed, on the rising steps and above the spring; the moon shard above the rising steps |
+| 10-5 The Dark Side | **Dark**: star steps and a telescope bridge lit only by the horn, crystal doors, a raised treasure room | Apples above the treasure room, near the gate and at the exit; the moon shard in the treasure room |
+| 10-6 Shooting Stars | **Sky level** with stone pillars, clouds and bees | As in 6-6 |
+| 10-7 Moonlight Waltz | **Rhythm run** | As in 6-7 |
+| 10-8 Duskwing | **Boss**: a big night moth. Like King Grumblecloud it floats, sprinkles sleepy moon dust (stay out from under it), gets tired and sinks low: hop on its head. 3 hops. | Apples on the two ledges and above the boss |
+
 ## The Practice field (sandbox)
 
 Left to right, each section tests one thing:
@@ -417,6 +438,7 @@ levels/w6-*.json         World 6 (Cloud Kingdom)
 levels/w7-*.json         World 7 (Frosty Peaks)
 levels/w8-*.json         World 8 (Bubble Lagoon)
 levels/w9-*.json         World 9 (Tinker Gardens)
+levels/w10-*.json        World 10 (Moonrise Observatory)
 tools/make_levels.py     builds the level files
 src/main.js              boot and game loop (fixed 60 Hz physics, interpolated drawing)
 src/tuning.js            every movement number, plus the debug panel slider ranges
@@ -451,7 +473,7 @@ src/ui/                  rotate overlay, tuning panel, menus, world map, story c
 4. ~~Math Mode~~ first pass done: Rainbow Gates with bubbles, hints, spaced repetition, grown-ups screen. Still to come: other gate types (stepping stones, missing factor, treasure chest, finale), number-pad answers, speedy star
 5. Offline packaging: manifest, service worker and icons are in; only the airplane-mode check on a phone is left
 6. ~~World 1 levels and rhythm run~~ done, ~~world map~~ done. Still to come: save slots, wardrobe, level editor, Night versions (the moon shards)
-7. ~~World 2~~ done, with wings instead of the dash, a sky level and a boss in each world, and the story. ~~World 3~~, ~~World 4~~ and ~~World 5~~, ~~World 6~~, ~~World 7~~, ~~World 8~~ and ~~World 9~~ done (glide, updrafts, wall-kick, Pip, horn shine, the Grumble Storm, wind, ice, horn stomp, swimming, bubbles, gears, switches). Still to come: Worlds 10–20 as laid out in ROADMAP.md, Wish Stars, Night versions, Herd Replay
+7. ~~World 2~~ done, with wings instead of the dash, a sky level and a boss in each world, and the story. ~~World 3~~, ~~World 4~~ and ~~World 5~~, ~~World 6~~, ~~World 7~~, ~~World 8~~, ~~World 9~~ and ~~World 10~~ done (glide, updrafts, wall-kick, Pip, horn shine, the Grumble Storm, wind, ice, horn stomp, swimming, bubbles, gears, switches, star steps, telescopes). Acts 1 and 2 are complete. Still to come: Worlds 11–20 as laid out in ROADMAP.md, Wish Stars, Night versions, Herd Replay
 8. Polish: music, juice, performance pass on a real iPhone
 
 Still open from the handover: whether to add same-device co-op later.

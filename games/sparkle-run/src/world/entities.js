@@ -7,7 +7,7 @@
 
 import * as THREE from '../../lib/three.module.min.js';
 import { tuning, derived } from '../tuning.js';
-import { SOLID, EMPTY } from '../physics.js';
+import { SOLID, EMPTY, ONEWAY } from '../physics.js';
 
 const rnd01 = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
@@ -90,6 +90,33 @@ export function buildEntities(level, gradient, scene) {
       }
       ent.rings = rings; ent.h = h; ent.w = w;
       ent.box = [e.x + 0.15, e.y + 0.3, e.x + w - 0.15, e.y + h];
+    } else if (e.type === 'starStep') {  // Moonrise Observatory: a starlight ledge that is only there while Sparklemane's horn is close
+      const w = e.w ?? 3;
+      g.position.set(e.x + w / 2, e.y, 0);
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(w - 0.06, 0.3, 1.6), new THREE.MeshStandardMaterial({ color: '#fff4a0', emissive: '#ffe27a', emissiveIntensity: 0.9, transparent: true, opacity: 0.2, roughness: 0.3 }));
+      slab.position.y = -0.15;
+      for (let i = 0; i < w; i++) {
+        const st = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.6 }));
+        st.position.set(i + 0.5 - w / 2, 0.15, 0.6); g.add(st);
+      }
+      g.add(slab); ent.slab = slab; ent.tx = e.x; ent.ty = e.y - 1; ent.w = w; ent.solid = false; ent.glow = 0;
+    } else if (e.type === 'telescope') { // Moonrise Observatory: stand on the pad and the telescope shows a hidden star bridge for a while
+      const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.7, 0.15, 16), toon('#6a6a9a', { metalness: 0.3 }));
+      pad.position.y = 0.07;
+      const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 1.4, 6), toon('#8a6a3a'));
+      stand.position.set(0.3, 0.75, -0.4);
+      const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, 1.6, 10), toon('#c9a050', { metalness: 0.6, roughness: 0.3 }));
+      tube.position.set(0.55, 1.6, -0.4); tube.rotation.z = -0.9;
+      const lens = new THREE.Mesh(new THREE.CircleGeometry(0.16, 12), new THREE.MeshBasicMaterial({ color: '#bfe8ff' }));
+      lens.position.set(1.15, 2.05, -0.4); lens.rotation.y = Math.PI / 2;
+      g.add(pad, stand, tube, lens); ent.lens = lens; ent.t = 0; ent.timer = 0;
+      ent.box = [e.x - 0.2, e.y - 0.05, e.x + 1.2, e.y + 0.6];
+    } else if (e.type === 'starBridge') {
+      const w = e.w ?? 6;
+      g.position.set(e.x + w / 2, e.y, 0);
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(w - 0.06, 0.3, 1.6), new THREE.MeshStandardMaterial({ color: '#bfe0ff', emissive: '#7fb8ff', emissiveIntensity: 0.9, transparent: true, opacity: 0.08, roughness: 0.3 }));
+      slab.position.y = -0.15; g.add(slab);
+      ent.slab = slab; ent.tx = e.x; ent.ty = e.y - 1; ent.w = w; ent.solid = false;
     } else if (e.type === 'switch') {    // Tinker Gardens: a red or blue floor button; step on it to make blocks of its colour solid
       const base = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.6, 0.15, 16), toon('#8a6a3a', { metalness: 0.4 }));
       base.position.y = 0.07;
@@ -191,6 +218,36 @@ export function stepEntities(list, p, dt, emit) {
       }
     } else if (e.type === 'updraft') {
       if (!p.grounded && !p.rail && overlap(p, e.box)) p.draft = 2;
+    } else if (e.type === 'starStep') {
+      const cx = e.tx + e.w / 2;
+      const near = Math.abs(p.x - cx) < e.w / 2 + 3.2 && p.y > e.ty - 5 && p.y < e.ty + 6;
+      const inside = p.x + p.hw > e.tx && p.x - p.hw < e.tx + e.w && p.y < e.ty + 1 && p.y + p.h > e.ty;
+      if (near !== e.solid && !(near && inside)) {
+        for (let x = e.tx; x < e.tx + e.w; x++) p.world.set(x, e.ty, near ? ONEWAY : EMPTY);
+        e.solid = near;
+        if (near) emit('starOn', { x: cx, y: e.ty + 1 });
+      }
+      e.glow += ((e.solid ? 1 : 0) - e.glow) * Math.min(1, dt * 8);
+      e.slab.material.opacity = 0.15 + e.glow * 0.8;
+    } else if (e.type === 'telescope') {
+      const on = p.grounded && overlap(p, e.box);
+      if (on && e.timer < (e.time ?? 8) - 0.5) {
+        if (e.timer <= 0) emit('telescope', { x: e.x + 0.5, y: e.y + 1.5 });
+        e.timer = e.time ?? 8;
+      }
+      if (e.timer > 0) e.timer -= dt;
+      S.star ||= {}; S.star[e.group ?? 'a'] = e.timer;
+      e.lens.material.color.set(e.timer > 0 ? '#fff4a0' : '#bfe8ff');
+    } else if (e.type === 'starBridge') {
+      const left = (S.star || {})[e.group ?? 'a'] || 0;
+      const want = left > 0;
+      const inside = p.x + p.hw > e.tx && p.x - p.hw < e.tx + e.w && p.y < e.ty + 1 && p.y + p.h > e.ty;
+      if (want !== e.solid && !(want && inside)) {
+        for (let x = e.tx; x < e.tx + e.w; x++) p.world.set(x, e.ty, want ? ONEWAY : EMPTY);
+        e.solid = want;
+      }
+      // fully lit, then blinking in the last two seconds
+      e.slab.material.opacity = !e.solid ? 0.08 : left > 2 ? 0.9 : (Math.sin(left * 18) > 0 ? 0.9 : 0.35);
     } else if (e.type === 'switch') {
       if (p.grounded && overlap(p, e.box)) {
         const want = e.color === 'blue';
