@@ -6,7 +6,7 @@ fully offline on iPhone in landscape once it has been opened once.
 
 The unicorn is called **Sparklemane**.
 
-**Current stage:** sixteen worlds of eight stops each (Acts 1, 2 and 3 are complete: the rainbow and the Moon are restored; Act 4 has begun), picked from a **world map**,
+**Current stage:** seventeen worlds of eight stops each (Acts 1, 2 and 3 are complete: the rainbow and the Moon are restored; Act 4 has begun), picked from a **world map**,
 with a story that runs through them. The plan for all 20 worlds is in
 [ROADMAP.md](ROADMAP.md).
 
@@ -500,6 +500,28 @@ thorns can hang from the ceiling. Bosses in Act 4 give a **friendship star**
 | 16-7 Lullaby Run | **Rhythm run** | As in 6-7 |
 | 16-8 Dozy the Dream Sheep | **Boss**: a woolly cloud sheep in a nightcap. Like King Grumblecloud it floats above and drops sleepy dream clouds; stay out from under them, and when it gets tired and floats low, hop on its head. 3 hops. | Apples on the pillow ledges and above the boss |
 
+## World 17: Toybox Tower
+
+A warm nursery: wooden floorboards with a teal rug, giant toy blocks and a
+beach ball behind, the tall block tower far away. **Wind-up cars** wait at
+the edge of a gap; hop on and the car drives off with you (its key turns),
+and left alone it drives back home. **Jack-in-the-boxes** sit on the floor:
+stand on the lid, and when the box wobbles it is about to pop you up high.
+**Toy blocks** are the crumbly tiles here: coloured blocks that tumble soon
+after you step on them, with solid posts between the pieces. Marbles are
+brambles.
+
+| Level | New idea | Secrets |
+|---|---|---|
+| 17-1 Wind-Up Cars | **Wind-up cars** over gaps, a **jack-in-the-box** up to a shelf, **toy blocks** and a car over a pit | Apples on the shelf, over the blocks and above the spring; the moon shard above the car |
+| 17-2 Jack in the Box | Jacks up two shelves, a jack in a pit over a block wall, jacks on posts over marbles | Apples on the top shelf, above the posts and above the spring; the moon shard above the posts |
+| 17-3 Block Party | A long toy-block bridge, block steps, a wall-kick up the toy chest, up-and-down blocks and a car | Apples on the chest, above the car and above the spring; the moon shard above the blocks |
+| 17-4 Clockwork Climb | Two cars in a row, two jacks up to a high shelf, a car to a jack that throws you over marbles to a toy shelf | Apples on the high shelf, above the car and above the spring; the moon shard above the toy shelf |
+| 17-5 Bedtime | **Dark**: cars, jacks and crystal doors, a toy-block bridge, a jack up to a hidden shelf, a car to the exit | Apples between the doors, above the blocks and near the exit; the moon shard on the hidden shelf |
+| 17-6 Paper Plane | **Sky level** with block towers, clouds and bees | As in 6-6 |
+| 17-7 Music Box | **Rhythm run** | As in 6-7 |
+| 17-8 Teddy Tumble | **Boss**: a big wind-up teddy bear with a key in his back. Like Big Bonbon he hops toward you and marbles roll out; jump them, and when his key stops turning he is tired: hop on his head. 3 hops. | Apples on the toy shelves and above the boss |
+
 ## The Practice field (sandbox)
 
 Left to right, each section tests one thing:
@@ -569,6 +591,7 @@ levels/w13-*.json        World 13 (Ember Hills)
 levels/w14-*.json        World 14 (Sleepy Ghost Manor)
 levels/w15-*.json        World 15 (Silver Lake)
 levels/w16-*.json        World 16 (Dreamy Clouds)
+levels/w17-*.json        World 17 (Toybox Tower)
 tools/make_levels.py     builds the level files
 src/main.js              boot and game loop (fixed 60 Hz physics, interpolated drawing)
 src/tuning.js            every movement number, plus the debug panel slider ranges
@@ -603,7 +626,7 @@ src/ui/                  rotate overlay, tuning panel, menus, world map, story c
 4. ~~Math Mode~~ first pass done: Rainbow Gates with bubbles, hints, spaced repetition, grown-ups screen. Still to come: other gate types (stepping stones, missing factor, treasure chest, finale), number-pad answers, speedy star
 5. Offline packaging: manifest, service worker and icons are in; only the airplane-mode check on a phone is left
 6. ~~World 1 levels and rhythm run~~ done, ~~world map~~ done. Still to come: save slots, wardrobe, level editor, Night versions (the moon shards)
-7. ~~World 2~~ done, with wings instead of the dash, a sky level and a boss in each world, and the story. ~~World 3~~, ~~World 4~~ and ~~World 5~~, ~~World 6~~, ~~World 7~~, ~~World 8~~, ~~World 9~~, ~~World 10~~, ~~World 11~~, ~~World 12~~, ~~World 13~~, ~~World 14~~, ~~World 15~~ and ~~World 16~~ done (glide, updrafts, wall-kick, Pip, horn shine, the Grumble Storm, wind, ice, horn stomp, swimming, bubbles, gears, switches, star steps, telescopes, lily pads, fireflies, sand slides, sinking sand, steam geysers, friendly ghosts, see-through walls, magic mirrors, gravity flip). Acts 1, 2 and 3 are complete. Still to come: Worlds 17–20 as laid out in ROADMAP.md, Wish Stars, Night versions, Herd Replay
+7. ~~World 2~~ done, with wings instead of the dash, a sky level and a boss in each world, and the story. ~~World 3~~, ~~World 4~~ and ~~World 5~~, ~~World 6~~, ~~World 7~~, ~~World 8~~, ~~World 9~~, ~~World 10~~, ~~World 11~~, ~~World 12~~, ~~World 13~~, ~~World 14~~, ~~World 15~~, ~~World 16~~ and ~~World 17~~ done (glide, updrafts, wall-kick, Pip, horn shine, the Grumble Storm, wind, ice, horn stomp, swimming, bubbles, gears, switches, star steps, telescopes, lily pads, fireflies, sand slides, sinking sand, steam geysers, friendly ghosts, see-through walls, magic mirrors, gravity flip, wind-up toys, jack-in-the-boxes). Acts 1, 2 and 3 are complete. Still to come: Worlds 18–20 as laid out in ROADMAP.md, Wish Stars, Night versions, Herd Replay
 8. Polish: music, juice, performance pass on a real iPhone
 
 Still open from the handover: whether to add same-device co-op later.

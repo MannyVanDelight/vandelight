@@ -43,11 +43,12 @@ export const BOSS_TIPS = {
   bonbon: 'Run away when it squishes, jump the gumballs. When it is out of breath, hop on top. 3 hops!',
   ghost: 'When Grandpa Snooze takes a big sleepy breath, run toward him so his yawn can’t blow you onto the thorns. Jump the little dream puffs. When he runs out of breath and sags, hop on top. 3 hops!',
   dust: 'When Whirly Dune breathes in, run toward it so the wind can’t blow you onto the cactus. Jump the little sand puffs. When it runs out of breath and sags, hop on top. 3 hops!',
+  teddy: 'Run away when Teddy Tumble winds up, jump the rolling marbles. When his key stops turning he is tired: hop on his head. 3 hops!',
   fish: 'Run away when Glimmerfin wiggles its tail, jump the rolling silver bubbles. When it is tired, hop on its head. 3 hops!',
   frog: 'Run away when Old Croaker crouches, jump the rolling seed pods. When it is tired, hop on its head. 3 hops!',
   crab: 'Run away when Captain Pinch crouches, jump the rolling pearls. When it is tired, hop on its shell. 3 hops!',
 };
-export const BOSS_NAMES = { grumblecloud: 'King Grumblecloud', rumblestone: 'Rumblestone', bonbon: 'Big Bonbon', grumblebark: 'Old Grumblebark', storm: 'The Grumble Storm', puff: 'Sir Huffalot', yeti: 'Grumblefrost', crab: 'Captain Pinch', robot: 'Sprocket', moth: 'Duskwing', drake: 'Puffy the Ember Drake', sheep: 'Dozy the Dream Sheep', fish: 'Glimmerfin', frog: 'Old Croaker' };
+export const BOSS_NAMES = { grumblecloud: 'King Grumblecloud', rumblestone: 'Rumblestone', bonbon: 'Big Bonbon', grumblebark: 'Old Grumblebark', storm: 'The Grumble Storm', puff: 'Sir Huffalot', yeti: 'Grumblefrost', crab: 'Captain Pinch', robot: 'Sprocket', moth: 'Duskwing', drake: 'Puffy the Ember Drake', sheep: 'Dozy the Dream Sheep', fish: 'Glimmerfin', teddy: 'Teddy Tumble', frog: 'Old Croaker' };
 
 const overlap = (p, x0, y0, x1, y1) => p.x + p.hw > x0 && p.x - p.hw < x1 && p.y + p.h > y0 && p.y < y1;
 
@@ -146,6 +147,33 @@ function buildYeti() {
   }
   const f = face(body, 1.4, 0.95, 1.05);
   g.userData = { body, rock: fur, feet, ...f };
+  return g;
+}
+
+// Teddy Tumble (World 17): a big wind-up teddy bear with a key in its back.
+// Same pattern as Big Bonbon: it hops toward you and marbles roll out.
+function buildTeddy() {
+  const g = new THREE.Group();
+  const body = new THREE.Group(); g.add(body);
+  const fur = mat('#c8945a', { roughness: 0.9 });
+  const tummy = new THREE.Mesh(new THREE.SphereGeometry(1.2, 20, 16), fur); tummy.position.y = 1.1; tummy.scale.set(1, 1, 0.85); body.add(tummy);
+  const patch = new THREE.Mesh(new THREE.SphereGeometry(0.75, 16, 12), mat('#f0d0a0', { roughness: 0.9 })); patch.position.set(0, 1.0, 0.6); patch.scale.set(1, 1.1, 0.5); body.add(patch);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.8, 18, 14), fur); head.position.set(0, 2.55, 0.1); body.add(head);
+  for (const sd of [-1, 1]) {
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 8), fur); ear.position.set(sd * 0.6, 3.2, 0); body.add(ear);
+    const inner = new THREE.Mesh(new THREE.SphereGeometry(0.17, 8, 6), mat('#f0d0a0')); inner.position.set(sd * 0.6, 3.2, 0.2); body.add(inner);
+    const arm = new THREE.Mesh(new THREE.SphereGeometry(0.35, 10, 8), fur); arm.position.set(sd * 1.15, 1.4, 0.2); arm.scale.set(0.8, 1.3, 0.8); body.add(arm);
+    const foot = new THREE.Mesh(new THREE.SphereGeometry(0.4, 10, 8), fur); foot.position.set(sd * 0.6, 0.2, 0.3); foot.scale.set(1, 0.6, 1.2); body.add(foot);
+  }
+  const snout = new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 8), mat('#f0d0a0')); snout.position.set(0, 2.4, 0.8); snout.scale.set(1.2, 0.85, 0.8); body.add(snout);
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), mat('#3a2a2a')); nose.position.set(0, 2.5, 1.05); body.add(nose);
+  const bow = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.09, 6, 12), mat('#ff4a6a')); bow.position.set(0, 1.95, 0.75); bow.scale.set(1.6, 0.8, 1); body.add(bow);
+  const key = new THREE.Group(); key.position.set(0, 1.3, -1.05); body.add(key);
+  const km = mat('#c0c8d8', { roughness: 0.3, metalness: 0.7 });
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.5, 8), km); stem.rotation.x = Math.PI / 2; key.add(stem);
+  for (const sd of [-1, 1]) { const lobe = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.08, 6, 12), km); lobe.position.set(sd * 0.33, 0, -0.3); key.add(lobe); }
+  const f = face(body, 2.75, 0.55, 0.82);
+  g.userData = { body, candy: fur, key, ...f };
   return g;
 }
 
@@ -424,7 +452,7 @@ export function buildBoss(level, world, scene) {
   const e = level.entities.find(o => o.type === 'boss');
   if (!e) return null;
   const kind = e.kind || 'grumblecloud';
-  const mesh = kind === 'rumblestone' ? buildRumblestone() : kind === 'yeti' ? buildYeti() : kind === 'robot' ? buildRobot() : kind === 'moth' ? buildMoth() : kind === 'drake' ? buildDrake() : kind === 'sheep' ? buildSheep() : kind === 'bonbon' ? buildBonbon() : kind === 'crab' ? buildCrab() : kind === 'frog' ? buildFrog() : kind === 'fish' ? buildFish() : kind === 'grumblebark' ? buildGrumblebark() : kind === 'puff' ? buildPuff(e.look) : buildGrumblecloud(kind === 'storm');
+  const mesh = kind === 'rumblestone' ? buildRumblestone() : kind === 'yeti' ? buildYeti() : kind === 'robot' ? buildRobot() : kind === 'moth' ? buildMoth() : kind === 'drake' ? buildDrake() : kind === 'sheep' ? buildSheep() : kind === 'bonbon' ? buildBonbon() : kind === 'crab' ? buildCrab() : kind === 'frog' ? buildFrog() : kind === 'fish' ? buildFish() : kind === 'teddy' ? buildTeddy() : kind === 'grumblebark' ? buildGrumblebark() : kind === 'puff' ? buildPuff(e.look) : buildGrumblecloud(kind === 'storm');
   const S = kind === 'storm' ? 1.6 : 1;   // the Grumble Storm is a much bigger cloud
   mesh.scale.setScalar(S);
   const cloudy = kind === 'grumblecloud' || kind === 'storm' || kind === 'moth' || kind === 'drake' || kind === 'sheep';
@@ -454,6 +482,7 @@ export function buildBoss(level, world, scene) {
   if (kind === 'crab') for (const gm of gums) gm.m.material.color.set('#fff6ee');   // pearls
   if (kind === 'frog') for (const gm of gums) gm.m.material.color.set('#9fd86a');   // seed pods
   if (kind === 'fish') for (const gm of gums) gm.m.material.color.set('#e8f0ff');   // silver bubbles
+  if (kind === 'teddy') for (const gm of gums) gm.m.material.color.set('#4ab0ff');   // marbles
   const roots = Array.from({ length: 3 }, () => {
     const m = buildRoot(); m.visible = false; shardRoot.add(m);
     return { m, state: 'off', x: 0, t: 0 };
@@ -470,9 +499,9 @@ export function buildBoss(level, world, scene) {
   b.bolts = bolts;
   b.boltT = 0;
 
-  const W = kind === 'rumblestone' || kind === 'yeti' || kind === 'robot' ? 2.4 : kind === 'bonbon' ? 2.4 : kind === 'crab' ? 3.2 : kind === 'frog' ? 3.0 : kind === 'fish' ? 3.2 : kind === 'grumblebark' ? 2.4 : kind === 'puff' ? 3.2 : 3.6;
-  const H = kind === 'rumblestone' || kind === 'yeti' || kind === 'robot' ? 2.3 : kind === 'bonbon' ? 2.4 : kind === 'crab' ? 1.9 : kind === 'frog' ? 2.4 : kind === 'fish' ? 2.4 : kind === 'grumblebark' ? 6.5 : kind === 'puff' ? 4.0 : 2.0;
-  const ground = kind === 'rumblestone' || kind === 'yeti' || kind === 'robot' || kind === 'bonbon' || kind === 'crab' || kind === 'frog' || kind === 'fish' || kind === 'grumblebark' || kind === 'puff';
+  const W = kind === 'rumblestone' || kind === 'yeti' || kind === 'robot' ? 2.4 : kind === 'bonbon' ? 2.4 : kind === 'crab' ? 3.2 : kind === 'frog' ? 3.0 : kind === 'fish' ? 3.2 : kind === 'teddy' ? 3.6 : kind === 'grumblebark' ? 2.4 : kind === 'puff' ? 3.2 : 3.6;
+  const H = kind === 'rumblestone' || kind === 'yeti' || kind === 'robot' ? 2.3 : kind === 'bonbon' ? 2.4 : kind === 'crab' ? 1.9 : kind === 'frog' ? 2.4 : kind === 'fish' ? 2.4 : kind === 'teddy' ? 2.6 : kind === 'grumblebark' ? 6.5 : kind === 'puff' ? 4.0 : 2.0;
+  const ground = kind === 'rumblestone' || kind === 'yeti' || kind === 'robot' || kind === 'bonbon' || kind === 'crab' || kind === 'frog' || kind === 'fish' || kind === 'teddy' || kind === 'grumblebark' || kind === 'puff';
   const hoverY = floor + (S > 1 ? 7.2 : 5.8), tiredY = floor + 1.25 * S;   // (hover low enough to stay on screen)
   b.w = W; b.h = H;
 
@@ -691,7 +720,7 @@ export function buildBoss(level, world, scene) {
       return;
     }
 
-    if (kind === 'bonbon' || kind === 'crab' || kind === 'frog' || kind === 'fish') {
+    if (kind === 'bonbon' || kind === 'crab' || kind === 'frog' || kind === 'fish' || kind === 'teddy') {
       const left = b.x0 + W / 2 + 0.6, right = b.x1 - W / 2 - 0.6;
       const touching = !p.dead && !p.rescue && overlap(p, b.x - W / 2 + 0.2, b.y, b.x + W / 2 - 0.2, b.y + H);
       const top = b.y + H;
@@ -839,8 +868,9 @@ export function buildBoss(level, world, scene) {
       u.body.rotation.z = b.bend * 0.0 + (b.state === 'shake' ? Math.sin(time * 40) * 0.04 : 0) + (isHappy ? Math.sin(time * 4) * 0.08 : 0);
       u.body.scale.y = 1 - b.bend * 0.6;
       u.body.rotation.x = b.bend * 0.25;
-    } else if (kind === 'bonbon' || kind === 'crab' || kind === 'frog' || kind === 'fish') {
-      const target = kind === 'fish' ? (isHappy ? '#e8f0ff' : b.state === 'tired' ? '#a8b8e0' : '#b8d0ff') : kind === 'frog' ? (isHappy ? '#8fd87a' : b.state === 'tired' ? '#7fbf6a' : '#5fae4a') : kind === 'crab' ? (isHappy ? '#ff9a8a' : b.state === 'tired' ? '#ff8a7a' : '#ff5a4a') : isHappy ? '#ffb3d9' : b.state === 'tired' ? '#ff9fcb' : '#ff7ab8';
+    } else if (kind === 'bonbon' || kind === 'crab' || kind === 'frog' || kind === 'fish' || kind === 'teddy') {
+      if (u.key) u.key.rotation.z += dt * (b.state === 'tired' ? 0.5 : 4);
+      const target = kind === 'teddy' ? (isHappy ? '#e0b07a' : b.state === 'tired' ? '#a8845a' : '#c8945a') : kind === 'fish' ? (isHappy ? '#e8f0ff' : b.state === 'tired' ? '#a8b8e0' : '#b8d0ff') : kind === 'frog' ? (isHappy ? '#8fd87a' : b.state === 'tired' ? '#7fbf6a' : '#5fae4a') : kind === 'crab' ? (isHappy ? '#ff9a8a' : b.state === 'tired' ? '#ff8a7a' : '#ff5a4a') : isHappy ? '#ffb3d9' : b.state === 'tired' ? '#ff9fcb' : '#ff7ab8';
       if (u.claws) u.claws.forEach((c, i) => { c.rotation.z = (i ? -1 : 1) * (b.state === 'warn' || b.state === 'hop' ? 0.3 + Math.sin(time * 20) * 0.3 : Math.sin(time * 2 + i) * 0.1); });
       u.candy.color.lerp(new THREE.Color(target), Math.min(1, dt * 4));
       mesh.position.set(b.x + (b.state === 'warn' ? Math.sin(time * 50) * 0.05 : 0), b.y, 0.2);

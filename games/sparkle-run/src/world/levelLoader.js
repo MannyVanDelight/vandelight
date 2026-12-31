@@ -44,6 +44,13 @@ export const THEMES = {
     pebbles: ['#ffe066', '#b9a2ff', '#ffffff'], chasm: ['#7a6ab0', '#1d1538'], bramble: '#6a3f8f',
     light: { hemi: 0.75, sun: 1.1, fill: 1.0, rim: 1.2, bg: '#8f7fc8', ground: '#d9cdf0' },
   },
+  // Toybox Tower: warm wooden floorboards with a bright teal rug on top, little toys for flowers
+  toybox: {
+    earth: { h: 0.08, hd: 0.02, s: 0.45, l: 0.55 }, strata: 0.06, grass: { h: 0.48, s: 0.55, l: 0.55 }, drip: '#4ac8c0', tuft: '#6ad8d0',
+    flowers: ['#ff6a6a', '#ffd04a', '#4ab0ff', '#6ad86a'], flowerGlow: 0, shroom: '#ffd04a', shroomGlow: 0.6,
+    pebbles: ['#ff6a6a', '#ffd04a', '#4ab0ff'], chasm: ['#8a5a3a', '#3a2010'], bramble: '#5a4a6a',
+    light: { hemi: 0.95, sun: 1.3, fill: 1.1, rim: 1.0, bg: '#ffe0b0', ground: '#d8a870' },
+  },
   // Dreamy Clouds: pink and lilac cloud fluff, soft yellow stars for flowers
   dream: {
     earth: { h: 0.85, hd: 0.03, s: 0.45, l: 0.84 }, strata: 0.04, grass: { h: 0.82, s: 0.5, l: 0.93 }, drip: '#ffe0fa', tuft: '#f4e0ff',
@@ -350,6 +357,9 @@ const SKIES = {
   // Rainbow Castle: above the clouds, under the Grumble Storm; towers just behind the path
   castle: { top: '#3d3478', mid: '#8f7fc8', horizon: '#ffd6ec', fog: '#b9a8e0', fogNear: 40, fogFar: 200, mtn: ['#ffffff', '#f4ecff'], cap: '#ffffff',
     hills: ['#ffffff', '#f4ecff'], trees: ['#ff9fd6', '#b9a2ff'], trunk: '#ffffff', bush: ['#ffffff', '#f4ecff'], towers: true, sun: false, cloud: '#8a80b8', noCastle: true, stormSky: true },
+  // Toybox Tower: a warm nursery sky, giant toy blocks, a ball and the block tower behind
+  toybox: { top: '#6ab0ff', mid: '#ffd8a8', horizon: '#fff4d8', fog: '#ffe8c8', mtn: ['#ffb8a0', '#ffc8b0'], cap: '#fff4e0',
+    hills: ['#ffd8a0', '#ffe0b8'], trees: ['#ff8a8a', '#8ad0ff', '#ffe08a'], trunk: '#c8a070', bush: ['#ffd8a0', '#ffe8c0'], toys: true, noCastle: true },
   // Dreamy Clouds: a pink and lilac dream sky full of stars, cloud hills all around
   dream: { top: '#6a5ac8', mid: '#d8a8e8', horizon: '#ffe0f0', fog: '#e8c8f0', fogNear: 40, fogFar: 200, mtn: ['#ffffff', '#f8e8ff'], cap: '#ffffff',
     hills: ['#fff0fa', '#f0e0ff'], trees: ['#ffd8f4', '#e0d8ff', '#fff4c0'], trunk: '#ffffff', bush: ['#fff0fa', '#f4e8ff'], starfield: true, sun: false, cloud: '#ffffff', noCastle: true },
@@ -542,6 +552,25 @@ export function buildBackdrop(scene, level) {
     const scope = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 1.1, 8, 10), m('#c9a050'));
     base.position.set(W * 0.75, 3, -45); dome.position.set(W * 0.75, 6, -45); scope.position.set(W * 0.75 + 2, 10, -45); scope.rotation.z = -0.7;
     group.add(base, dome, scope);
+  }
+  // Toybox Tower: giant toy blocks, a beach ball and the tall block tower far behind
+  if (P.toys) {
+    const cols = ['#ff6a6a', '#ffd04a', '#4ab0ff', '#6ad86a', '#c88aff'];
+    for (let x = -20, i = 0; x < W + 40; x += 22 + rnd(i * 7) * 14, i++) {
+      const n = 1 + Math.floor(rnd(i * 3) * 3), s = 3 + rnd(i * 5) * 2;
+      for (let k = 0; k < n; k++) {
+        const b = new THREE.Mesh(new THREE.BoxGeometry(s, s, s), m(cols[(i + k) % cols.length]));
+        b.position.set(x + (k % 2) * s * 0.3, -1 + s / 2 + k * s, -26 - rnd(i) * 8); b.rotation.y = (rnd(i + k) - 0.5) * 0.6; group.add(b);
+      }
+      if (rnd(i * 11) < 0.35) {
+        const ball = new THREE.Mesh(new THREE.SphereGeometry(2.2, 18, 12), m(cols[(i + 2) % cols.length])); ball.position.set(x + 9, 1.2, -22); group.add(ball);
+        const band = new THREE.Mesh(new THREE.TorusGeometry(2.21, 0.25, 6, 24), m('#ffffff')); band.position.copy(ball.position); band.rotation.y = 0.6; group.add(band);
+      }
+    }
+    for (let k = 0; k < 9; k++) {   // the Toybox Tower
+      const b = new THREE.Mesh(new THREE.BoxGeometry(8 - k * 0.4, 6, 8 - k * 0.4), m(cols[k % cols.length]));
+      b.position.set(W * 0.75, 2 + k * 6, -90); b.rotation.y = k * 0.25; group.add(b);
+    }
   }
   // Silver Lake: a wide still lake behind the path that mirrors the sky
   if (P.lake) {

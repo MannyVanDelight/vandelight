@@ -128,6 +128,12 @@ SCENERY.dream = `<defs><linearGradient id="skyDr" x1="0" y1="0" x2="0" y2="1"><s
     <path d="M820 90 a34 34 0 1 1 -10 -50 a26 26 0 1 0 10 50 z" fill="#fff4c0"/>
     <g fill="#ffffff" opacity=".9"><ellipse cx="200" cy="150" rx="90" ry="26"/><ellipse cx="250" cy="135" rx="50" ry="26"/><ellipse cx="640" cy="170" rx="100" ry="28"/><ellipse cx="690" cy="152" rx="55" ry="28"/></g>
     <g fill="#fff0fa"><ellipse cx="180" cy="470" rx="420" ry="190"/><ellipse cx="820" cy="480" rx="420" ry="190" fill="#f0e0ff"/></g>`;
+SCENERY.toybox = `<defs><linearGradient id="skyTb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6ab0ff"/><stop offset=".6" stop-color="#ffd8a8"/><stop offset="1" stop-color="#fff4d8"/></linearGradient></defs>
+    <rect width="1000" height="420" fill="url(#skyTb)"/>
+    <g><rect x="760" y="40" width="70" height="60" fill="#ff6a6a"/><rect x="765" y="100" width="60" height="60" fill="#ffd04a"/><rect x="770" y="160" width="50" height="60" fill="#4ab0ff"/><rect x="775" y="220" width="40" height="60" fill="#6ad86a"/></g>
+    <g><rect x="80" y="200" width="70" height="70" fill="#c88aff"/><rect x="150" y="215" width="55" height="55" fill="#ff6a6a"/><rect x="105" y="145" width="55" height="55" fill="#ffd04a"/></g>
+    <circle cx="520" cy="230" r="40" fill="#4ab0ff"/><path d="M480 230 a40 40 0 0 1 80 0" fill="#ffffff" opacity=".8"/>
+    <g fill="#ffd8a0"><ellipse cx="180" cy="470" rx="420" ry="180"/><ellipse cx="820" cy="480" rx="420" ry="180" fill="#ffe0b8"/></g>`;
 const DARK_MAP = { cave: true, woods: true, moon: true, manor: true };
 
 export function initLevelSelect(h) {

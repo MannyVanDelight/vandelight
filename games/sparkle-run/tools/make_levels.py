@@ -5627,3 +5627,334 @@ L.gem_row(24, 31, 11, 1)                                   # 8
 L.e("goldenApple", 13.5, 11, index=0); L.e("goldenApple", 40.5, 11, index=1); L.e("goldenApple", 27.5, 12, index=2)
 L.e("goal", 27, 3, locked=True)
 L.save()
+
+
+# ================================================================ WORLD 17
+# Toybox Tower. New: wind-up toy cars (stand still until you hop on, then
+# drive to the end; left alone they drive back home), jack-in-the-boxes (stand
+# on the lid: when it wobbles it is about to pop you up high) and toy blocks
+# (the crumble tiles look like coloured blocks here). Marbles are brambles.
+
+def W17(lid, name, gimmick, W, **k):
+    return Level(lid, name, gimmick, W, world=17, theme="toybox", **k)
+
+def car(L, x, y=3, range=12, w=3, period=3):
+    L.e("mover", x, y, w=w, axis="wind", range=range, period=period)
+
+def jack(L, x, y=3, period=2.6, phase=0):
+    # the box fills tile (x, y); stand on its lid at y + 1
+    L.fill(x, x, y, y, '#'); L.e("jack", x, y + 1, period=period, phase=phase)
+
+def blocks(L, x0, x1, y=2):
+    # toy blocks in 3-wide pieces with a solid post between them (a crumble
+    # group falls all at once, and a 1-tile gap would be a trap)
+    for x in range(x0, x1 + 1, 4):
+        L.fill(x, min(x + 2, x1), y, y, 'c')
+        if x + 3 <= x1: L.fill(x + 3, x + 3, 0, y, '#')
+
+def top_up17(L, extra=()):
+    L.top_up(list(extra) + [(x + 0.5, 4.2) for x in range(2, 4)] + [(x + 0.25, 5.4) for x in range(5, 14)] + [(x + 0.75, 6.6) for x in range(5, 14)] + [(x + 0.5, 4.2) for x in range(201, 224, 2)])
+
+# ---------------------------------------------------------------- 17-1 Wind-Up Cars
+L = W17("w17-l1", "Wind-Up Cars", "toys", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: a toy car waits at the edge of a gap: hop on and it drives you over
+L.gap(19, 36); car(L, 19, 3, range=14)
+L.gem_row(21, 35, 4.6, 2)                                  # 8
+L.ground(37, 60, 3)
+L.e("checkpoint", 42, 3)
+L.e("rainbowGate", 58, 3)                                  # bubbles at 50-54
+L.gem_row(43, 54, 4.2, 2)                                  # 6
+# Develop: a jack-in-the-box throws you up to a shelf
+jack(L, 66, 3)
+L.ground(70, 92, 12); L.fill(70, 92, 3, 11, '#')
+L.gem_col(66.5, 6, 11); L.gem_row(71, 90, 12.8, 2)         # 5 + 10
+L.e("goldenApple", 81, 16, index=0)
+L.ground(93, 140, 3)
+L.e("checkpoint", 98, 3)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+L.gem_row(99, 126, 4.2, 2)                                 # 14
+# Twist: toy blocks, a car, toy blocks again over a pit
+L.gap(144, 186)
+blocks(L, 145, 155); car(L, 156, 3, range=17); blocks(L, 177, 186)
+L.gem_row(145, 155, 3.8, 2); L.gem_row(160, 175, 3.6, 2); L.gem_row(177, 186, 3.8, 2)   # 6 + 8 + 5
+L.e("moonShard", 167, 8)
+L.ground(187, 240, 3)
+L.e("checkpoint", 192, 3)
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+L.gem_row(193, 224, 4.2, 3)                                # 11
+L.e("goldenApple", 150, 7, index=1)
+# Victory lap
+L.e("spring", 243, 3)
+L.gap(246, 266); glide(L, 245, 13, 5, step=4)              # 5
+L.e("goldenApple", 243.5, 17, index=2)
+L.ground(267, 288, 3)
+L.e("goal", 282, 3)
+top_up17(L, [(x + 0.5, 4.2) for x in range(268, 281)])
+L.save()
+
+# ---------------------------------------------------------------- 17-2 Jack in the Box
+L = W17("w17-l2", "Jack in the Box", "toys", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: up the shelves with jack-in-the-boxes
+jack(L, 18, 3)
+L.ground(22, 30, 10); L.fill(22, 30, 3, 9, '#'); jack(L, 27, 10, phase=0.5)
+L.ground(31, 40, 17); L.fill(31, 40, 3, 16, '#')
+L.gem_col(18.5, 6, 10); L.gem_row(22, 26, 10.8, 2); L.gem_row(32, 39, 17.8, 2)   # 4 + 3 + 4
+L.e("goldenApple", 36, 21, index=0)
+L.ground(41, 60, 3)
+L.e("checkpoint", 46, 3)
+L.e("rainbowGate", 58, 3)                                  # bubbles at 50-54
+L.gem_row(47, 54, 4.2, 2)                                  # 4
+# Develop: a jack in a pit throws you over a tall block wall
+L.fill(72, 75, 3, 10, '#')
+jack(L, 68, 3)
+L.gem_arc(68, 80, 9, 6, 7)                                 # 7
+L.ground(76, 140, 3)
+L.e("checkpoint", 104, 3)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+L.gem_row(80, 126, 4.2, 2)                                 # 24
+# Twist: jacks on little posts over marbles
+L.fill(144, 183, 3, 3, 'x'); L.fill(144, 183, 0, 2, '#')
+for k, x in enumerate((146, 156, 166, 176)): L.fill(x - 1, x + 1, 3, 4, '#'); jack(L, x, 5, phase=0.25 * k); L.gem_arc(x + 1, x + 9, 6.5, 4, 5)   # 20
+L.e("moonShard", 171, 13)
+L.ground(184, 240, 3)
+L.e("checkpoint", 192, 3)
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+L.gem_row(193, 224, 4.2, 4)                                # 8
+L.e("goldenApple", 161, 13, index=1)
+# Victory lap
+L.e("spring", 243, 3)
+L.gap(246, 266); glide(L, 245, 13, 5, step=4)              # 5
+L.e("goldenApple", 243.5, 17, index=2)
+L.ground(267, 288, 3)
+L.e("goal", 282, 3)
+top_up17(L, [(x + 0.5, 4.2) for x in range(268, 281)])
+L.save()
+
+# ---------------------------------------------------------------- 17-3 Block Party
+L = W17("w17-l3", "Block Party", "toys", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: a toy-block bridge (keep running!)
+L.gap(18, 38); blocks(L, 18, 38)
+L.gem_row(18, 38, 3.8, 2)                                  # 11
+L.ground(39, 60, 3)
+L.e("checkpoint", 44, 3)
+L.e("rainbowGate", 58, 3)                                  # bubbles at 50-54
+L.gem_row(45, 54, 4.2, 2)                                  # 5
+# Develop: block steps up a wall, wall-kick the toy chest
+for k, x in enumerate((63, 67, 71)): L.fill(x, x + 2, 4 + 2 * k, 4 + 2 * k, 'c'); L.gem_row(x, x + 2, 5.2 + 2 * k, 1)   # 9
+L.ground(75, 80, 9); L.fill(75, 80, 3, 8, '#')
+L.ground(81, 83, 3); L.fill(84, 86, 3, 15, '#'); climb(L, 84, 10, 15)   # 4
+L.ground(87, 96, 16); L.fill(87, 96, 3, 15, '#')
+L.gem_row(88, 95, 16.8, 2)                                 # 4
+L.e("goldenApple", 92, 20, index=0)
+L.ground(97, 140, 3)
+L.e("checkpoint", 104, 3)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+L.gem_row(105, 126, 4.2, 2)                                # 11
+# Twist: blocks going up and down over a pit, then a car
+L.gap(144, 186)
+for k, x in enumerate((145, 150, 155, 160)): L.fill(x, x + 2, 3 + (k % 2) * 2, 3 + (k % 2) * 2, 'c'); L.gem_row(x, x + 2, 4.2 + (k % 2) * 2, 1)   # 12
+car(L, 165, 3, range=18)
+L.gem_row(166, 184, 4.6, 2)                                # 10
+L.e("moonShard", 157, 10)
+L.ground(187, 240, 3)
+L.e("checkpoint", 192, 3)
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+L.gem_row(193, 224, 4.2, 3)                                # 11
+L.e("goldenApple", 175, 8, index=1)
+# Victory lap
+L.e("spring", 243, 3)
+L.gap(246, 266); glide(L, 245, 13, 5, step=4)              # 5
+L.e("goldenApple", 243.5, 17, index=2)
+L.ground(267, 288, 3)
+L.e("goal", 282, 3)
+top_up17(L, [(x + 0.5, 4.2) for x in range(268, 281)])
+L.save()
+
+# ---------------------------------------------------------------- 17-4 Clockwork Climb
+L = W17("w17-l4", "Clockwork Climb", "toys", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: two cars, one after the other
+L.gap(18, 50); car(L, 18, 3, range=12); L.ground(33, 35, 3); car(L, 36, 3, range=12)
+L.gem_row(19, 31, 4.6, 2); L.gem_row(37, 49, 4.6, 2)       # 7 + 7
+L.ground(51, 60, 3)
+L.e("rainbowGate", 59, 3)                                  # bubbles at 51-55
+# Develop: a lift up, a jack to a high shelf
+L.ground(63, 70, 3); jack(L, 66, 3)
+L.ground(71, 76, 9); L.fill(71, 76, 3, 8, '#'); jack(L, 75, 9)
+L.ground(80, 96, 17); L.fill(80, 96, 3, 16, '#')
+L.gem_col(66.5, 5, 9); L.gem_row(81, 95, 17.8, 2)          # 5 + 8
+L.e("goldenApple", 88, 21, index=0)
+L.ground(97, 140, 3)
+L.e("checkpoint", 104, 3)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+L.gem_row(105, 126, 4.2, 2)                                # 11
+# Twist: a car under a jack: ride, hop off onto the jack, fly over the marbles
+L.gap(144, 160); car(L, 144, 3, range=14)
+L.ground(161, 164, 3); jack(L, 163, 3)
+L.fill(165, 181, 3, 3, 'x'); L.fill(165, 181, 0, 2, '#')
+L.fill(168, 171, 9, 9, '=')                                # a toy shelf to rest on
+L.gem_row(145, 157, 4.6, 2); L.gem_arc(164, 182, 12, 5, 10)   # 7 + 10
+L.e("moonShard", 169.5, 11)
+L.ground(182, 240, 3)
+L.e("checkpoint", 192, 3)
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+L.gem_row(193, 224, 4.2, 3)                                # 11
+L.e("goldenApple", 150, 8, index=1)
+# Victory lap
+L.e("spring", 243, 3)
+L.gap(246, 266); glide(L, 245, 13, 5, step=4)              # 5
+L.e("goldenApple", 243.5, 17, index=2)
+L.ground(267, 288, 3)
+L.e("goal", 282, 3)
+top_up17(L, [(x + 0.5, 4.2) for x in range(268, 281)])
+L.save()
+
+# ---------------------------------------------------------------- 17-5 Bedtime
+L = W17("w17-l5", "Bedtime", "dark", 290)
+L.extra = {"dark": True}
+L.fill(0, L.W - 1, 22, L.H - 1, '#')
+def lamp17(x, y=3): L.e("glowShroom", x, y, h=1.3)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+for x in (8, 44): lamp17(x)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: a car in the dark
+L.gap(19, 36); car(L, 19, 3, range=14)
+L.gem_row(21, 35, 4.6, 2)                                  # 8
+L.ground(37, 60, 3)
+L.e("checkpoint", 42, 3)
+L.e("rainbowGate", 58, 3)                                  # bubbles at 50-54
+L.gem_row(43, 54, 4.2, 2)                                  # 6
+# Develop: jacks and crystal doors
+jack(L, 66, 3); L.ground(70, 92, 10); L.fill(70, 92, 3, 9, '#')
+for x in (78, 86): L.fill(x, x, 10, 21, '*')
+L.gem_col(66.5, 6, 9); L.gem_row(71, 91, 10.8, 2)          # 4 + 11
+lamp17(64); lamp17(74, 10)
+L.e("goldenApple", 82, 14, index=0)
+L.ground(93, 140, 3)
+L.e("checkpoint", 98, 3); lamp17(104); lamp17(124)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+L.gem_row(99, 126, 4.2, 2)                                 # 14
+# Twist: toy blocks in the dark, a jack up to a hidden shelf
+L.gap(144, 170); blocks(L, 145, 169)
+L.ground(171, 240, 3); jack(L, 174, 3)
+L.fill(176, 182, 12, 12, '=')
+L.e("moonShard", 179, 13); L.gem_row(176, 182, 12.8, 2)    # 4
+L.gem_row(145, 169, 3.8, 2)                                # 13
+L.e("goldenApple", 157, 7, index=1)
+for x in (150, 166, 186, 210): lamp17(x)
+L.e("checkpoint", 192, 3)
+L.e("rainbowGate", 222, 3)                                 # bubbles at 214-218
+L.gem_row(193, 210, 4.2, 3)                                # 6
+# Victory lap: a car to the exit
+L.gap(226, 248); car(L, 226, 3, range=19)
+L.gem_row(228, 246, 4.6, 2)                                # 10
+L.ground(249, 288, 3)
+L.e("goldenApple", 262, 8, index=2)
+lamp17(256); lamp17(276)
+L.e("goal", 280, 3)
+top_up17(L, [(x + 0.5, 4.2) for x in range(250, 278, 2)])
+L.save()
+
+# ---------------------------------------------------------------- 17-6 Paper Plane (sky, like 6-6)
+L = W17("w17-sky", "Paper Plane", "flight", 330, H=20)
+L.extra = {"flight": True, "noGates": True}
+L.fill(1, 12, 3, 7, '#')
+L.fill(13, 313, 2, 2, '~')                                 # soft clouds below (bouncy)
+L.fill(314, 328, 3, 5, '#')
+L.e("spawn", 4, 8); L.e("checkpoint", 4, 8)
+def pillar17(x, gc, gap=6.5, w=2):
+    a = int(round(gc - gap / 2))
+    L.fill(x, x + w - 1, 3, a - 1, '#')                    # a block tower
+    L.storm(x + w / 2, (gc + gap / 2 + 19) / 2, w=w + 0.4, h=19 - (gc + gap / 2))   # a rain cloud above
+L.gem_arc(14, 40, 8, 3, 10)                                # 10
+L.fill(48, 49, 3, 7, '#'); L.gem_arc(44, 53, 10, 2, 5)     # 5
+L.storm(62, 14.5, w=3, h=3); L.gem_row(58, 66, 8, 2)       # 5
+L.e("checkpoint", 72, 9, float=True)
+for x, gc in ((84, 9), (97, 10), (110, 10.5), (123, 9.5), (136, 9), (149, 10)):
+    pillar17(x, gc); L.gem_row(x - 1, x + 1, gc, 1)          # 18
+L.e("goldenApple", 129.5, 13.5, index=0)
+L.e("checkpoint", 162, 9.5, float=True)
+L.e("bee", 174, 9, range=2.5, axis="y", speed=1.6)
+L.gem_row(170, 178, 14, 2)                                 # 5
+L.storm(190, 6, w=2.6, h=3, range=2, axis="y", speed=2.2)
+L.storm(204, 14.8, w=2.6, h=3, range=2, axis="y", speed=2.2, phase=1.5)
+L.gem_row(186, 194, 12, 2); L.gem_row(200, 208, 8, 2)      # 10
+L.e("bee", 218, 13, range=1.5, axis="y", speed=1.4, phase=1)
+L.e("goldenApple", 218, 6, index=1)
+L.e("checkpoint", 232, 9.5, float=True)
+L.fill(244, 253, 3, 12, "#"); L.fill(245, 252, 4, 11, "."); L.fill(244, 244, 4, 11, "*"); L.fill(253, 253, 4, 11, "*")   # the toy arch
+L.e("moonShard", 248.5, 7.6)
+L.gem_ring(266, 9, 2.2, 8); L.gem_ring(280, 7.5, 2.2, 8); L.gem_ring(294, 10, 2.2, 8)   # 24
+L.e("goldenApple", 287, 13.8, index=2)
+L.e("goal", 322, 6)
+L.top_up([(300 + i * 1.2, 9 - i * 0.25) for i in range(12)] + [(16 + i * 2, 5) for i in range(20)])
+L.save()
+
+# ---------------------------------------------------------------- 17-7 Music Box
+L = W17("w17-l6", "Music Box", "rhythm", 345)
+L.extra = {"rhythm": {"bpm": 140, "x0": X0, "tilesPerBeat": B, "tune": "toybox"}, "noGates": True}
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(bx(0), bx(3), 4.2, 3)                            # 4
+def hop17(k, top=3, n=4, h=3.2): L.gem_arc(bx(k), bx(k + 2), top + 0.9, h, n)
+for k in (4, 8, 12):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop17(k)       # 12
+L.e("checkpoint", bx(17), 3)
+for k in (20, 28):
+    L.ground(bx(k) + 3, bx(k) + 5, 11)
+    L.gem_col(bx(k) + 2, 5, 10)                            # 6 each
+    L.gem_row(bx(k) + 3, bx(k) + 5, 11.8, 1)               # 3 each
+L.e("goldenApple", bx(28) + 4, 16, index=0)
+L.e("checkpoint", bx(35), 3)
+for k in (38, 46):
+    L.gap(bx(k) + 2, bx(k) + 10); L.fill(bx(k) + 2, bx(k) + 10, 0, 0, '~')
+    L.gem_arc(bx(k), bx(k) + 6, 3.9, 3.2, 3); glide(L, bx(k) + 7, 6.2, 2, step=3)   # 5 each
+L.e("checkpoint", bx(53), 3)
+for k in (56, 58, 60, 62):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop17(k, n=3)  # 12
+L.e("checkpoint", bx(67), 3)
+L.ground(bx(70) + 3, bx(70) + 5, 14)
+L.gem_col(bx(70) + 2, 5, 13)                               # 9
+L.gap(bx(70) + 6, bx(70) + 30); L.fill(bx(70) + 6, bx(70) + 30, 0, 0, '~'); glide(L, bx(70) + 6, 14.5, 7)   # 7
+L.e("moonShard", bx(70) + 4, 20)
+L.e("checkpoint", bx(84), 3)
+for k in (86, 88):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop17(k, n=3)  # 6
+L.ground(bx(92) + 3, bx(92) + 5, 11); L.gem_col(bx(92) + 2, 5, 10); L.gem_row(bx(92) + 3, bx(92) + 5, 11.8, 1)   # 9
+L.e("goldenApple", bx(96), 8, index=1)
+L.e("goldenApple", bx(58) + 4, 8.4, index=2)
+L.gem_row(bx(100), bx(108), 4.2, 3)
+L.e("goal", bx(110), 3)
+L.top_up([(bx(k) + 0.5, 4.2) for k in range(15, 20)] + [(bx(k) + 0.5, 4.2) for k in range(64, 70)] + [(bx(k) + 0.5, 4.2) for k in range(81, 86)])
+L.save()
+
+
+
+
+
+
+
+
+
+
+
+
+# ---------------------------------------------------------------- 17-8 Teddy Tumble
+L = W17("w17-boss", "Teddy Tumble", "boss", 40, H=20)
+L.want = 40
+L.extra = {"noGates": True, "boss": "teddy"}
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.e("boss", 30, 3, kind="teddy", x0=7, x1=39)
+L.fill(11, 14, 8, 8, '='); L.fill(32, 35, 8, 8, '=')      # two toy shelves
+L.gem_arc(8, 17, 4, 4, 8); L.gem_arc(18, 27, 4, 4, 8); L.gem_arc(28, 37, 4, 4, 8)   # 24
+L.gem_row(11, 14, 9.2, 1); L.gem_row(32, 35, 9.2, 1)       # 8
+L.gem_row(19, 26, 12, 1)                                   # 8
+L.e("goldenApple", 12.5, 12, index=0); L.e("goldenApple", 33.5, 12, index=1); L.e("goldenApple", 22.5, 14, index=2)
+L.e("goal", 22, 3, locked=True)
+L.save()

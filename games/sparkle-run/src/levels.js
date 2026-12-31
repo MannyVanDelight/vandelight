@@ -216,6 +216,19 @@ export const WORLDS = [
       { id: 'w16-boss', name: 'Dozy the Dream Sheep', blurb: 'Win a friendship star', node: [915, 175], boss: true },
     ],
   },
+  {
+    n: 17, name: 'Toybox Tower', theme: 'toybox', ability: 'Wind-up toys and jack-in-the-boxes', abilityHint: 'Hop on a wind-up car and it drives off with you. Stand on a jack-in-the-box: when it wobbles it is about to pop you up high! Coloured toy blocks tumble soon after you step on them.', star: true,
+    levels: [
+      { id: 'w17-l1', name: 'Wind-Up Cars', blurb: 'Beep beep!', node: [75, 300] },
+      { id: 'w17-l2', name: 'Jack in the Box', blurb: 'Pop goes the jack', node: [195, 185] },
+      { id: 'w17-l3', name: 'Block Party', blurb: 'Tumbling blocks', node: [315, 300] },
+      { id: 'w17-l4', name: 'Clockwork Climb', blurb: 'Up the toy shelves', node: [435, 185] },
+      { id: 'w17-l5', name: 'Bedtime', blurb: 'Lights out', node: [555, 300] },
+      { id: 'w17-sky', name: 'Paper Plane', blurb: 'Fly!', node: [675, 185], sky: true },
+      { id: 'w17-l6', name: 'Music Box', blurb: 'Run to the music', node: [795, 300], beat: true },
+      { id: 'w17-boss', name: 'Teddy Tumble', blurb: 'Win a friendship star', node: [915, 175], boss: true },
+    ],
+  },
 ];
 export const CHAIN = WORLDS.flatMap(w => w.levels);
 export const ALL_LEVELS = [PRACTICE, ...CHAIN];

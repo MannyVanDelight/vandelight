@@ -13,7 +13,7 @@ const rnd = (i) => { const x = Math.sin(i * 91.7 + 17.3) * 43758.5453; return x 
 const key = (x, y) => `${x},${y}`;
 
 export class DynamicTiles {
-  constructor(world, scene) {
+  constructor(world, scene, theme) {
     this.world = world;
     this.tiles = new Map();
     const lists = { [BOUNCY]: [], [CRUMBLE]: [], [CRYSTAL]: [] };
@@ -46,7 +46,12 @@ export class DynamicTiles {
       o.position.set(x + 0.2 + j * 0.3, y + 0.62 + (j === 1 ? 0.08 : 0), (j - 1) * 0.2);
       const r = j === 1 ? 0.44 : 0.36; o.scale.set(r * 1.2, r * 0.85, r * 1.3); o.rotation.set(0, 0, 0);
     });
-    build(CRUMBLE, puff, mat('#d7cfe8', { roughness: 0.95 }), 3, (o, x, y, j) => {
+    if (theme === 'toybox') {   // Toybox Tower: wobbly toy blocks instead of crumbly clouds
+      const m = build(CRUMBLE, new THREE.BoxGeometry(0.9, 0.9, 1.3), mat('#ffffff', { roughness: 0.5 }), 1, (o, x, y) => {
+        o.position.set(x + 0.5, y + 0.5, 0); o.scale.set(1, 1, 1); o.rotation.set(0, 0, 0);
+      });
+      if (m) { const c = new THREE.Color(); let i = 0; for (const [x, y] of lists[CRUMBLE]) m.setColorAt(i++, c.set(['#ff6a6a', '#ffd04a', '#4ab0ff', '#6ad86a'][(x + y) % 4])); }
+    } else build(CRUMBLE, puff, mat('#d7cfe8', { roughness: 0.95 }), 3, (o, x, y, j) => {
       o.position.set(x + 0.2 + j * 0.3, y + 0.62, (rnd(x * 3 + j) - 0.5) * 0.4);
       const r = 0.3 + rnd(x + y + j) * 0.1; o.scale.set(r * 1.25, r * 0.8, r * 1.2); o.rotation.set(0, 0, 0);
     });

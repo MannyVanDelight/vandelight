@@ -21,11 +21,12 @@ export function buildMovers(level, world, scene) {
       const leaf = level.theme === 'woods';   // (Whispering Woods: a floating leaf instead of a crystal)
       const brass = level.theme === 'tinker'; // (Tinker Gardens: a brass plate)
       const ghost = level.theme === 'manor';  // (Ghost Manor: a friendly ghost you ride on its flat back)
-      const top = new THREE.Mesh(new THREE.BoxGeometry(w, 0.32, 1.6), ghost ? mat('#f4f0ff', { roughness: 0.8, transparent: true, opacity: 0.9, emissive: '#a8a0d8', emissiveIntensity: 0.3 }) : brass ? mat('#e0b050', { roughness: 0.35, metalness: 0.5 }) : leaf ? mat('#5fc77a', { roughness: 0.6, emissive: '#1f6f3f', emissiveIntensity: 0.3 }) : mat('#b9a2ff', { roughness: 0.3, emissive: '#7f5cff', emissiveIntensity: 0.35 }));
+      const toy = e.axis === 'wind';          // (Toybox Tower: a wind-up toy car that drives off when you hop on)
+      const top = new THREE.Mesh(new THREE.BoxGeometry(w, 0.32, 1.6), toy ? mat('#ff5a7a', { roughness: 0.4 }) : ghost ? mat('#f4f0ff', { roughness: 0.8, transparent: true, opacity: 0.9, emissive: '#a8a0d8', emissiveIntensity: 0.3 }) : brass ? mat('#e0b050', { roughness: 0.35, metalness: 0.5 }) : leaf ? mat('#5fc77a', { roughness: 0.6, emissive: '#1f6f3f', emissiveIntensity: 0.3 }) : mat('#b9a2ff', { roughness: 0.3, emissive: '#7f5cff', emissiveIntensity: 0.35 }));
       top.position.set(w / 2, -0.16, 0);
       g.add(top);
       const n = Math.max(2, Math.round(w * 1.5));
-      for (let i = 0; i < (leaf || brass || ghost ? 0 : n); i++) {
+      for (let i = 0; i < (leaf || brass || ghost || toy ? 0 : n); i++) {
         const c = new THREE.Mesh(slab, mat(['#7ff0ff', '#c9a2ff', '#ff9fd6'][i % 3], { emissive: ['#3cc7e6', '#8f6cff', '#ff6fb3'][i % 3], emissiveIntensity: 0.6, flatShading: true, roughness: 0.2 }));
         const h = 0.4 + ((i * 37) % 7) / 10;
         c.scale.set(0.35, h, 0.35); c.rotation.x = Math.PI;
@@ -46,6 +47,16 @@ export function buildMovers(level, world, scene) {
           const eye = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.03, 4, 10, Math.PI), mat('#3a2a5a')); eye.position.set(w / 2 + sd * 0.35, -0.35, 0.76); eye.rotation.z = Math.PI; g.add(eye);
           const ch = new THREE.Mesh(new THREE.CircleGeometry(0.1, 10), mat('#ffb3d9')); ch.position.set(w / 2 + sd * 0.6, -0.5, 0.76); g.add(ch);
         }
+      }
+      if (toy) {   // a toy car: a body below the deck, four wheels, a big wind-up key that turns while it drives
+        const body = new THREE.Mesh(new THREE.BoxGeometry(w - 0.2, 0.5, 1.4), mat('#ffd04a', { roughness: 0.4 })); body.position.set(w / 2, -0.55, 0); g.add(body);
+        const wm = mat('#3a3a5a', { roughness: 0.6 });
+        for (const wx of [0.5, w - 0.5]) for (const wz of [-0.6, 0.6]) { const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.2, 14), wm); wh.rotation.x = Math.PI / 2; wh.position.set(wx, -0.85, wz); g.add(wh); }
+        const key = new THREE.Group(); key.position.set(w / 2, -0.3, -0.85); g.add(key);
+        const km = mat('#c0c8d8', { roughness: 0.3, metalness: 0.7 });
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.5, 8), km); stem.rotation.x = Math.PI / 2; stem.position.z = -0.2; key.add(stem);
+        for (const sd of [-1, 1]) { const lobe = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.06, 6, 12), km); lobe.position.set(sd * 0.25, 0, -0.45); key.add(lobe); }
+        g.userData.key = key;
       }
       if (brass) {   // rivets along the plate
         for (let i = 0; i < w; i++) { const r = new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 4), mat('#a07020')); r.position.set(i + 0.5, 0.02, 0.81); g.add(r); }
@@ -133,12 +144,13 @@ export function buildMovers(level, world, scene) {
       const a = (m.t / m.period + m.phase) * Math.PI * 2 * (m.dir ?? 1);
       return [m.bx - m.w / 2 + Math.cos(a) * m.range, m.by + Math.sin(a) * m.range];
     }
+    if (m.axis === 'wind') return [m.bx + (m.k || 0) * m.range, m.by];   // (driven by step: k goes 0 → 1 while ridden)
     return m.axis === 'x' ? [m.bx + k * m.range, m.by] : [m.bx, m.by + k * m.range];
   };
   return {
     movers, icicles, shrooms,
     reset() {
-      for (const m of movers) { m.t = 0; [m.x0, m.top] = place(m); m.x1 = m.x0 + m.w; m.dx = m.dy = 0; }
+      for (const m of movers) { m.t = 0; m.k = 0; m.idle = 0; [m.x0, m.top] = place(m); m.x1 = m.x0 + m.w; m.dx = m.dy = 0; }
       for (const sh of shrooms) if (sh.ff) { sh.ff.i = 0; [sh.x, sh.y] = sh.ff.path[0]; sh.y -= 0.6; }
       for (const c of icicles) { c.state = 'hang'; c.t = 0; c.ty = c.y; c.vy = 0; c.mesh.visible = true; c.mesh.scale.setScalar(1); }
     },
@@ -157,6 +169,12 @@ export function buildMovers(level, world, scene) {
       }
       for (const m of movers) {
         m.t += dt;
+        if (m.axis === 'wind') {   // drive to the end while ridden; after a rest with nobody on, drive back home
+          const riding = p.onMover === m && !p.dead;
+          if (riding) { m.idle = 0; if ((m.k || 0) < 1) { if (!m.k) emit('windUp', { x: m.x0 + m.w / 2, y: m.top }); m.k = Math.min(1, (m.k || 0) + dt / m.period); } }
+          else { m.idle = (m.idle || 0) + dt; if (m.idle > 1.5 && m.k > 0) m.k = Math.max(0, m.k - dt / m.period * 1.5); }
+          m.going = riding && m.k < 1 || (!riding && m.idle > 1.5 && m.k > 0);
+        }
         const [x, y] = place(m);
         m.dx = x - m.x0; m.dy = y - m.top; m.x0 = x; m.x1 = x + m.w; m.top = y;
       }
@@ -184,7 +202,7 @@ export function buildMovers(level, world, scene) {
           sh.ff.bugs.forEach((b, k) => b.position.set(Math.sin(time * (1.3 + k * 0.17) + k) * 0.7, Math.cos(time * (1.1 + k * 0.13) + k * 2) * 0.5, Math.sin(time * 0.9 + k) * 0.3));
         }
       });
-      for (const m of movers) { m.mesh.position.set(m.x0, m.top, 0); if (m.mesh.userData.gear) m.mesh.userData.gear.rotation.z = (m.t / m.period + m.phase) * Math.PI * 2 * m.dir; }
+      for (const m of movers) { m.mesh.position.set(m.x0, m.top, 0); if (m.mesh.userData.gear) m.mesh.userData.gear.rotation.z = (m.t / m.period + m.phase) * Math.PI * 2 * m.dir; if (m.mesh.userData.key && m.going) m.mesh.userData.key.rotation.z -= dt * 6; }
       for (const c of icicles) {
         c.mesh.visible = c.state !== 'gone' || c.t > 2.0;
         const grow = c.state === 'gone' ? Math.min(1, (c.t - 2.0) / 0.5) : 1;

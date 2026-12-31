@@ -90,6 +90,21 @@ export function buildEntities(level, gradient, scene) {
       }
       ent.rings = rings; ent.h = h; ent.w = w;
       ent.box = [e.x + 0.15, e.y + 0.3, e.x + w - 0.15, e.y + h];
+    } else if (e.type === 'jack') {      // Toybox Tower: a jack-in-the-box. Stand on its lid: every few seconds it pops and throws you high
+      const box = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.0, 1.2), toon('#ff6a8a', { roughness: 0.5 }));
+      box.position.y = -0.5;
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.2, 1.22), toon('#ffe060')); stripe.position.y = -0.5;
+      const lid = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.12, 1.26), toon('#4ab0ff')); lid.position.y = 0.06;
+      const pop = new THREE.Group();
+      const coil = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 1, 10, 1, true), toon('#c0c8d8', { metalness: 0.6 })); coil.position.y = 0.5; pop.add(coil);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.38, 14, 10), toon('#fff0e0')); head.position.y = 1.2; pop.add(head);
+      const hat = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.5, 10), toon('#8a5aff')); hat.position.y = 1.7; pop.add(hat);
+      for (const sd of [-1, 1]) { const ey = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 4), new THREE.MeshBasicMaterial({ color: '#2a2040' })); ey.position.set(sd * 0.13, 1.27, 0.34); pop.add(ey); }
+      const nose = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), toon('#ff4a4a')); nose.position.set(0, 1.17, 0.38); pop.add(nose);
+      pop.scale.y = 0.01; pop.visible = false;
+      g.add(box, stripe, lid, pop); g.position.set(e.x + 0.5, e.y, 0);
+      ent.lid = lid; ent.pop = pop; ent.t = (e.phase ?? 0) * (e.period ?? 3); ent.hit = false;
+      ent.box = [e.x - 0.1, e.y - 0.1, e.x + 1.1, e.y + 1.4];
     } else if (e.type === 'flipOrb') {   // Dreamy Clouds: a dream bubble with an arrow. Touch it and gravity points that way
       const up = e.dir !== 'down';
       const ball = new THREE.Mesh(new THREE.SphereGeometry(0.55, 20, 14), new THREE.MeshStandardMaterial({ color: up ? '#ffb8f0' : '#b8d8ff', transparent: true, opacity: 0.55, roughness: 0.1, emissive: up ? '#c060b0' : '#4a7ac8', emissiveIntensity: 0.45 }));
@@ -301,6 +316,22 @@ export function stepEntities(list, p, dt, emit) {
       }
     } else if (e.type === 'updraft') {
       if (!p.grounded && !p.rail && overlap(p, e.box)) p.draft = 2;
+    } else if (e.type === 'jack') {
+      const period = e.period ?? 3, on = e.on ?? 0.6;
+      e.t += dt;
+      const u = e.t % period, active = u > period - on, warn = !active && u > period - on - 0.8;
+      const onLid = !p.dead && overlap(p, e.box);
+      if (!active || !onLid) e.hit = false;
+      if (active && !e.hit && onLid && p.vy < 8) {
+        p.launch(e.power ?? derived().springVelocity, 'spring');
+        e.hit = true; emit('jack', { x: e.x + 0.5, y: e.y + 0.5 });
+      }
+      const want = active ? 1 : 0.01;
+      e.pop.scale.y += (want - e.pop.scale.y) * Math.min(1, dt * (active ? 25 : 6));
+      e.pop.visible = e.pop.scale.y > 0.05;
+      e.lid.rotation.x = -Math.min(1, e.pop.scale.y * 2) * 1.6;
+      e.lid.position.set(0, 0.06 + (e.pop.scale.y > 0.05 ? 0.1 : 0), -(e.pop.scale.y > 0.05 ? 0.5 : 0));
+      e.mesh.rotation.z = warn ? Math.sin(e.t * 40) * 0.06 : 0;   // (it wobbles just before it pops)
     } else if (e.type === 'flipOrb') {
       e.t += dt;
       e.mesh.position.y = e.cy + Math.sin(e.t * 2.5) * 0.1;

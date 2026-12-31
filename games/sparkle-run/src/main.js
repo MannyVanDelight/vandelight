@@ -96,7 +96,7 @@ async function boot() {
     backdrop = buildBackdrop({ add: (o) => levelRoot.add(o), userData: scene.userData, set fog(f) { scene.fog = f; } }, level);
     ({ list: entities, spawn } = buildEntities(level, null, levelRoot));
     gates = level.entities.filter(e => e.type === 'rainbowGate').map(e => new RainbowGate(e, levelRoot));
-    tiles = new DynamicTiles(world, levelRoot);
+    tiles = new DynamicTiles(world, levelRoot, level.theme);
     enemies = buildEnemies(level, world, levelRoot);
     items = buildCollectibles(level, levelRoot);
     cam.w = level.size[0]; cam.h = level.size[1];
@@ -278,6 +278,13 @@ async function boot() {
         sparks.burst(e.gx, e.gy, 40, { speed: 7, life: 1.1, size: 0.7, g: 3, colors: RAINBOW.concat(['#ffffff']) });
         addGems(e.gems);
         factsEl.textContent = engine.data.practised.length;
+        break;
+      case 'jack':
+        sfx.play('spring'); sfx.play('railOn');
+        sparks.burst(e.x, e.y + 1, 18, { speed: 4, life: 0.6, size: 0.4, colors: ['#ff6a8a', '#ffe060', '#4ab0ff', '#ffffff'] });
+        break;
+      case 'windUp':
+        sfx.play('click');
         break;
       case 'flip':
         sfx.play('flap'); sfx.play('railOn');
@@ -480,6 +487,8 @@ async function boot() {
     else if (level.rhythm) toast('Run to the music!', 'Sparklemane runs by herself. Jump where the gems arc.');
     else if (level.dark && level.theme === 'castle') toast('Your horn shines', 'Sparklemane’s horn lights up the dark halls. Bump the crystal doors open.');
     else if (level.gimmick === 'gust') toast('Gusts!', 'Some winds come and go. When the white streaks fade, the wind is resting: go!');
+    else if (level.gimmick === 'toys') toast('Wind-up toys', 'Hop on a toy car and it drives off with you! Stand on a jack-in-the-box: when it wobbles, it is about to pop you up high. Colourful toy blocks tumble down soon after you step on them.');
+    else if (level.dark && level.theme === 'toybox') toast('Lights out in the toybox', 'It is bedtime in the toybox. The night lights show the way.');
     else if (level.gimmick === 'flip') toast('Dream bubbles', 'Touch a pink bubble and you fall UP: run along the ceiling! A blue bubble puts you the right way up again.');
     else if (level.gimmick === 'mirror') toast('Magic mirrors', 'Run through a mirror to flip sides. On the sun side the gold blocks are solid; on the moon side the silver ones are!');
     else if (level.dark && level.theme === 'lake') toast('The lake at night', 'It is dark under the trees. The glowing mushrooms show the way.');

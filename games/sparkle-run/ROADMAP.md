@@ -7,7 +7,7 @@ next open item, ticks it off here, and notes anything left unfinished under
 ## Size of the game
 
 - 20 worlds, 8 stops each: 5 levels, 1 sky level, 1 rhythm run, 1 boss.
-- 160 stops in total. Done so far: 128 (Worlds 1–16; Acts 1, 2 and 3 complete, Act 4 started).
+- 160 stops in total. Done so far: 136 (Worlds 1–17; Acts 1, 2 and 3 complete, Act 4 started).
 - Pace: about one world per build session.
 
 ## The story in one breath
@@ -72,7 +72,7 @@ Goal: reach Gloom and make friends, not fight.
 | # | World | New move / gimmick |
 |---|-------|--------------------|
 | 16 | Dreamy Clouds ✅ | Gravity flip: pink dream bubbles make you fall up and run along the ceiling, blue ones put you back; ceilings with holes and hanging thorns (boss: Dozy the Dream Sheep; first friendship star) |
-| 17 | Toybox Tower | Wind-up toys, springs, blocks |
+| 17 | Toybox Tower ✅ | Wind-up toy cars that drive off when you hop on, jack-in-the-boxes that pop you up, tumbling toy blocks (boss: Teddy Tumble; second friendship star) |
 | 18 | Starlight Garden | Low gravity, star hopping |
 | 19 | Storm's Eye | All moves mixed, the storm's centre |
 | 20 | Heart of the Sky | Final run with the whole herd |
