@@ -122,6 +122,12 @@ SCENERY.lake = `<defs><linearGradient id="skyLk" x1="0" y1="0" x2="0" y2="1"><st
     <g stroke="#f0f0f0" stroke-width="7"><line x1="90" y1="380" x2="95" y2="200"/><line x1="150" y1="390" x2="146" y2="220"/><line x1="880" y1="390" x2="885" y2="210"/></g>
     <g fill="#9fcfb0"><ellipse cx="95" cy="200" rx="34" ry="44"/><ellipse cx="146" cy="220" rx="30" ry="40"/><ellipse cx="885" cy="210" rx="34" ry="44"/></g>
     <g fill="#4a7a7a"><ellipse cx="200" cy="470" rx="420" ry="170"/><ellipse cx="820" cy="480" rx="400" ry="170" fill="#558a85"/></g>`;
+SCENERY.dream = `<defs><linearGradient id="skyDr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a5ac8"/><stop offset=".6" stop-color="#d8a8e8"/><stop offset="1" stop-color="#ffe0f0"/></linearGradient></defs>
+    <rect width="1000" height="420" fill="url(#skyDr)"/>
+    <g fill="#fff8c0"><circle cx="120" cy="60" r="3"/><circle cx="300" cy="40" r="2.5"/><circle cx="520" cy="70" r="3"/><circle cx="700" cy="35" r="2.5"/><circle cx="880" cy="80" r="3"/><circle cx="420" cy="110" r="2"/></g>
+    <path d="M820 90 a34 34 0 1 1 -10 -50 a26 26 0 1 0 10 50 z" fill="#fff4c0"/>
+    <g fill="#ffffff" opacity=".9"><ellipse cx="200" cy="150" rx="90" ry="26"/><ellipse cx="250" cy="135" rx="50" ry="26"/><ellipse cx="640" cy="170" rx="100" ry="28"/><ellipse cx="690" cy="152" rx="55" ry="28"/></g>
+    <g fill="#fff0fa"><ellipse cx="180" cy="470" rx="420" ry="190"/><ellipse cx="820" cy="480" rx="420" ry="190" fill="#f0e0ff"/></g>`;
 const DARK_MAP = { cave: true, woods: true, moon: true, manor: true };
 
 export function initLevelSelect(h) {
@@ -133,7 +139,7 @@ export function initLevelSelect(h) {
   const draw = () => {
     const w = WORLDS[wi];
     box.querySelector('.wname').textContent = `World ${w.n} · ${w.name}`;
-    box.querySelector('.sub').textContent = (mode === 'math' ? 'Rainbow Gates' : 'Adventure') + (w.ability ? ` · new: ${w.ability}` : '') + (w.n >= 11 ? ` · moonbeams ${WORLDS.filter(x => x.moonbeam && x.levels.some(l => l.boss && progress[l.id]?.done)).length} of 5` : w.n >= 6 ? ` · friends found ${WORLDS.filter(x => x.friend && x.levels.some(l => l.boss && progress[l.id]?.done)).length} of 5` : ` · rainbow pieces ${Math.min(4, rainbowPieces())} of 4`);
+    box.querySelector('.sub').textContent = (mode === 'math' ? 'Rainbow Gates' : 'Adventure') + (w.ability ? ` · new: ${w.ability}` : '') + (w.n >= 16 ? ` · friendship stars ${WORLDS.filter(x => x.star && x.levels.some(l => l.boss && progress[l.id]?.done)).length} of 4` : w.n >= 11 ? ` · moonbeams ${WORLDS.filter(x => x.moonbeam && x.levels.some(l => l.boss && progress[l.id]?.done)).length} of 5` : w.n >= 6 ? ` · friends found ${WORLDS.filter(x => x.friend && x.levels.some(l => l.boss && progress[l.id]?.done)).length} of 5` : ` · rainbow pieces ${Math.min(4, rainbowPieces())} of 4`);
     box.querySelector('.prev').disabled = wi === 0;
     box.querySelector('.next').disabled = wi === WORLDS.length - 1;
     const nodes = [...(w.practice ? [w.practice] : []), ...w.levels];

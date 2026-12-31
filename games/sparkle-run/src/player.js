@@ -4,7 +4,7 @@
 
 import { tuning, toggles, derived } from './tuning.js';
 import { railY, railS, railAt } from './world/rails.js';
-import { moveBody, supported, wallBeside, under, HAZARD, SOLID, ONEWAY, BOUNCY, CRUMBLE, CRYSTAL, isSolid, isPlatform } from './physics.js';
+import { mirrorView, moveBody, supported, wallBeside, under, HAZARD, SOLID, ONEWAY, BOUNCY, CRUMBLE, CRYSTAL, isSolid, isPlatform } from './physics.js';
 
 const approach = (v, target, delta) =>
   v < target ? Math.min(v + delta, target) : Math.max(v - delta, target);
@@ -30,6 +30,7 @@ export class Player {
     this.waterT = 0;         // steps left in water (Bubble Lagoon), set by the water object
     this.slideT = 0; this.slideDir = 1;   // Starsand Desert: on a sand slide (set by the slide object)
     this.sandT = 0; this.sandStill = 0;   // Starsand Desert: in sinking sand, and how long standing still in it
+    this.flip = false;       // Dreamy Clouds: gravity is upside down (set by the dream orbs)
     this.reset(spawn.x, spawn.y);
   }
 
@@ -61,6 +62,7 @@ export class Player {
     this.onMover = null;      // the moving platform being ridden
     this.cartAir = false;     // flying with the mine cart between cart rails
     this.railCool = 0;
+    this.flip = false;
     this.lastJump = '';       // for the debug readout: normal / coyote / buffered / flap / wall-kick
   }
 
@@ -106,7 +108,29 @@ export class Player {
   }
 
   // input: { moveX, down, jumpHeld, jumpPressed }
+  // With gravity flipped, the normal step runs in an upside-down copy of the
+  // world (y measured down from the top) and the result is turned back.
+  // Movers, rails, water, bouncy and crumbly clouds are left out of flipped
+  // stretches of a level: they only work the right way up.
   step(dt, input) {
+    if (this.flip && (this.dead || this.rescue)) this.flip = false;
+    if (!this.flip) return this.stepUpright(dt, input);
+    const real = this.world, H = real.h, h = this.h;
+    if (this.mirrorOf !== real) { this.mirror = mirrorView(real); this.mirrorOf = real; }
+    const rx = this.x, ry = this.y, safe = this.safe, movers = this.movers, rails = this.rails, emit = this.emit;
+    this.world = this.mirror; this.movers = []; this.rails = []; this.onMover = null;
+    this.y = H - (ry + h); this.vy = -this.vy;
+    this.emit = (k, d) => emit(k, d && typeof d.y === 'number' ? { ...d, y: H - d.y } : d);
+    try { this.stepUpright(dt, input); }
+    finally {
+      this.world = real; this.movers = movers; this.rails = rails; this.emit = emit;
+      this.y = H - (this.y + h); this.vy = -this.vy;
+      this.px = rx; this.py = ry; this.safe = safe;
+      if (this.rescue) { this.rescue.fy = H - (this.rescue.fy + h); this.flip = false; }
+    }
+  }
+
+  stepUpright(dt, input) {
     this.px = this.x; this.py = this.y;
     const d = derived();
 

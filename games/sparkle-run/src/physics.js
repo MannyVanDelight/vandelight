@@ -71,6 +71,16 @@ export class TileWorld {
   }
 }
 
+// Dreamy Clouds: the same tiles seen upside down (row ty of the view is row
+// h-1-ty of the world). The player runs its normal step against this view while
+// gravity is flipped, so standing on a ceiling is just standing on a floor.
+export function mirrorView(world) {
+  const m = Object.create(world);
+  m.get = (tx, ty) => world.get(tx, world.h - 1 - ty);
+  m.set = (tx, ty, k) => world.set(tx, world.h - 1 - ty, k);
+  return m;
+}
+
 // Moves a body one step and resolves collisions.
 // opts: { corner: px, ledge: px, dropThrough: bool }
 // Returns what happened so the player can react.

@@ -47,6 +47,10 @@ export const BOSS_STORY = {
     { title: 'Into the Whispering Woods', text: 'The last piece fell into the Whispering Woods, where the trees grow tall and the paths are dark. A little star-owl called Pip will light the way.', art: { lit: 3, broken: true, storm: true } },
     { title: 'Wall-kick!', text: 'Sparklemane can now kick off walls: jump at a wall and press Jump again to bounce off it and climb higher.', art: { lit: 3, broken: true, unicorn: true } },
   ],
+  'w16-boss': [
+    { title: 'Dozy wakes up smiling', text: '“Baa-ah! I was having such a lonely dream. Nobody ever visits the Dreamy Clouds.” Dozy gives Sparklemane a warm, glowing friendship star.', art: { lit: 4, unicorn: true } },
+    { title: 'Four friendship stars', text: 'Gloom’s home is hidden beyond the clouds. Four friendship stars will light the way. The next one waits in the Toybox Tower, where the toys come alive…', art: { lit: 4 } },
+  ],
   'w15-boss': [
     { title: 'Glimmerfin smiles', text: '“A unicorn! I have not had a visitor since the Moon went dark.” With a flick of its tail, Glimmerfin splashes the last moonbeam up into the sky.', art: { lit: 4, night: true, unicorn: true } },
     { title: 'The Moon shines again', text: 'All five moonbeams fly home and the Moon lights up, round and bright. It looks down kindly and says: “Thank you, Sparklemane. Now I can tell you the truth.”', art: { lit: 4, night: true } },

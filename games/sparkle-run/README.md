@@ -6,7 +6,7 @@ fully offline on iPhone in landscape once it has been opened once.
 
 The unicorn is called **Sparklemane**.
 
-**Current stage:** fifteen worlds of eight stops each (Acts 1, 2 and 3 are complete: the rainbow and the Moon are restored), picked from a **world map**,
+**Current stage:** sixteen worlds of eight stops each (Acts 1, 2 and 3 are complete: the rainbow and the Moon are restored; Act 4 has begun), picked from a **world map**,
 with a story that runs through them. The plan for all 20 worlds is in
 [ROADMAP.md](ROADMAP.md).
 
@@ -478,6 +478,28 @@ fixed ground, never on a block. Reeds are brambles.
 | 15-7 Moonlight Sonata | **Rhythm run** | As in 6-7 |
 | 15-8 Glimmerfin | **Boss**: a big silver fish with a little gold crown. Like Big Bonbon it flops toward you and silver bubbles roll out; jump them, and when it is tired, hop on its head. 3 hops. Then the Moon shines again and tells who sent the storm: Gloom, a lonely shadow. | Apples on the driftwood ledges and above the boss |
 
+## World 16: Dreamy Clouds
+
+Act 4 begins: the road to Gloom. A pink and lilac dream sky full of stars,
+soft pillow clouds everywhere. **Dream bubbles** flip gravity: touch a
+**pink** bubble (arrow up) and Sparklemane falls UP and runs along the
+ceiling, upside down; Jump now jumps "down" from the ceiling, and wings and
+gliding work the same way. A **blue** bubble (arrow down) puts her the right
+way up. A hole in the ceiling is a pit (you would fall up into the sky), and
+thorns can hang from the ceiling. Bosses in Act 4 give a **friendship star**
+(four light the way to Gloom).
+
+| Level | New idea | Secrets |
+|---|---|---|
+| 16-1 Upside Down | **Gravity flip**: run along the ceiling over a gap, holes in the ceiling, thorns hanging from the ceiling | Apples below the ceiling holes and above the spring; the moon shard below the thorns |
+| 16-2 Pillow Fort | Over a pillow wall on the ceiling, ceiling steps up and down, floor and ceiling taking turns | Apples below the ceiling steps, in the turn-taking stretch and above the spring; the moon shard between the flips |
+| 16-3 Sweet Dreams | Thorns on the floor with a safe ceiling, cloud steps, a ceiling with holes and thorns | Apples above the gap, below the last hole and above the spring; the moon shard below a hole |
+| 16-4 Topsy-Turvy | Cross where the floor ends, wall-kick up a pillow tower to a high bubble, long ceiling holes to flap across | Apples in the tower stretch, below a hole and above the spring; the moon shard between the holes |
+| 16-5 Night Light | **Dark**: flips with glowing mushrooms, crystal doors to go around on the ceiling | Apples between the doors, below the ceiling and near the exit; the moon shard below the hole |
+| 16-6 Pillow Flight | **Sky level** with pillow towers, clouds and bees | As in 6-6 |
+| 16-7 Lullaby Run | **Rhythm run** | As in 6-7 |
+| 16-8 Dozy the Dream Sheep | **Boss**: a woolly cloud sheep in a nightcap. Like King Grumblecloud it floats above and drops sleepy dream clouds; stay out from under them, and when it gets tired and floats low, hop on its head. 3 hops. | Apples on the pillow ledges and above the boss |
+
 ## The Practice field (sandbox)
 
 Left to right, each section tests one thing:
@@ -546,6 +568,7 @@ levels/w12-*.json        World 12 (Starsand Desert)
 levels/w13-*.json        World 13 (Ember Hills)
 levels/w14-*.json        World 14 (Sleepy Ghost Manor)
 levels/w15-*.json        World 15 (Silver Lake)
+levels/w16-*.json        World 16 (Dreamy Clouds)
 tools/make_levels.py     builds the level files
 src/main.js              boot and game loop (fixed 60 Hz physics, interpolated drawing)
 src/tuning.js            every movement number, plus the debug panel slider ranges
@@ -580,7 +603,7 @@ src/ui/                  rotate overlay, tuning panel, menus, world map, story c
 4. ~~Math Mode~~ first pass done: Rainbow Gates with bubbles, hints, spaced repetition, grown-ups screen. Still to come: other gate types (stepping stones, missing factor, treasure chest, finale), number-pad answers, speedy star
 5. Offline packaging: manifest, service worker and icons are in; only the airplane-mode check on a phone is left
 6. ~~World 1 levels and rhythm run~~ done, ~~world map~~ done. Still to come: save slots, wardrobe, level editor, Night versions (the moon shards)
-7. ~~World 2~~ done, with wings instead of the dash, a sky level and a boss in each world, and the story. ~~World 3~~, ~~World 4~~ and ~~World 5~~, ~~World 6~~, ~~World 7~~, ~~World 8~~, ~~World 9~~, ~~World 10~~, ~~World 11~~, ~~World 12~~, ~~World 13~~, ~~World 14~~ and ~~World 15~~ done (glide, updrafts, wall-kick, Pip, horn shine, the Grumble Storm, wind, ice, horn stomp, swimming, bubbles, gears, switches, star steps, telescopes, lily pads, fireflies, sand slides, sinking sand, steam geysers, friendly ghosts, see-through walls, magic mirrors). Acts 1, 2 and 3 are complete. Still to come: Worlds 16–20 as laid out in ROADMAP.md, Wish Stars, Night versions, Herd Replay
+7. ~~World 2~~ done, with wings instead of the dash, a sky level and a boss in each world, and the story. ~~World 3~~, ~~World 4~~ and ~~World 5~~, ~~World 6~~, ~~World 7~~, ~~World 8~~, ~~World 9~~, ~~World 10~~, ~~World 11~~, ~~World 12~~, ~~World 13~~, ~~World 14~~, ~~World 15~~ and ~~World 16~~ done (glide, updrafts, wall-kick, Pip, horn shine, the Grumble Storm, wind, ice, horn stomp, swimming, bubbles, gears, switches, star steps, telescopes, lily pads, fireflies, sand slides, sinking sand, steam geysers, friendly ghosts, see-through walls, magic mirrors, gravity flip). Acts 1, 2 and 3 are complete. Still to come: Worlds 17–20 as laid out in ROADMAP.md, Wish Stars, Night versions, Herd Replay
 8. Polish: music, juice, performance pass on a real iPhone
 
 Still open from the handover: whether to add same-device co-op later.

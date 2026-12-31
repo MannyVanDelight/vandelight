@@ -90,6 +90,13 @@ export function buildEntities(level, gradient, scene) {
       }
       ent.rings = rings; ent.h = h; ent.w = w;
       ent.box = [e.x + 0.15, e.y + 0.3, e.x + w - 0.15, e.y + h];
+    } else if (e.type === 'flipOrb') {   // Dreamy Clouds: a dream bubble with an arrow. Touch it and gravity points that way
+      const up = e.dir !== 'down';
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.55, 20, 14), new THREE.MeshStandardMaterial({ color: up ? '#ffb8f0' : '#b8d8ff', transparent: true, opacity: 0.55, roughness: 0.1, emissive: up ? '#c060b0' : '#4a7ac8', emissiveIntensity: 0.45 }));
+      const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.5, 12), new THREE.MeshBasicMaterial({ color: '#ffffff' }));
+      arrow.rotation.z = up ? 0 : Math.PI;
+      g.add(ball, arrow); g.position.set(e.x + 0.5, e.y + 0.6, 0.1);
+      ent.ball = ball; ent.arrow = arrow; ent.up = up; ent.cx = e.x + 0.5; ent.cy = e.y + 0.6;
     } else if (e.type === 'mirror') {    // Silver Lake: a tall magic mirror. Run through it to flip between the sun side and the moon side
       const h = e.h ?? 3.2;
       const frame = new THREE.Mesh(new THREE.TorusGeometry(1, 0.12, 8, 28), toon('#e8d8a0', { metalness: 0.6, roughness: 0.3 }));
@@ -294,6 +301,18 @@ export function stepEntities(list, p, dt, emit) {
       }
     } else if (e.type === 'updraft') {
       if (!p.grounded && !p.rail && overlap(p, e.box)) p.draft = 2;
+    } else if (e.type === 'flipOrb') {
+      e.t += dt;
+      e.mesh.position.y = e.cy + Math.sin(e.t * 2.5) * 0.1;
+      e.arrow.position.y = Math.sin(e.t * 5) * 0.08 * (e.up ? 1 : -1);
+      const want = e.up, near = Math.abs(p.x - e.cx) < p.hw + 0.5 && p.y < e.cy + 0.6 && p.y + p.h > e.cy - 0.6;
+      e.ball.material.opacity = p.flip === want ? 0.25 : 0.55;
+      if (near && !p.dead && p.flip !== want) {
+        p.flip = want; p.grounded = false; p.coyote = 0; p.rising = false; p.stomping = false;
+        p.vy = want ? 3 : -3;
+        p.refillWings('orb');
+        emit('flip', { x: e.cx, y: e.cy, up: want });
+      }
     } else if (e.type === 'mirror') {
       // which side of the mirror Sparklemane is on; crossing it flips the world
       const side = Math.sign(p.x - e.cx) || e.side;

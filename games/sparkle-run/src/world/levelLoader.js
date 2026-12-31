@@ -44,6 +44,13 @@ export const THEMES = {
     pebbles: ['#ffe066', '#b9a2ff', '#ffffff'], chasm: ['#7a6ab0', '#1d1538'], bramble: '#6a3f8f',
     light: { hemi: 0.75, sun: 1.1, fill: 1.0, rim: 1.2, bg: '#8f7fc8', ground: '#d9cdf0' },
   },
+  // Dreamy Clouds: pink and lilac cloud fluff, soft yellow stars for flowers
+  dream: {
+    earth: { h: 0.85, hd: 0.03, s: 0.45, l: 0.84 }, strata: 0.04, grass: { h: 0.82, s: 0.5, l: 0.93 }, drip: '#ffe0fa', tuft: '#f4e0ff',
+    flowers: ['#fff4a0', '#ffffff', '#bfe0ff'], flowerGlow: 0.5, shroom: '#ffb8f0', shroomGlow: 0.6,
+    pebbles: ['#ffd8f4', '#e0d8ff', '#ffffff'], chasm: ['#b8a0e8', '#6a50a8'], bramble: '#8a5ab0',
+    light: { hemi: 0.95, sun: 1.1, fill: 1.1, rim: 1.2, bg: '#d8c0f0', ground: '#ffe0fa' },
+  },
   // Silver Lake: pale silver-grey stone, blue-green lawn, white and blue flowers
   lake: {
     earth: { h: 0.6, hd: 0.03, s: 0.15, l: 0.5 }, strata: 0.05, grass: { h: 0.45, s: 0.4, l: 0.5 }, drip: '#7fc8b0', tuft: '#8fd8c0',
@@ -343,6 +350,9 @@ const SKIES = {
   // Rainbow Castle: above the clouds, under the Grumble Storm; towers just behind the path
   castle: { top: '#3d3478', mid: '#8f7fc8', horizon: '#ffd6ec', fog: '#b9a8e0', fogNear: 40, fogFar: 200, mtn: ['#ffffff', '#f4ecff'], cap: '#ffffff',
     hills: ['#ffffff', '#f4ecff'], trees: ['#ff9fd6', '#b9a2ff'], trunk: '#ffffff', bush: ['#ffffff', '#f4ecff'], towers: true, sun: false, cloud: '#8a80b8', noCastle: true, stormSky: true },
+  // Dreamy Clouds: a pink and lilac dream sky full of stars, cloud hills all around
+  dream: { top: '#6a5ac8', mid: '#d8a8e8', horizon: '#ffe0f0', fog: '#e8c8f0', fogNear: 40, fogFar: 200, mtn: ['#ffffff', '#f8e8ff'], cap: '#ffffff',
+    hills: ['#fff0fa', '#f0e0ff'], trees: ['#ffd8f4', '#e0d8ff', '#fff4c0'], trunk: '#ffffff', bush: ['#fff0fa', '#f4e8ff'], starfield: true, sun: false, cloud: '#ffffff', noCastle: true },
   // Silver Lake: a soft blue twilight over a still lake, the nearly full Moon above, birches on the shore
   lake: { top: '#2a3a7a', mid: '#7a9ad0', horizon: '#e0e8ff', fog: '#9ab0d8', fogNear: 40, fogFar: 200, mtn: ['#5a6a9a', '#6a7aaa'], cap: '#ffffff',
     hills: ['#4a7a7a', '#558a85'], trees: ['#8fbfa0', '#9fcfb0', '#a8d8c0'], trunk: '#f0f0f0', bush: ['#5a8a7a', '#6a9a8a'], lake: true, starfield: true, sun: false, cloud: '#c8d0f0', noCastle: true },

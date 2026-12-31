@@ -203,6 +203,19 @@ export const WORLDS = [
       { id: 'w15-boss', name: 'Glimmerfin', blurb: 'Win the last moonbeam', node: [915, 175], boss: true },
     ],
   },
+  {
+    n: 16, name: 'Dreamy Clouds', theme: 'dream', ability: 'Gravity flip', abilityHint: 'Touch a pink dream bubble and you fall UP: run along the ceiling, and Jump jumps down! A blue bubble puts you the right way up again.', star: true,
+    levels: [
+      { id: 'w16-l1', name: 'Upside Down', blurb: 'Fall up!', node: [75, 300] },
+      { id: 'w16-l2', name: 'Pillow Fort', blurb: 'Over the wall', node: [195, 185] },
+      { id: 'w16-l3', name: 'Sweet Dreams', blurb: 'Holes and thorns', node: [315, 300] },
+      { id: 'w16-l4', name: 'Topsy-Turvy', blurb: 'Up the pillow tower', node: [435, 185] },
+      { id: 'w16-l5', name: 'Night Light', blurb: 'Dreams in the dark', node: [555, 300] },
+      { id: 'w16-sky', name: 'Pillow Flight', blurb: 'Fly!', node: [675, 185], sky: true },
+      { id: 'w16-l6', name: 'Lullaby Run', blurb: 'Run to the music', node: [795, 300], beat: true },
+      { id: 'w16-boss', name: 'Dozy the Dream Sheep', blurb: 'Win a friendship star', node: [915, 175], boss: true },
+    ],
+  },
 ];
 export const CHAIN = WORLDS.flatMap(w => w.levels);
 export const ALL_LEVELS = [PRACTICE, ...CHAIN];

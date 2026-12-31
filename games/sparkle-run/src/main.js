@@ -279,6 +279,10 @@ async function boot() {
         addGems(e.gems);
         factsEl.textContent = engine.data.practised.length;
         break;
+      case 'flip':
+        sfx.play('flap'); sfx.play('railOn');
+        sparks.burst(e.x, e.y, 20, { speed: 3.5, life: 0.7, size: 0.4, colors: e.up ? ['#ffb8f0', '#ffffff', '#ffe0fa'] : ['#b8d8ff', '#ffffff', '#e0f0ff'] });
+        break;
       case 'mirror':
         sfx.play('click'); sfx.play('railOn');
         sparks.burst(e.x, e.y, 24, { speed: 4, life: 0.8, size: 0.45, colors: e.moon ? ['#b8d0ff', '#ffffff', '#8aa8ff'] : ['#ffd060', '#ffffff', '#fff4a0'] });
@@ -421,7 +425,7 @@ async function boot() {
         sfx.play('fanfare'); showBoss();
         for (let i = 0; i < 5; i++) sparks.burst(e.x + (i - 2) * 1.2, e.y + 1 + (i % 2), 26, { speed: 6, life: 1.2, size: 0.7, g: 3, colors: RAINBOW.concat(['#ffffff']) });
         items.goal?.unlock();
-        toast(`${e.name} is happy!`, boss.kind === 'storm' ? 'The storm is gone! Run to the finish.' : worldOf(levelId)?.friend ? `${worldOf(levelId).friend} is free! Run to the finish.` : worldOf(levelId)?.moonbeam ? 'A moonbeam shines where the finish is. Go and get it!' : 'A rainbow piece shines where the finish is. Go and get it!');
+        toast(`${e.name} is happy!`, boss.kind === 'storm' ? 'The storm is gone! Run to the finish.' : worldOf(levelId)?.friend ? `${worldOf(levelId).friend} is free! Run to the finish.` : worldOf(levelId)?.moonbeam ? 'A moonbeam shines where the finish is. Go and get it!' : worldOf(levelId)?.star ? 'A friendship star shines where the finish is. Go and get it!' : 'A rainbow piece shines where the finish is. Go and get it!');
         break;
       case 'corner': debug.flash('corner correction'); break;
       case 'ledge': debug.flash('ledge assist'); break;
@@ -476,6 +480,7 @@ async function boot() {
     else if (level.rhythm) toast('Run to the music!', 'Sparklemane runs by herself. Jump where the gems arc.');
     else if (level.dark && level.theme === 'castle') toast('Your horn shines', 'Sparklemane’s horn lights up the dark halls. Bump the crystal doors open.');
     else if (level.gimmick === 'gust') toast('Gusts!', 'Some winds come and go. When the white streaks fade, the wind is resting: go!');
+    else if (level.gimmick === 'flip') toast('Dream bubbles', 'Touch a pink bubble and you fall UP: run along the ceiling! A blue bubble puts you the right way up again.');
     else if (level.gimmick === 'mirror') toast('Magic mirrors', 'Run through a mirror to flip sides. On the sun side the gold blocks are solid; on the moon side the silver ones are!');
     else if (level.dark && level.theme === 'lake') toast('The lake at night', 'It is dark under the trees. The glowing mushrooms show the way.');
     else if (level.gimmick === 'sleepy') toast('Sleepy ghosts', 'You can stand on the friendly ghosts. When one starts to wobble it is nodding off, so hop away!');
@@ -544,7 +549,7 @@ async function boot() {
   resize();
 
   // ---- Loop ----
-  let last = now(), acc = 0, fps = 60, time = 0, dustT = 0, grindT = 0;
+  let last = now(), acc = 0, fps = 60, time = 0, dustT = 0, grindT = 0, flipK = 0;
   const musicSync = () => { if (level.rhythm) sfx.syncMusic((player.x - level.rhythm.x0) / level.rhythm.tilesPerBeat); };
   const gateCtx = { engine, emit, now: 0 };
   const enemyCtx = {
@@ -594,7 +599,10 @@ async function boot() {
     const a = running ? acc / STEP : 1;
     const rx = player.px + (player.x - player.px) * a;
     const ry = player.py + (player.y - player.py) * a;
-    unicorn.root.position.set(rx, ry - Math.min(0.55, player.sandStill * 0.5), 0);   // (sinking sand)
+    flipK += ((player.flip ? 1 : 0) - flipK) * Math.min(1, dt * 12);   // Dreamy Clouds: turn upside down
+    if (Math.abs(flipK - (player.flip ? 1 : 0)) < 0.01) flipK = player.flip ? 1 : 0;
+    unicorn.root.position.set(rx, ry - Math.min(0.55, player.sandStill * 0.5) + flipK * player.h, 0);   // (sinking sand)
+    unicorn.root.rotation.x = flipK * Math.PI;
     unicorn.root.visible = !player.dead;
     unicorn.update(dt, player);
 
@@ -631,7 +639,7 @@ async function boot() {
     }
 
     // Soft blob shadow
-    const floor = world.floorBelow(rx, ry + 0.05);
+    const floor = flipK > 0.01 ? null : world.floorBelow(rx, ry + 0.05);   // (no shadow while upside down)
     if (floor !== null && !player.dead && !player.rescue) {
       const s = Math.max(0.3, 1 - (ry - floor) * 0.12);
       shadow.visible = true;

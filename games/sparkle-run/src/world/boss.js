@@ -33,6 +33,7 @@ export const BOSS_TIPS = {
   grumblecloud: 'Stay out of the rain. When it is tired and low, hop on top. 3 hops!',
   rumblestone: 'Jump over it when it charges. When it is dizzy, hop on its head. 3 hops!',
   robot: 'Jump over Sprocket when it charges. Bolts fall when it bonks the wall. When it is dizzy, hop on its head. 3 hops!',
+  sheep: 'Dozy drops sleepy dream clouds: stay out from under them. When it gets tired and floats low, hop on its head. 3 hops!',
   drake: 'Puffy drops warm embers: stay out from under it. When it gets tired and sinks low, hop on its head. 3 hops!',
   moth: 'Duskwing sprinkles sleepy moon dust: stay out from under it. When it gets tired and sinks low, hop on its head. 3 hops!',
   yeti: 'Jump over Grumblefrost when it charges. Icicles fall when it bonks the wall. When it is dizzy, hop on its head. 3 hops!',
@@ -46,7 +47,7 @@ export const BOSS_TIPS = {
   frog: 'Run away when Old Croaker crouches, jump the rolling seed pods. When it is tired, hop on its head. 3 hops!',
   crab: 'Run away when Captain Pinch crouches, jump the rolling pearls. When it is tired, hop on its shell. 3 hops!',
 };
-export const BOSS_NAMES = { grumblecloud: 'King Grumblecloud', rumblestone: 'Rumblestone', bonbon: 'Big Bonbon', grumblebark: 'Old Grumblebark', storm: 'The Grumble Storm', puff: 'Sir Huffalot', yeti: 'Grumblefrost', crab: 'Captain Pinch', robot: 'Sprocket', moth: 'Duskwing', drake: 'Puffy the Ember Drake', fish: 'Glimmerfin', frog: 'Old Croaker' };
+export const BOSS_NAMES = { grumblecloud: 'King Grumblecloud', rumblestone: 'Rumblestone', bonbon: 'Big Bonbon', grumblebark: 'Old Grumblebark', storm: 'The Grumble Storm', puff: 'Sir Huffalot', yeti: 'Grumblefrost', crab: 'Captain Pinch', robot: 'Sprocket', moth: 'Duskwing', drake: 'Puffy the Ember Drake', sheep: 'Dozy the Dream Sheep', fish: 'Glimmerfin', frog: 'Old Croaker' };
 
 const overlap = (p, x0, y0, x1, y1) => p.x + p.hw > x0 && p.x - p.hw < x1 && p.y + p.h > y0 && p.y < y1;
 
@@ -270,6 +271,27 @@ function buildMoth() {
   return g;
 }
 
+// Dozy the Dream Sheep (World 16): a woolly cloud sheep floating in a nightcap.
+// Same pattern as King Grumblecloud.
+function buildSheep() {
+  const g = new THREE.Group();
+  const cm = mat('#fff4fc', { roughness: 0.9 });
+  [[0, 0, 0, 1.0], [-0.7, 0.2, 0, 0.7], [0.6, 0.3, 0, 0.7], [-0.3, 0.6, 0.1, 0.65], [0.3, -0.35, 0.2, 0.6], [-0.6, -0.35, 0.1, 0.55]].forEach(([x, y, z, r]) => {
+    const puff = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), cm); puff.position.set(x, y, z); g.add(puff);
+  });
+  const skin = mat('#6a5a8a', { roughness: 0.6 });
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.5, 14, 10), skin); head.position.set(0.15, 0.05, 0.85); head.scale.set(1, 0.9, 0.7); g.add(head);
+  for (const sd of [-1, 1]) {
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 6), skin); ear.position.set(0.15 + sd * 0.5, 0.2, 0.75); ear.scale.set(1.6, 0.6, 0.6); g.add(ear);
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.45, 8), skin); leg.position.set(sd * 0.45, -0.95, 0.2); g.add(leg);
+  }
+  const cap = new THREE.Mesh(new THREE.ConeGeometry(0.4, 0.95, 12), mat('#8ab0ff', { roughness: 0.6 })); cap.position.set(0.2, 1.15, 0.2); cap.rotation.z = -0.5; g.add(cap);
+  const bob = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 6), mat('#fff4a0', { emissive: '#b3a030', emissiveIntensity: 0.4 })); bob.position.set(0.62, 1.48, 0.2); g.add(bob);
+  const f = face(g, 0.15, 0.1, 1.15);
+  g.userData = { cm, ...f };
+  return g;
+}
+
 // Puffy the Ember Drake (World 13): a round little dragon with stubby wings.
 // Same pattern as King Grumblecloud: it flies over, drops warm embers, gets
 // tired and sinks low.
@@ -402,10 +424,10 @@ export function buildBoss(level, world, scene) {
   const e = level.entities.find(o => o.type === 'boss');
   if (!e) return null;
   const kind = e.kind || 'grumblecloud';
-  const mesh = kind === 'rumblestone' ? buildRumblestone() : kind === 'yeti' ? buildYeti() : kind === 'robot' ? buildRobot() : kind === 'moth' ? buildMoth() : kind === 'drake' ? buildDrake() : kind === 'bonbon' ? buildBonbon() : kind === 'crab' ? buildCrab() : kind === 'frog' ? buildFrog() : kind === 'fish' ? buildFish() : kind === 'grumblebark' ? buildGrumblebark() : kind === 'puff' ? buildPuff(e.look) : buildGrumblecloud(kind === 'storm');
+  const mesh = kind === 'rumblestone' ? buildRumblestone() : kind === 'yeti' ? buildYeti() : kind === 'robot' ? buildRobot() : kind === 'moth' ? buildMoth() : kind === 'drake' ? buildDrake() : kind === 'sheep' ? buildSheep() : kind === 'bonbon' ? buildBonbon() : kind === 'crab' ? buildCrab() : kind === 'frog' ? buildFrog() : kind === 'fish' ? buildFish() : kind === 'grumblebark' ? buildGrumblebark() : kind === 'puff' ? buildPuff(e.look) : buildGrumblecloud(kind === 'storm');
   const S = kind === 'storm' ? 1.6 : 1;   // the Grumble Storm is a much bigger cloud
   mesh.scale.setScalar(S);
-  const cloudy = kind === 'grumblecloud' || kind === 'storm' || kind === 'moth' || kind === 'drake';
+  const cloudy = kind === 'grumblecloud' || kind === 'storm' || kind === 'moth' || kind === 'drake' || kind === 'sheep';
   scene.add(mesh);
   const floor = e.y, ceil = e.ceil ?? world.h - 1;
   const b = {
@@ -463,7 +485,7 @@ export function buildBoss(level, world, scene) {
     for (const o of bolts) { o.state = 'off'; o.g.visible = false; }
     b.bend = 0; b.cycle = 0; b.boltT = 0;
     const u = mesh.userData;
-    if (u.cm) u.cm.color.set(kind === 'storm' ? '#5d547f' : kind === 'moth' ? '#5a4a8a' : kind === 'drake' ? '#ff7a4a' : '#8f86b8');
+    if (u.cm) u.cm.color.set(kind === 'storm' ? '#5d547f' : kind === 'moth' ? '#5a4a8a' : kind === 'drake' ? '#ff7a4a' : kind === 'sheep' ? '#fff4fc' : '#8f86b8');
     if (u.rock) u.rock.color.set(kind === 'yeti' ? '#e8f2ff' : kind === 'robot' ? '#e0b050' : '#8370b5');
     if (u.candy) u.candy.color.set('#ff7ab8');
     if (u.leaves) u.leaves.color.set('#3f8f5f');
@@ -795,7 +817,7 @@ export function buildBoss(level, world, scene) {
     }
     if (cloudy) {
       if (u.wings) u.wings.forEach((w, i) => { w.rotation.y = (i ? -1 : 1) * (0.3 + Math.sin(time * (dazed ? 3 : 9)) * 0.45); });
-      const target = kind === 'drake' ? (isHappy ? '#ffb08a' : angry ? '#e8502a' : dazed ? '#ffa080' : '#ff7a4a') : kind === 'moth' ? (isHappy ? '#e8e0ff' : angry ? '#3a2a6a' : dazed ? '#9a8ac8' : '#5a4a8a') : isHappy ? '#ffffff' : kind === 'storm' ? (angry ? '#463e66' : dazed ? '#8a80b8' : '#5d547f') : angry ? '#6f6699' : dazed ? '#b3abd6' : '#8f86b8';
+      const target = kind === 'sheep' ? (isHappy ? '#ffffff' : angry ? '#d8c8f0' : dazed ? '#f0e8ff' : '#fff4fc') : kind === 'drake' ? (isHappy ? '#ffb08a' : angry ? '#e8502a' : dazed ? '#ffa080' : '#ff7a4a') : kind === 'moth' ? (isHappy ? '#e8e0ff' : angry ? '#3a2a6a' : dazed ? '#9a8ac8' : '#5a4a8a') : isHappy ? '#ffffff' : kind === 'storm' ? (angry ? '#463e66' : dazed ? '#8a80b8' : '#5d547f') : angry ? '#6f6699' : dazed ? '#b3abd6' : '#8f86b8';
       u.cm.color.lerp(new THREE.Color(target), Math.min(1, dt * 5));
       mesh.position.set(b.x, b.y + Math.sin(time * 1.6) * 0.12 + (b.state === 'warn' ? Math.sin(time * 45) * 0.05 : 0), 0.2);
       if (isHappy) mesh.position.y = b.y + Math.min(3, b.happyT * 1.2) + Math.sin(time * 2) * 0.15;

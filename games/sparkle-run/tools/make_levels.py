@@ -5282,3 +5282,348 @@ L.gem_row(19, 26, 12, 1)                                   # 8
 L.e("goldenApple", 12.5, 12, index=0); L.e("goldenApple", 33.5, 12, index=1); L.e("goldenApple", 22.5, 14, index=2)
 L.e("goal", 22, 3, locked=True)
 L.save()
+
+
+# ================================================================ WORLD 16
+# Dreamy Clouds (Act 4 begins). New: dream bubbles flip gravity. A pink bubble
+# (arrow up) makes Sparklemane fall UP and run along the ceiling; a blue bubble
+# (arrow down) puts her the right way up. While upside down, Jump jumps "down"
+# from the ceiling. Ceilings are rows 10-11; a hole in the ceiling is a pit.
+# Upside-down stretches use only plain ground and brambles (no movers, water,
+# bouncy or crumbly clouds).
+
+def W16(lid, name, gimmick, W, **k):
+    L = Level(lid, name, gimmick, W, world=16, theme="dream", **k)
+    L.ceils = []
+    plain = L.save
+    def save():   # (ground() and gap() clear the columns above them, so ceilings go back in last)
+        for x0, x1, y in L.ceils: L.fill(x0, x1, y, y + 1, '#')
+        plain()
+    L.save = save
+    return L
+
+def orb(L, x, up=True):
+    # pink orbs sit on the floor; blue orbs hang just under the ceiling
+    L.e("flipOrb", x, 3 if up else 8.6, dir="up" if up else "down")
+
+def ceil(L, x0, x1, y=10):
+    L.fill(x0, x1, y, y + 1, '#'); L.ceils.append((x0, x1, y))
+
+UPY = 9.2   # gem height along the ceiling (where Sparklemane is when upside down)
+
+def top_up16(L, extra=()):
+    L.top_up(list(extra) + [(x + 0.5, 4.2) for x in range(2, 4)] + [(x + 0.25, 5.4) for x in range(5, 14)] + [(x + 0.75, 6.6) for x in range(5, 14)] + [(x + 0.5, 4.2) for x in range(201, 224, 2)])
+
+# ---------------------------------------------------------------- 16-1 Upside Down
+L = W16("w16-l1", "Upside Down", "flip", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: fall up, run along the ceiling over a gap, come back down
+L.ground(0, 22, 3); ceil(L, 14, 46)
+orb(L, 17, True)
+L.gem_row(19, 41, UPY, 2)                                  # 12
+orb(L, 42, False)
+L.ground(35, 60, 3)
+L.e("checkpoint", 48, 3)
+L.e("rainbowGate", 58, 3)                                  # bubbles at 50-54
+L.gem_row(49, 54, 4.2, 2)                                  # 3
+# Develop: holes in the ceiling to jump over
+L.ground(61, 64, 3); orb(L, 62, True)
+ceil(L, 60, 71); ceil(L, 76, 85); ceil(L, 90, 100)
+L.gem_row(64, 70, UPY, 2); L.gem_arc(71, 76, UPY, -2, 3); L.gem_row(77, 84, UPY, 2); L.gem_arc(85, 90, UPY, -2, 3); L.gem_row(91, 96, UPY, 2)   # 4+3+4+3+3
+orb(L, 98, False)
+L.e("goldenApple", 81, 6.5, index=0)
+L.ground(98, 140, 3)
+L.e("checkpoint", 104, 3)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+L.gem_row(105, 126, 4.2, 2)                                # 11
+# Twist: brambles hanging from the ceiling, a pit below
+L.ground(141, 144, 3); orb(L, 142, True)
+ceil(L, 141, 188)
+for x in (152, 162, 172): L.fill(x, x + 1, 9, 9, 'x'); L.gem_arc(x - 2, x + 3, UPY, -2.5, 4)   # 12
+L.gem_row(145, 149, UPY, 2); L.gem_row(176, 184, UPY, 2)   # 3 + 5
+L.e("moonShard", 167, 6)
+orb(L, 186, False)
+L.ground(186, 240, 3)
+L.e("checkpoint", 192, 3)
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+L.gem_row(193, 224, 4.2, 4)                                # 8
+L.e("goldenApple", 157, 6.5, index=1)
+# Victory lap
+L.e("spring", 243, 3)
+L.gap(246, 266); glide(L, 245, 13, 5, step=4)              # 5
+L.e("goldenApple", 243.5, 17, index=2)
+L.ground(267, 288, 3)
+L.e("goal", 282, 3)
+top_up16(L, [(x + 0.5, 4.2) for x in range(268, 281)])
+L.save()
+
+# ---------------------------------------------------------------- 16-2 Pillow Fort
+L = W16("w16-l2", "Pillow Fort", "flip", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: a pillow wall blocks the floor: go over it on the ceiling
+L.ground(0, 60, 3); ceil(L, 16, 44)
+orb(L, 18, True)
+L.fill(26, 30, 3, 7, '#')                                  # the pillow wall (room to pass under the ceiling)
+L.gem_row(20, 24, UPY, 2); L.gem_row(32, 40, UPY, 2)       # 3 + 5
+orb(L, 41, False)
+L.e("checkpoint", 46, 3)
+L.e("rainbowGate", 58, 3)                                  # bubbles at 50-54
+L.gem_row(47, 54, 4.2, 2)                                  # 4
+# Develop: ceiling steps going up and down (the ceiling is the floor now)
+L.ground(61, 64, 3); orb(L, 62, True)
+ceil(L, 60, 70); ceil(L, 71, 78, 9); ceil(L, 79, 86, 8); ceil(L, 87, 94, 9); ceil(L, 95, 100)
+for x0, y in ((63, 10), (71, 9), (79, 8), (87, 9), (95, 10)): L.gem_row(x0, x0 + 5, y - 0.8, 2)   # 15
+L.e("goldenApple", 82, 5.5, index=0)
+orb(L, 99, False)
+L.ground(99, 140, 3)
+L.e("checkpoint", 104, 3)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+L.gem_row(105, 126, 4.2, 2)                                # 11
+# Twist: flip, flip back, flip again: floor and ceiling take turns
+L.ground(141, 150, 3); orb(L, 146, True)
+ceil(L, 144, 160); orb(L, 158, False)
+L.ground(158, 166, 3); orb(L, 164, True)
+ceil(L, 162, 178); orb(L, 176, False)
+L.ground(176, 240, 3)
+L.gem_row(148, 156, UPY, 2); L.gem_row(159, 163, 4.2, 2); L.gem_row(166, 174, UPY, 2)   # 5 + 3 + 5
+L.e("moonShard", 161, 7)
+L.e("checkpoint", 192, 3)
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+L.gem_row(180, 224, 4.2, 3)                                # 15
+L.e("goldenApple", 170, 6, index=1)
+# Victory lap
+L.e("spring", 243, 3)
+L.gap(246, 266); glide(L, 245, 13, 5, step=4)              # 5
+L.e("goldenApple", 243.5, 17, index=2)
+L.ground(267, 288, 3)
+L.e("goal", 282, 3)
+top_up16(L, [(x + 0.5, 4.2) for x in range(268, 281)])
+L.save()
+
+# ---------------------------------------------------------------- 16-3 Sweet Dreams
+L = W16("w16-l3", "Sweet Dreams", "flip", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: brambles on the floor, a safe ceiling above
+L.ground(0, 60, 3); ceil(L, 16, 44)
+L.fill(22, 38, 3, 3, 'x')
+orb(L, 18, True)
+L.gem_row(20, 40, UPY, 2)                                  # 11
+orb(L, 41, False)
+L.e("checkpoint", 46, 3)
+L.e("rainbowGate", 58, 3)                                  # bubbles at 50-54
+L.gem_row(47, 54, 4.2, 2)                                  # 4
+# Develop: a normal jump-and-run over cloud steps
+for k, x in enumerate((64, 69, 74)): L.fill(x, x + 3, 3, 3 + k, '#'); L.gem_row(x, x + 2, 4.8 + k, 1)   # 9
+L.gap(78, 84)
+L.e("goldenApple", 81, 9, index=0)
+L.ground(85, 140, 3)
+L.e("checkpoint", 104, 3)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+L.gem_row(105, 126, 4.2, 2)                                # 11
+# Twist: upside down with holes AND brambles
+L.ground(141, 144, 3); orb(L, 142, True)
+ceil(L, 141, 160); ceil(L, 165, 175); ceil(L, 180, 190)
+L.fill(152, 153, 9, 9, 'x'); L.fill(170, 171, 9, 9, 'x')
+L.gem_row(145, 150, UPY, 2); L.gem_arc(150, 155, UPY, -2.5, 3); L.gem_arc(159, 166, UPY, -2, 4); L.gem_arc(168, 173, UPY, -2.5, 3); L.gem_arc(174, 181, UPY, -2, 4)   # 3+3+4+3+4
+L.e("moonShard", 162.5, 6.5)
+orb(L, 188, False)
+L.ground(188, 240, 3)
+L.e("checkpoint", 192, 3)
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+L.gem_row(193, 224, 4.2, 3)                                # 11
+L.e("goldenApple", 177.5, 6.5, index=1)
+# Victory lap
+L.e("spring", 243, 3)
+L.gap(246, 266); glide(L, 245, 13, 5, step=4)              # 5
+L.e("goldenApple", 243.5, 17, index=2)
+L.ground(267, 288, 3)
+L.e("goal", 282, 3)
+top_up16(L, [(x + 0.5, 4.2) for x in range(268, 281)])
+L.save()
+
+# ---------------------------------------------------------------- 16-4 Topsy-Turvy
+L = W16("w16-l4", "Topsy-Turvy", "flip", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: the floor ends; flip up to cross on the ceiling, then wings work upside down too
+L.ground(0, 20, 3); orb(L, 17, True)
+ceil(L, 14, 30); ceil(L, 36, 46)
+L.gem_row(19, 29, UPY, 2); L.gem_arc(30, 36, UPY, -2.5, 4); L.gem_row(37, 41, UPY, 2)   # 6+4+3
+orb(L, 43, False)
+L.ground(43, 60, 3)
+L.e("checkpoint", 48, 3)
+L.e("rainbowGate", 58, 3)                                  # bubbles at 50-54
+L.gem_row(49, 54, 4.2, 2)                                  # 3
+# Develop: wall-kick up a pillow tower to reach a pink bubble at the top
+L.ground(61, 66, 3); L.fill(67, 69, 3, 9, '#'); climb(L, 67, 4, 9)   # 5
+ceil(L, 60, 96, 12)
+L.e("flipOrb", 71, 10, dir="up")
+L.gem_row(72, 94, 10.2, 2)                                 # 12
+L.e("flipOrb", 94, 10.6, dir="down")
+L.gap(70, 96)
+L.e("goldenApple", 82, 7, index=0)
+L.ground(97, 140, 3)
+L.e("checkpoint", 104, 3)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+L.gem_row(105, 126, 4.2, 2)                                # 11
+# Twist: two long holes in the ceiling: jump (down) and flap across
+L.ground(141, 144, 3); orb(L, 142, True)
+ceil(L, 141, 158); ceil(L, 165, 172); ceil(L, 179, 190)
+L.gem_row(145, 156, UPY, 2); L.gem_arc(158, 165, UPY, -2.5, 4); L.gem_arc(172, 179, UPY, -2.5, 4)   # 6+4+4
+L.e("moonShard", 168.5, 7)
+orb(L, 188, False)
+L.ground(188, 240, 3)
+L.e("checkpoint", 192, 3)
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+L.gem_row(193, 224, 4.2, 4)                                # 8
+L.e("goldenApple", 175.5, 6.5, index=1)
+# Victory lap
+L.e("spring", 243, 3)
+L.gap(246, 266); glide(L, 245, 13, 5, step=4)              # 5
+L.e("goldenApple", 243.5, 17, index=2)
+L.ground(267, 288, 3)
+L.e("goal", 282, 3)
+top_up16(L, [(x + 0.5, 4.2) for x in range(268, 281)])
+L.save()
+
+# ---------------------------------------------------------------- 16-5 Night Light
+L = W16("w16-l5", "Night Light", "dark", 290)
+L.extra = {"dark": True}
+def lamp16(x, y=3): L.e("glowShroom", x, y, h=1.3)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: in the dark, glowing bubbles show the way up and down
+L.ground(0, 22, 3); ceil(L, 14, 46); orb(L, 17, True)
+for x in (8, 48): lamp16(x)
+L.gem_row(19, 41, UPY, 2)                                  # 12
+orb(L, 42, False)
+L.ground(35, 60, 3)
+L.e("checkpoint", 48, 3)
+L.e("rainbowGate", 58, 3)                                  # bubbles at 50-54
+L.gem_row(49, 54, 4.2, 2)                                  # 3
+# Develop: crystal doors on the floor: go around them on the ceiling
+L.ground(61, 100, 3); ceil(L, 64, 96)
+for x in (72, 84): L.fill(x, x, 3, 7, '*')
+orb(L, 66, True); orb(L, 94, False)
+L.gem_row(68, 92, UPY, 2)                                  # 13
+lamp16(62); lamp16(98)
+L.e("goldenApple", 78, 6, index=0)
+L.ground(100, 140, 3)
+L.e("checkpoint", 104, 3); lamp16(110); lamp16(130)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+L.gem_row(105, 126, 4.2, 2)                                # 11
+# Twist: a ceiling with holes in the dark
+L.ground(141, 144, 3); orb(L, 142, True)
+ceil(L, 141, 160); ceil(L, 165, 190)
+L.gem_row(145, 158, UPY, 2); L.gem_arc(159, 167, UPY, -2.5, 5); L.gem_row(169, 183, UPY, 2)   # 7+5+8
+L.e("moonShard", 163, 6.5)
+orb(L, 188, False)
+L.ground(188, 288, 3)
+for x in (150, 175, 196, 220, 256, 276): lamp16(x)
+L.e("checkpoint", 192, 3)
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+L.gem_row(193, 224, 4.2, 3)                                # 11
+L.e("goldenApple", 156, 6, index=1)
+L.e("goldenApple", 262, 8, index=2)
+L.e("goal", 280, 3)
+top_up16(L, [(x + 0.5, 4.2) for x in range(242, 278, 2)])
+L.save()
+
+# ---------------------------------------------------------------- 16-6 Pillow Flight (sky, like 6-6)
+L = W16("w16-sky", "Pillow Flight", "flight", 330, H=20)
+L.extra = {"flight": True, "noGates": True}
+L.fill(1, 12, 3, 7, '#')
+L.fill(13, 313, 2, 2, '~')                                 # soft clouds below (bouncy)
+L.fill(314, 328, 3, 5, '#')
+L.e("spawn", 4, 8); L.e("checkpoint", 4, 8)
+def pillar16(x, gc, gap=6.5, w=2):
+    a = int(round(gc - gap / 2))
+    L.fill(x, x + w - 1, 3, a - 1, '#')                    # a pillow tower
+    L.storm(x + w / 2, (gc + gap / 2 + 19) / 2, w=w + 0.4, h=19 - (gc + gap / 2))   # a rain cloud above
+L.gem_arc(14, 40, 8, 3, 10)                                # 10
+L.fill(48, 49, 3, 7, '#'); L.gem_arc(44, 53, 10, 2, 5)     # 5
+L.storm(62, 14.5, w=3, h=3); L.gem_row(58, 66, 8, 2)       # 5
+L.e("checkpoint", 72, 9, float=True)
+for x, gc in ((84, 10), (97, 10.5), (110, 9.5), (123, 9), (136, 10), (149, 10.5)):
+    pillar16(x, gc); L.gem_row(x - 1, x + 1, gc, 1)          # 18
+L.e("goldenApple", 129.5, 13.5, index=0)
+L.e("checkpoint", 162, 9.5, float=True)
+L.e("bee", 174, 9, range=2.5, axis="y", speed=1.6)
+L.gem_row(170, 178, 14, 2)                                 # 5
+L.storm(190, 6, w=2.6, h=3, range=2, axis="y", speed=2.2)
+L.storm(204, 14.8, w=2.6, h=3, range=2, axis="y", speed=2.2, phase=1.5)
+L.gem_row(186, 194, 12, 2); L.gem_row(200, 208, 8, 2)      # 10
+L.e("bee", 218, 13, range=1.5, axis="y", speed=1.4, phase=1)
+L.e("goldenApple", 218, 6, index=1)
+L.e("checkpoint", 232, 9.5, float=True)
+L.fill(244, 253, 3, 12, "#"); L.fill(245, 252, 4, 11, "."); L.fill(244, 244, 4, 11, "*"); L.fill(253, 253, 4, 11, "*")   # the dream arch
+L.e("moonShard", 248.5, 7.6)
+L.gem_ring(266, 9, 2.2, 8); L.gem_ring(280, 7.5, 2.2, 8); L.gem_ring(294, 10, 2.2, 8)   # 24
+L.e("goldenApple", 287, 13.8, index=2)
+L.e("goal", 322, 6)
+L.top_up([(300 + i * 1.2, 9 - i * 0.25) for i in range(12)] + [(16 + i * 2, 5) for i in range(20)])
+L.save()
+
+# ---------------------------------------------------------------- 16-7 Lullaby Run
+L = W16("w16-l6", "Lullaby Run", "rhythm", 345)
+L.extra = {"rhythm": {"bpm": 140, "x0": X0, "tilesPerBeat": B, "tune": "dream"}, "noGates": True}
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(bx(0), bx(3), 4.2, 3)                            # 4
+def hop16(k, top=3, n=4, h=3.2): L.gem_arc(bx(k), bx(k + 2), top + 0.9, h, n)
+for k in (4, 8, 12):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop16(k)       # 12
+L.e("checkpoint", bx(17), 3)
+for k in (20, 28):
+    L.ground(bx(k) + 3, bx(k) + 5, 11)
+    L.gem_col(bx(k) + 2, 5, 10)                            # 6 each
+    L.gem_row(bx(k) + 3, bx(k) + 5, 11.8, 1)               # 3 each
+L.e("goldenApple", bx(28) + 4, 16, index=0)
+L.e("checkpoint", bx(35), 3)
+for k in (38, 46):
+    L.gap(bx(k) + 2, bx(k) + 10); L.fill(bx(k) + 2, bx(k) + 10, 0, 0, '~')
+    L.gem_arc(bx(k), bx(k) + 6, 3.9, 3.2, 3); glide(L, bx(k) + 7, 6.2, 2, step=3)   # 5 each
+L.e("checkpoint", bx(53), 3)
+for k in (56, 58, 60, 62):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop16(k, n=3)  # 12
+L.e("checkpoint", bx(67), 3)
+L.ground(bx(70) + 3, bx(70) + 5, 14)
+L.gem_col(bx(70) + 2, 5, 13)                               # 9
+L.gap(bx(70) + 6, bx(70) + 30); L.fill(bx(70) + 6, bx(70) + 30, 0, 0, '~'); glide(L, bx(70) + 6, 14.5, 7)   # 7
+L.e("moonShard", bx(70) + 4, 20)
+L.e("checkpoint", bx(84), 3)
+for k in (86, 88):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop16(k, n=3)  # 6
+L.ground(bx(92) + 3, bx(92) + 5, 11); L.gem_col(bx(92) + 2, 5, 10); L.gem_row(bx(92) + 3, bx(92) + 5, 11.8, 1)   # 9
+L.e("goldenApple", bx(96), 8, index=1)
+L.e("goldenApple", bx(58) + 4, 8.4, index=2)
+L.gem_row(bx(100), bx(108), 4.2, 3)
+L.e("goal", bx(110), 3)
+L.top_up([(bx(k) + 0.5, 4.2) for k in range(15, 20)] + [(bx(k) + 0.5, 4.2) for k in range(64, 70)] + [(bx(k) + 0.5, 4.2) for k in range(81, 86)])
+L.save()
+
+
+
+
+
+
+
+
+
+
+
+# ---------------------------------------------------------------- 16-8 Dozy the Dream Sheep
+L = W16("w16-boss", "Dozy the Dream Sheep", "boss", 48, H=20)
+L.want = 40
+L.extra = {"noGates": True, "boss": "sheep"}
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.e("boss", 30, 3, kind="sheep", x0=7, x1=47)
+L.fill(12, 15, 7, 7, '='); L.fill(39, 42, 7, 7, '=')      # two pillow ledges
+L.gem_arc(8, 18, 4, 4, 8); L.gem_arc(22, 32, 4, 4, 8); L.gem_arc(36, 46, 4, 4, 8)   # 24
+L.gem_row(12, 15, 8.2, 1); L.gem_row(39, 42, 8.2, 1)       # 8
+L.gem_row(24, 31, 11, 1)                                   # 8
+L.e("goldenApple", 13.5, 11, index=0); L.e("goldenApple", 40.5, 11, index=1); L.e("goldenApple", 27.5, 12, index=2)
+L.e("goal", 27, 3, locked=True)
+L.save()
