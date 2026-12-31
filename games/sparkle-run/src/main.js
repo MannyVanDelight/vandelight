@@ -279,6 +279,10 @@ async function boot() {
         addGems(e.gems);
         factsEl.textContent = engine.data.practised.length;
         break;
+      case 'fakeWall':
+        sfx.play('gem', { quiet: true });
+        sparks.burst(e.x, e.y, 10, { speed: 2, life: 0.6, size: 0.35, colors: ['#e8e0ff', '#ffffff'] });
+        break;
       case 'geyser':
         sfx.play('spring');
         dust.burst?.(e.x, e.y, 8, { colors: ['#ffffff', '#f0f0f0'] });
@@ -433,7 +437,7 @@ async function boot() {
     for (const e of entities) if (e.type === 'iceBlock' || e.type === 'lily') { e.placed = false; e.state = 'up'; e.t = 0; }   // ice blocks come back on a restart
     for (const e of entities) if (e.type === 'swBlock') e.solid = undefined; // switch blocks back to red
     if (entities.sw) { entities.sw.on = false; entities.sw.star = {}; }
-    for (const e of entities) if (e.type === 'telescope') e.timer = 0;
+    for (const e of entities) { if (e.type === 'telescope') e.timer = 0; if (e.type === 'sleepy') e.t = (e.phase ?? 0) * (e.period ?? 4); }
     player.safeMode = mode === 'math';
     player.reset(spawn.x, spawn.y); cam.snap(player);
     for (const g of gates) g.reset(mode === 'math');
@@ -466,6 +470,9 @@ async function boot() {
     else if (level.rhythm) toast('Run to the music!', 'Sparklemane runs by herself. Jump where the gems arc.');
     else if (level.dark && level.theme === 'castle') toast('Your horn shines', 'Sparklemane’s horn lights up the dark halls. Bump the crystal doors open.');
     else if (level.gimmick === 'gust') toast('Gusts!', 'Some winds come and go. When the white streaks fade, the wind is resting: go!');
+    else if (level.gimmick === 'sleepy') toast('Sleepy ghosts', 'You can stand on the friendly ghosts. When one starts to wobble it is nodding off, so hop away!');
+    else if (level.gimmick === 'fakewall') toast('See-through walls', 'Some walls are not really there. Walk into them to find secret rooms!');
+    else if (level.dark && level.theme === 'manor') toast('Lights out', 'It is dark in the cellar. The glowing mushrooms show the way.');
     else if (level.gimmick === 'geyser') toast('Steam geysers', 'Watch the vent: it hisses, then puffs. Stand on it when it puffs to fly up high!');
     else if (level.dark && level.theme === 'ember') toast('Inside the volcano', 'It is dark in here. The glowing mushrooms show the way.');
     else if (level.gimmick === 'slide') toast('Sand slides', 'The sand slides carry you fast. Jump off the end for a long leap!');

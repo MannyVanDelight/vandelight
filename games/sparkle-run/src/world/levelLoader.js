@@ -44,6 +44,13 @@ export const THEMES = {
     pebbles: ['#ffe066', '#b9a2ff', '#ffffff'], chasm: ['#7a6ab0', '#1d1538'], bramble: '#6a3f8f',
     light: { hemi: 0.75, sun: 1.1, fill: 1.0, rim: 1.2, bg: '#8f7fc8', ground: '#d9cdf0' },
   },
+  // Sleepy Ghost Manor: grey-violet stone, a soft purple lawn, pale glowing flowers
+  manor: {
+    earth: { h: 0.72, hd: 0.03, s: 0.15, l: 0.32 }, strata: 0.06, grass: { h: 0.75, s: 0.25, l: 0.45 }, drip: '#8a7ab0', tuft: '#9a8ac0',
+    flowers: ['#e8e0ff', '#bfe0ff', '#ffb3d9'], flowerGlow: 0.8, shroom: '#c8b8ff', shroomGlow: 0.9,
+    pebbles: ['#5a5070', '#7a7090', '#4a4060'], chasm: ['#2a2040', '#08050f'], bramble: '#6a4a8a',
+    light: { hemi: 0.65, sun: 0.8, fill: 0.95, rim: 1.4, bg: '#3a3060', ground: '#3a3050' },
+  },
   // Ember Hills: dark red-brown rock, dry orange grass, glowing ember flowers
   ember: {
     earth: { h: 0.03, hd: 0.02, s: 0.35, l: 0.3 }, strata: 0.08, grass: { h: 0.08, s: 0.55, l: 0.5 }, drip: '#c86a3a', tuft: '#d88a4a',
@@ -329,6 +336,9 @@ const SKIES = {
   // Rainbow Castle: above the clouds, under the Grumble Storm; towers just behind the path
   castle: { top: '#3d3478', mid: '#8f7fc8', horizon: '#ffd6ec', fog: '#b9a8e0', fogNear: 40, fogFar: 200, mtn: ['#ffffff', '#f4ecff'], cap: '#ffffff',
     hills: ['#ffffff', '#f4ecff'], trees: ['#ff9fd6', '#b9a2ff'], trunk: '#ffffff', bush: ['#ffffff', '#f4ecff'], towers: true, sun: false, cloud: '#8a80b8', noCastle: true, stormSky: true },
+  // Sleepy Ghost Manor: a purple night, a pale Moon, the old manor with warm windows on the hill
+  manor: { top: '#1a1440', mid: '#4a3a80', horizon: '#a890d0', fog: '#3a3060', fogNear: 30, fogFar: 160, mtn: ['#2a2448', '#322a55'], cap: '#8a80b0',
+    hills: ['#3a3460', '#433c6a'], trees: ['#2a2440', '#33294a'], trunk: '#2a2030', bush: ['#3a3058', '#433865'], manor: true, starfield: true, fireflies: true, sun: false, cloud: '#7a70a8', noCastle: true },
   // Ember Hills: a smoky orange sky, dark hills and a big friendly volcano puffing steam
   ember: { top: '#4a2a4a', mid: '#c85a4a', horizon: '#ffb06a', fog: '#a85a50', fogNear: 30, fogFar: 170, mtn: ['#4a2a2a', '#5a3030'], cap: '#ff8a4a',
     hills: ['#5a3a30', '#6a4035'], trees: ['#c86a2a', '#d88a3a'], trunk: '#3a2a20', bush: ['#8a4a2a', '#9a5a30'], volcano: true, sun: false, cloud: '#e8a08a', noCastle: true },
@@ -512,6 +522,20 @@ export function buildBackdrop(scene, level) {
     const scope = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 1.1, 8, 10), m('#c9a050'));
     base.position.set(W * 0.75, 3, -45); dome.position.set(W * 0.75, 6, -45); scope.position.set(W * 0.75 + 2, 10, -45); scope.rotation.z = -0.7;
     group.add(base, dome, scope);
+  }
+  // Sleepy Ghost Manor: the old house on the hill, with glowing windows and a crooked tower
+  if (P.manor) {
+    const wm = m('#2a2440'), win = new THREE.MeshBasicMaterial({ color: '#ffd88a', fog: false });
+    const hx = W * 0.5, hz = -70;
+    const main = new THREE.Mesh(new THREE.BoxGeometry(30, 16, 8), wm); main.position.set(hx, 8, hz); group.add(main);
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(19, 9, 4), wm); roof.rotation.y = Math.PI / 4; roof.position.set(hx, 20.5, hz); roof.scale.z = 0.4; group.add(roof);
+    const tower = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 26, 12), wm); tower.position.set(hx + 15, 13, hz + 1); tower.rotation.z = 0.05; group.add(tower);
+    const tcap = new THREE.Mesh(new THREE.ConeGeometry(4, 7, 12), wm); tcap.position.set(hx + 15.7, 29, hz + 1); tcap.rotation.z = 0.15; group.add(tcap);
+    for (let r = 0; r < 2; r++) for (let c = 0; c < 5; c++) {
+      if ((r * 5 + c) % 3 === 1) continue;
+      const wnd = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 3), win); wnd.position.set(hx - 11 + c * 5.5, 5 + r * 6, hz + 4.05); group.add(wnd);
+    }
+    const tw = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 2.4), win); tw.position.set(hx + 15.2, 22, hz + 4.1); group.add(tw);
   }
   // Ember Hills: a big volcano far behind with a glowing top and slow steam clouds
   if (P.volcano) {

@@ -90,6 +90,21 @@ export function buildEntities(level, gradient, scene) {
       }
       ent.rings = rings; ent.h = h; ent.w = w;
       ent.box = [e.x + 0.15, e.y + 0.3, e.x + w - 0.15, e.y + h];
+    } else if (e.type === 'sleepy') {    // Ghost Manor: a sleepy ghost you can stand on. It dozes off now and then (fades away), then wakes up
+      const w = e.w ?? 3;
+      g.position.set(e.x + w / 2, e.y, 0);
+      const gm = new THREE.MeshStandardMaterial({ color: '#f4f0ff', roughness: 0.8, transparent: true, opacity: 0.9, emissive: '#a8a0d8', emissiveIntensity: 0.35 });
+      const back = new THREE.Mesh(new THREE.BoxGeometry(w - 0.06, 0.32, 1.5), gm); back.position.y = -0.16; g.add(back);
+      for (let i = 0; i < w * 2; i++) { const tl = new THREE.Mesh(new THREE.ConeGeometry(0.25, 0.6, 6), gm); tl.rotation.x = Math.PI; tl.position.set((i + 0.5) * 0.5 - w / 2, -0.6, 0); g.add(tl); }
+      const zz = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.03, 4, 10, Math.PI), new THREE.MeshBasicMaterial({ color: '#3a2a5a', transparent: true }));
+      zz.position.set(0, -0.2, 0.77); zz.rotation.z = Math.PI; g.add(zz);
+      ent.gm = gm; ent.tx = e.x; ent.ty = e.y - 1; ent.w = w; ent.solid = false; ent.t = (e.phase ?? 0) * (e.period ?? 4);
+    } else if (e.type === 'fakeWall') {  // Ghost Manor: a see-through wall. It looks solid, but you can walk right through it
+      const w = e.w ?? 2, h = e.h ?? 4;
+      const wm = new THREE.MeshStandardMaterial({ color: e.color ?? '#6a5a8a', roughness: 0.9, transparent: true, opacity: 1 });
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(w, h, 1.9), wm);
+      wall.position.set(e.x + w / 2, e.y + h / 2, 0); scene.add(wall);
+      ent.wm = wm; ent.box = [e.x - 0.5, e.y - 0.5, e.x + w + 0.5, e.y + h + 0.5]; ent.fade = 1;
     } else if (e.type === 'geyser') {    // Ember Hills: a steam vent that puffs now and then and launches you up
       const ring = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.18, 8, 16), toon('#7a5a4a', { roughness: 0.9 }));
       ring.rotation.x = -Math.PI / 2; ring.position.y = 0.1;
@@ -267,6 +282,24 @@ export function stepEntities(list, p, dt, emit) {
       }
     } else if (e.type === 'updraft') {
       if (!p.grounded && !p.rail && overlap(p, e.box)) p.draft = 2;
+    } else if (e.type === 'sleepy') {
+      const period = e.period ?? 4, awake = e.awake ?? 2.6;
+      e.t += dt;
+      const u = e.t % period;
+      const want = u < awake;                       // awake: solid; asleep: gone
+      const inside = p.x + p.hw > e.tx && p.x - p.hw < e.tx + e.w && p.y < e.ty + 1 && p.y + p.h > e.ty;
+      if (want !== e.solid && !(want && inside)) {
+        for (let x = e.tx; x < e.tx + e.w; x++) p.world.set(x, e.ty, want ? ONEWAY : EMPTY);
+        e.solid = want;
+      }
+      const drowsy = want && u > awake - 0.8;       // nodding off: it wobbles and fades a bit first
+      e.gm.opacity = !e.solid ? 0.12 : drowsy ? 0.45 + Math.sin(e.t * 20) * 0.2 : 0.9;
+      e.mesh.position.y = e.ty + 1 + (drowsy ? Math.sin(e.t * 14) * 0.05 : Math.sin(e.t * 2) * 0.03);
+    } else if (e.type === 'fakeWall') {
+      const near = !p.dead && overlap(p, e.box);
+      e.fade += ((near ? 0.35 : 1) - e.fade) * Math.min(1, dt * 6);
+      e.wm.opacity = e.fade;
+      if (near && !e.found) { e.found = true; emit('fakeWall', { x: p.x, y: p.y + 1 }); }
     } else if (e.type === 'geyser') {
       const period = e.period ?? 3, on = e.on ?? 1.1;
       e.t += dt;

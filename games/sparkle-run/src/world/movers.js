@@ -20,11 +20,12 @@ export function buildMovers(level, world, scene) {
       const g = new THREE.Group();
       const leaf = level.theme === 'woods';   // (Whispering Woods: a floating leaf instead of a crystal)
       const brass = level.theme === 'tinker'; // (Tinker Gardens: a brass plate)
-      const top = new THREE.Mesh(new THREE.BoxGeometry(w, 0.32, 1.6), brass ? mat('#e0b050', { roughness: 0.35, metalness: 0.5 }) : leaf ? mat('#5fc77a', { roughness: 0.6, emissive: '#1f6f3f', emissiveIntensity: 0.3 }) : mat('#b9a2ff', { roughness: 0.3, emissive: '#7f5cff', emissiveIntensity: 0.35 }));
+      const ghost = level.theme === 'manor';  // (Ghost Manor: a friendly ghost you ride on its flat back)
+      const top = new THREE.Mesh(new THREE.BoxGeometry(w, 0.32, 1.6), ghost ? mat('#f4f0ff', { roughness: 0.8, transparent: true, opacity: 0.9, emissive: '#a8a0d8', emissiveIntensity: 0.3 }) : brass ? mat('#e0b050', { roughness: 0.35, metalness: 0.5 }) : leaf ? mat('#5fc77a', { roughness: 0.6, emissive: '#1f6f3f', emissiveIntensity: 0.3 }) : mat('#b9a2ff', { roughness: 0.3, emissive: '#7f5cff', emissiveIntensity: 0.35 }));
       top.position.set(w / 2, -0.16, 0);
       g.add(top);
       const n = Math.max(2, Math.round(w * 1.5));
-      for (let i = 0; i < (leaf || brass ? 0 : n); i++) {
+      for (let i = 0; i < (leaf || brass || ghost ? 0 : n); i++) {
         const c = new THREE.Mesh(slab, mat(['#7ff0ff', '#c9a2ff', '#ff9fd6'][i % 3], { emissive: ['#3cc7e6', '#8f6cff', '#ff6fb3'][i % 3], emissiveIntensity: 0.6, flatShading: true, roughness: 0.2 }));
         const h = 0.4 + ((i * 37) % 7) / 10;
         c.scale.set(0.35, h, 0.35); c.rotation.x = Math.PI;
@@ -36,6 +37,15 @@ export function buildMovers(level, world, scene) {
         vein.position.set(w / 2, 0.01, 0.3); g.add(vein);
         const tip = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.12, 6, 10, Math.PI), mat('#5fc77a'));
         tip.position.set(w + 0.05, 0.1, 0); g.add(tip);
+      }
+      if (ghost) {   // a sheet that hangs down in wavy tails, two sleepy eyes and rosy cheeks
+        const gm = mat('#f4f0ff', { roughness: 0.8, transparent: true, opacity: 0.88, emissive: '#a8a0d8', emissiveIntensity: 0.3 });
+        for (let i = 0; i < w * 2; i++) { const tl = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.7, 6), gm); tl.rotation.x = Math.PI; tl.position.set((i + 0.5) * 0.5, -0.6, 0.1 * ((i % 2) * 2 - 1)); g.add(tl); }
+        const sheet = new THREE.Mesh(new THREE.BoxGeometry(w, 0.4, 1.4), gm); sheet.position.set(w / 2, -0.45, 0); g.add(sheet);
+        for (const sd of [-1, 1]) {
+          const eye = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.03, 4, 10, Math.PI), mat('#3a2a5a')); eye.position.set(w / 2 + sd * 0.35, -0.35, 0.76); eye.rotation.z = Math.PI; g.add(eye);
+          const ch = new THREE.Mesh(new THREE.CircleGeometry(0.1, 10), mat('#ffb3d9')); ch.position.set(w / 2 + sd * 0.6, -0.5, 0.76); g.add(ch);
+        }
       }
       if (brass) {   // rivets along the plate
         for (let i = 0; i < w; i++) { const r = new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 4), mat('#a07020')); r.position.set(i + 0.5, 0.02, 0.81); g.add(r); }

@@ -6,7 +6,7 @@ fully offline on iPhone in landscape once it has been opened once.
 
 The unicorn is called **Sparklemane**.
 
-**Current stage:** thirteen worlds of eight stops each (Act 1 is complete: the rainbow is restored; Act 2 has begun), picked from a **world map**,
+**Current stage:** fourteen worlds of eight stops each (Act 1 is complete: the rainbow is restored; Act 2 has begun), picked from a **world map**,
 with a story that runs through them. The plan for all 20 worlds is in
 [ROADMAP.md](ROADMAP.md).
 
@@ -435,6 +435,28 @@ all the time. **Hot coals** are prickly (brambles) and the pits glow with lava.
 | 13-7 Fire Dance | **Rhythm run** | As in 6-7 |
 | 13-8 Puffy the Ember Drake | **Boss**: a round little dragon. Like King Grumblecloud it flies over and drops warm embers (stay out from under it), gets tired and sinks low: hop on its head. 3 hops. | Apples on the two ledges and above the boss |
 
+## World 14: Sleepy Ghost Manor
+
+A purple night, the old manor on the hill with warm windows and a crooked
+tower. **Sleepy ghosts** float in the air and you can stand on their flat
+backs; every few seconds one wobbles (nodding off), fades away for a moment,
+then wakes again. Neighbouring ghosts nod off one after another, left to
+right, so you can follow the wave. **Friendly ghosts** carry you along like
+moving plates. **See-through walls** look solid, but you walk right through
+them into secret rooms and tunnels. Thorny roses are brambles and old
+floorboards crumble.
+
+| Level | New idea | Secrets |
+|---|---|---|
+| 14-1 Sleepy Ghosts | **Sleepy ghosts** over a gap, friendly ghosts that carry you, sleepy ghosts like stairs to a balcony | Apples between the carrying ghosts, on the stairs and above the spring; the moon shard above the balcony |
+| 14-2 Secret Passages | **See-through walls**: a way on that looks blocked, a secret tunnel through a block, a hidden attic | Apples in the tunnel, above the balcony and above the spring; the moon shard in the hidden attic |
+| 14-3 Haunted Hall | **Creaky floorboards**, friendly ghosts over thorny roses, sleepy ghosts and floorboards in turn | Apples on the safe rug, above the ghosts and above the spring; the moon shard above the floorboards |
+| 14-4 Creaky Attic | **A chimney** to wall-kick up to an attic room, sleepy ghosts over roses, ghosts that go up and down | Apples in the attic, on the far ledge and above the spring; the moon shard above the moving ghost |
+| 14-5 The Cellar | **Dark**: sleepy ghosts, see-through walls with crystal doors behind, a treasure room | Apples between the doors, in the treasure room and near the exit; the moon shard in the treasure room |
+| 14-6 Bat Flight | **Sky level** with chimney stacks, clouds and bees | As in 6-6 |
+| 14-7 Spooky Shuffle | **Rhythm run** | As in 6-7 |
+| 14-8 Grandpa Snooze | **Boss**: a big old ghost in a nightcap. Like Sir Huffalot he takes a big sleepy breath and yawns a gust (run toward him so it can't push you onto the thorns), then puffs little dream clouds to jump; when he runs out of breath and sags, hop on top. 3 hops. | Apples on the two ledges and above the boss |
+
 ## The Practice field (sandbox)
 
 Left to right, each section tests one thing:
@@ -501,6 +523,7 @@ levels/w10-*.json        World 10 (Moonrise Observatory)
 levels/w11-*.json        World 11 (Firefly Marsh)
 levels/w12-*.json        World 12 (Starsand Desert)
 levels/w13-*.json        World 13 (Ember Hills)
+levels/w14-*.json        World 14 (Sleepy Ghost Manor)
 tools/make_levels.py     builds the level files
 src/main.js              boot and game loop (fixed 60 Hz physics, interpolated drawing)
 src/tuning.js            every movement number, plus the debug panel slider ranges
@@ -535,7 +558,7 @@ src/ui/                  rotate overlay, tuning panel, menus, world map, story c
 4. ~~Math Mode~~ first pass done: Rainbow Gates with bubbles, hints, spaced repetition, grown-ups screen. Still to come: other gate types (stepping stones, missing factor, treasure chest, finale), number-pad answers, speedy star
 5. Offline packaging: manifest, service worker and icons are in; only the airplane-mode check on a phone is left
 6. ~~World 1 levels and rhythm run~~ done, ~~world map~~ done. Still to come: save slots, wardrobe, level editor, Night versions (the moon shards)
-7. ~~World 2~~ done, with wings instead of the dash, a sky level and a boss in each world, and the story. ~~World 3~~, ~~World 4~~ and ~~World 5~~, ~~World 6~~, ~~World 7~~, ~~World 8~~, ~~World 9~~, ~~World 10~~, ~~World 11~~, ~~World 12~~ and ~~World 13~~ done (glide, updrafts, wall-kick, Pip, horn shine, the Grumble Storm, wind, ice, horn stomp, swimming, bubbles, gears, switches, star steps, telescopes, lily pads, fireflies, sand slides, sinking sand, steam geysers). Acts 1 and 2 are complete. Still to come: Worlds 14–20 as laid out in ROADMAP.md, Wish Stars, Night versions, Herd Replay
+7. ~~World 2~~ done, with wings instead of the dash, a sky level and a boss in each world, and the story. ~~World 3~~, ~~World 4~~ and ~~World 5~~, ~~World 6~~, ~~World 7~~, ~~World 8~~, ~~World 9~~, ~~World 10~~, ~~World 11~~, ~~World 12~~, ~~World 13~~ and ~~World 14~~ done (glide, updrafts, wall-kick, Pip, horn shine, the Grumble Storm, wind, ice, horn stomp, swimming, bubbles, gears, switches, star steps, telescopes, lily pads, fireflies, sand slides, sinking sand, steam geysers, friendly ghosts, see-through walls). Acts 1 and 2 are complete. Still to come: Worlds 15–20 as laid out in ROADMAP.md, Wish Stars, Night versions, Herd Replay
 8. Polish: music, juice, performance pass on a real iPhone
 
 Still open from the handover: whether to add same-device co-op later.

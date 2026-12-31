@@ -107,7 +107,14 @@ SCENERY.ember = `<defs><linearGradient id="skyE" x1="0" y1="0" x2="0" y2="1"><st
     <g fill="#e8d8d0" opacity=".6"><circle cx="545" cy="80" r="22"/><circle cx="565" cy="50" r="26"/><circle cx="590" cy="20" r="28"/></g>
     <g fill="#5a3a30"><ellipse cx="160" cy="440" rx="380" ry="180"/><ellipse cx="820" cy="450" rx="420" ry="190" fill="#6a4035"/><ellipse cx="480" cy="490" rx="520" ry="170" fill="#5a3530"/></g>
     <g fill="#ffffff" opacity=".7"><ellipse cx="260" cy="300" rx="10" ry="30"/><ellipse cx="760" cy="290" rx="10" ry="34"/></g>`;
-const DARK_MAP = { cave: true, woods: true, moon: true };
+SCENERY.manor = `<defs><linearGradient id="skyMn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1440"/><stop offset=".6" stop-color="#4a3a80"/><stop offset="1" stop-color="#a890d0"/></linearGradient></defs>
+    <rect width="1000" height="420" fill="url(#skyMn)"/>
+    <circle cx="160" cy="80" r="36" fill="#f0ecd8" opacity=".85"/>
+    <g fill="#2a2440"><rect x="420" y="150" width="200" height="110"/><path d="M400 150 L520 80 L640 150 Z"/><rect x="620" y="90" width="26" height="170"/><path d="M612 92 L633 40 L654 92 Z"/></g>
+    <g fill="#ffd88a"><rect x="440" y="175" width="18" height="24"/><rect x="480" y="175" width="18" height="24"/><rect x="560" y="175" width="18" height="24"/><rect x="520" y="215" width="18" height="24"/><rect x="626" y="120" width="12" height="18"/></g>
+    <g fill="#3a3460"><ellipse cx="180" cy="460" rx="400" ry="190"/><ellipse cx="800" cy="470" rx="420" ry="190" fill="#433c6a"/></g>
+    <g fill="#f4f0ff" opacity=".8"><path d="M300 200 q14 -30 28 0 v18 l-7 -6 l-7 6 l-7 -6 l-7 6 z"/><path d="M760 230 q12 -26 24 0 v16 l-6 -5 l-6 5 l-6 -5 l-6 5 z"/></g>`;
+const DARK_MAP = { cave: true, woods: true, moon: true, manor: true };
 
 export function initLevelSelect(h) {
   const box = document.getElementById('levels');

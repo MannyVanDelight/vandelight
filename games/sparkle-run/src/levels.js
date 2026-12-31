@@ -177,6 +177,19 @@ export const WORLDS = [
       { id: 'w13-boss', name: 'Puffy the Ember Drake', blurb: 'Win a moonbeam', node: [915, 175], boss: true },
     ],
   },
+  {
+    n: 14, name: 'Sleepy Ghost Manor', theme: 'manor', ability: 'Friendly ghosts and see-through walls', abilityHint: 'You can stand on the friendly ghosts. When one wobbles it is nodding off, so hop away! Some walls are not really there: walk into them to find secret rooms.', moonbeam: true,
+    levels: [
+      { id: 'w14-l1', name: 'Sleepy Ghosts', blurb: 'Shh, they are napping', node: [75, 300] },
+      { id: 'w14-l2', name: 'Secret Passages', blurb: 'Walk through walls', node: [195, 185] },
+      { id: 'w14-l3', name: 'Haunted Hall', blurb: 'Creaky floors', node: [315, 300] },
+      { id: 'w14-l4', name: 'Creaky Attic', blurb: 'Up the chimney', node: [435, 185] },
+      { id: 'w14-l5', name: 'The Cellar', blurb: 'Down in the dark', node: [555, 300] },
+      { id: 'w14-sky', name: 'Bat Flight', blurb: 'Fly!', node: [675, 185], sky: true },
+      { id: 'w14-l6', name: 'Spooky Shuffle', blurb: 'Run to the music', node: [795, 300], beat: true },
+      { id: 'w14-boss', name: 'Grandpa Snooze', blurb: 'Win a moonbeam', node: [915, 175], boss: true },
+    ],
+  },
 ];
 export const CHAIN = WORLDS.flatMap(w => w.levels);
 export const ALL_LEVELS = [PRACTICE, ...CHAIN];

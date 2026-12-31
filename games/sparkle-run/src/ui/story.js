@@ -47,6 +47,10 @@ export const BOSS_STORY = {
     { title: 'Into the Whispering Woods', text: 'The last piece fell into the Whispering Woods, where the trees grow tall and the paths are dark. A little star-owl called Pip will light the way.', art: { lit: 3, broken: true, storm: true } },
     { title: 'Wall-kick!', text: 'Sparklemane can now kick off walls: jump at a wall and press Jump again to bounce off it and climb higher.', art: { lit: 3, broken: true, unicorn: true } },
   ],
+  'w14-boss': [
+    { title: 'Grandpa Snooze wakes up', text: '“Oh my, I must have dozed off for a hundred years! Without the Moon, everyone here just kept sleeping.” He tips his nightcap, and out falls a moonbeam.', art: { lit: 4, night: true, unicorn: true } },
+    { title: 'Four moonbeams of five', text: 'The friendly ghosts wave goodbye. The last moonbeam is waiting at the Silver Lake, where the water shows a whole other world…', art: { lit: 4, night: true } },
+  ],
   'w13-boss': [
     { title: 'Puffy lands with a bump', text: '“Achoo! Sorry, I sneeze sparks when I am grumpy. It is so dark without the Moon.” Puffy breathes a warm little flame, and in it glows a moonbeam.', art: { lit: 4, night: true, unicorn: true } },
     { title: 'Three moonbeams of five', text: 'The Moon is half bright now. Up on the hill an old manor sits in the dark, and somebody in there is giggling…', art: { lit: 4, night: true } },

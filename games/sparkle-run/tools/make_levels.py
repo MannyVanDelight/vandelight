@@ -4611,3 +4611,325 @@ L.gem_row(24, 31, 11, 1)                                   # 8
 L.e("goldenApple", 13.5, 11, index=0); L.e("goldenApple", 40.5, 11, index=1); L.e("goldenApple", 27.5, 12, index=2)
 L.e("goal", 27, 3, locked=True)
 L.save()
+
+
+# ================================================================ WORLD 14
+# Sleepy Ghost Manor (Act 3). New: sleepy ghosts you stand on (they wobble,
+# then nod off and fade away for a moment), friendly ghosts that carry you
+# (moving plates), and see-through walls: they look solid but you walk right
+# through them, into secret rooms. Thorny roses are brambles.
+
+def W14(lid, name, gimmick, W, **k):
+    return Level(lid, name, gimmick, W, world=14, theme="manor", **k)
+
+def sleepy(L, x, y, w=3, period=4, phase=0, awake=2.6):
+    L.e("sleepy", x, y, w=w, period=period, phase=phase, awake=awake)
+
+def fake(L, x, y, w=2, h=4):
+    L.e("fakeWall", x, y, w=w, h=h)
+
+def top_up14(L, extra=()):
+    L.top_up(list(extra) + [(x + 0.5, 4.2) for x in range(2, 4)] + [(x + 0.25, 5.4) for x in range(5, 14)] + [(x + 0.75, 6.6) for x in range(5, 14)] + [(x + 0.5, 4.2) for x in range(201, 224, 2)])
+
+# ---------------------------------------------------------------- 14-1 Sleepy Ghosts
+L = W14("w14-l1", "Sleepy Ghosts", "sleepy", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: three sleepy ghosts over a gap: they nod off one after another
+L.gap(18, 40)
+for k, x in enumerate((21, 28, 35)): sleepy(L, x, 4, phase=0.65 - k * 0.15); L.gem_row(x, x + 2, 4.8, 1)   # 9
+L.e("checkpoint", 46, 3)
+L.e("rainbowGate", 64, 3)                                  # bubbles at 56-60
+L.gem_row(47, 54, 4.2, 2)                                  # 4
+# Develop: friendly ghosts carry you over a wide gap
+L.gap(70, 104)
+L.e("mover", 70, 3, w=3, axis="x", range=14, period=5)
+L.ground(87, 89, 3)
+L.e("mover", 90, 3, w=3, axis="x", range=11, period=4.5)
+L.gem_row(71, 83, 4.6, 2); L.gem_row(91, 101, 4.6, 2)      # 7 + 6
+L.e("goldenApple", 88, 8, index=0)
+L.ground(105, 140, 3)
+L.e("checkpoint", 108, 3)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+L.gem_row(109, 126, 4.2, 2)                                # 9
+# Twist: sleepy ghosts rising like stairs to a high balcony
+L.gap(144, 186)
+for k, x in enumerate((147, 153, 159, 165)): sleepy(L, x, 4 + k * 2, phase=0.65 - k * 0.15); L.gem_row(x, x + 2, 4.8 + k * 2, 1)   # 12
+L.ground(171, 179, 11); L.fill(171, 179, 3, 10, '#'); L.gem_row(172, 178, 11.8, 2)   # 4
+L.gem_arc(179, 188, 10, 2, 6)                              # 6
+L.e("moonShard", 175, 15)
+L.ground(187, 240, 3)
+L.e("checkpoint", 192, 3)
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+L.gem_row(193, 224, 4.2, 3)                                # 11
+L.e("goldenApple", 162, 13, index=1)
+# Victory lap
+L.e("spring", 243, 3)
+L.gap(246, 266); glide(L, 245, 13, 5, step=4)              # 5
+L.e("goldenApple", 243.5, 17, index=2)
+L.ground(267, 288, 3)
+L.e("goal", 282, 3)
+top_up14(L, [(x + 0.5, 4.2) for x in range(268, 281)])
+L.save()
+
+# ---------------------------------------------------------------- 14-2 Secret Passages
+L = W14("w14-l2", "Secret Passages", "fakewall", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: the way on looks blocked, but the wall is see-through
+L.fill(18, 30, 8, 14, '#'); fake(L, 18, 3, 2, 5)
+L.gem_row(20, 29, 4.2, 2)                                  # 5
+L.e("checkpoint", 36, 3)
+L.e("rainbowGate", 54, 3)                                  # bubbles at 46-50
+L.gem_row(37, 44, 4.2, 2)                                  # 4
+# Develop: a secret room under the floor, behind a fake wall
+L.ground(58, 100, 6); L.fill(58, 100, 3, 5, '#')
+L.fill(58, 100, 3, 4, '.'); fake(L, 58, 3, 1, 3); fake(L, 100, 3, 1, 3)   # a secret tunnel through the block; both doors are see-through
+L.gem_row(60, 89, 3.8, 2); L.gem_row(59, 99, 6.8, 3)       # 15 + 14
+L.e("goldenApple", 86, 4, index=0)
+L.ground(101, 140, 3)
+L.e("checkpoint", 104, 3)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+L.gem_row(105, 126, 4.2, 2)                                # 11
+# Twist: sleepy ghosts up to a balcony; the moon shard is in a hidden attic
+L.gap(144, 172)
+for k, x in enumerate((147, 154, 161)): sleepy(L, x, 5 + k * 2, phase=0.65 - k * 0.15); L.gem_row(x, x + 2, 5.8 + k * 2, 1)   # 9
+L.ground(167, 190, 10); L.fill(167, 190, 3, 9, '#')
+L.fill(176, 188, 13, 16, '#'); L.fill(176, 187, 13, 15, '.'); fake(L, 176, 13, 1, 3)
+L.e("moonShard", 182, 13.6); L.gem_row(178, 186, 13.8, 2)  # 5
+L.ground(191, 240, 3)
+L.gem_row(168, 175, 10.8, 2)                               # 4
+L.e("checkpoint", 194, 3)
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+L.gem_row(195, 224, 4.2, 3)                                # 10
+L.e("goldenApple", 170, 14, index=1)
+# Victory lap
+L.e("spring", 243, 3)
+L.gap(246, 266); glide(L, 245, 13, 5, step=4)              # 5
+L.e("goldenApple", 243.5, 17, index=2)
+L.ground(267, 288, 3)
+L.e("goal", 282, 3)
+top_up14(L, [(x + 0.5, 4.2) for x in range(268, 281)])
+L.save()
+
+# ---------------------------------------------------------------- 14-3 Haunted Hall
+L = W14("w14-l3", "Haunted Hall", "sleepy", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: creaky floorboards (they crumble) over a gap
+L.gap(18, 36)
+for x in (19, 24, 29): L.fill(x, x + 2, 2, 2, 'c'); L.gem_row(x, x + 2, 3.8, 1)   # 9
+L.fill(34, 36, 2, 2, 'c')
+L.e("checkpoint", 42, 3)
+L.e("rainbowGate", 60, 3)                                  # bubbles at 52-56
+L.gem_row(43, 50, 4.2, 2)                                  # 4
+# Develop: thorny roses with friendly ghosts above
+L.fill(64, 100, 3, 3, 'x'); L.fill(64, 100, 0, 2, '#')
+L.e("mover", 64, 6, w=3, axis="x", range=15, period=5)
+L.fill(81, 85, 3, 3, '.'); L.ground(81, 85, 3); L.fill(81, 85, 0, 2, '#')   # a safe rug between the roses
+L.e("mover", 86, 6, w=3, axis="x", range=11, period=4.5)
+L.gem_row(65, 79, 7.6, 2); L.gem_row(86, 99, 7.6, 2)       # 8 + 7
+L.e("goldenApple", 83.5, 9, index=0)
+L.ground(101, 140, 3)
+L.e("checkpoint", 104, 3)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+L.gem_row(105, 126, 4.2, 2)                                # 11
+# Twist: sleepy ghosts with crumbly boards in between
+L.gap(144, 183)
+sleepy(L, 147, 4, phase=0.65, awake=3.2); L.fill(153, 155, 3, 3, "c"); sleepy(L, 159, 4, phase=0.5, awake=3.2); L.fill(165, 167, 3, 3, "c"); sleepy(L, 171, 4, phase=0.35, awake=3.2); L.fill(177, 179, 3, 3, 'c')
+for x in (147, 153, 159, 165, 171, 177): L.gem_row(x, x + 2, 4.8, 1)   # 18
+L.e("moonShard", 166, 9)
+L.ground(184, 240, 3)
+L.e("checkpoint", 192, 3)
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+L.gem_row(193, 224, 4.2, 3)                                # 11
+L.e("goldenApple", 160, 9, index=1)
+# Victory lap
+L.e("spring", 243, 3)
+L.gap(246, 266); glide(L, 245, 13, 5, step=4)              # 5
+L.e("goldenApple", 243.5, 17, index=2)
+L.ground(267, 288, 3)
+L.e("goal", 282, 3)
+top_up14(L, [(x + 0.5, 4.2) for x in range(268, 281)])
+L.save()
+
+# ---------------------------------------------------------------- 14-4 Creaky Attic
+L = W14("w14-l4", "Creaky Attic", "fakewall", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: a tall chimney to wall-kick up, a secret room at the top
+L.ground(18, 20, 3); L.ground(21, 23, 13); L.fill(21, 23, 3, 12, '#'); climb(L, 21, 4, 12)   # 5
+L.ground(24, 44, 13); L.fill(24, 44, 3, 12, '#')
+L.fill(32, 42, 13, 17, '#'); L.fill(32, 42, 13, 15, '.'); fake(L, 32, 13, 1, 3); fake(L, 42, 13, 1, 3)   # an attic room with see-through doors
+L.gem_row(25, 31, 13.8, 2); L.gem_row(34, 40, 13.8, 1)     # 4 + 7
+L.e("goldenApple", 37, 14.5, index=0)
+L.ground(45, 64, 3)
+L.gem_arc(44, 50, 12, 2, 4)                                # 4
+L.e("checkpoint", 50, 3)
+L.e("rainbowGate", 62, 3)                                  # bubbles at 54-58
+# Develop: sleepy ghosts over thorny roses, a see-through wall on the far side
+L.fill(68, 100, 3, 3, 'x'); L.fill(68, 100, 0, 2, '#')
+for k, x in enumerate((70, 77, 84, 91)): sleepy(L, x, 6, phase=0.65 - k * 0.15); L.gem_row(x, x + 2, 6.8, 1)   # 12
+L.ground(101, 140, 3)
+L.fill(104, 114, 7, 12, '#'); fake(L, 104, 3, 2, 4)                 # looks like a wall, but walk right through
+L.e("checkpoint", 116, 3)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+L.gem_row(103, 126, 4.2, 2)                                # 12
+# Twist: friendly ghosts up and down
+L.gap(144, 186)
+L.e("mover", 146, 3, w=3, axis="y", range=6, period=4)
+L.ground(152, 156, 9); L.fill(152, 156, 3, 8, '#')
+L.e("mover", 158, 9, w=3, axis="x", range=13, period=4.5)
+L.ground(174, 176, 9)
+L.e("mover", 179, 3, w=3, axis="y", range=6, period=4, phase=0.5)
+L.gem_col(147.5, 5, 9); L.gem_row(152, 156, 9.8, 1); L.gem_row(159, 171, 10.6, 2)   # 5 + 5 + 7
+L.e("moonShard", 165, 14)
+L.ground(187, 240, 3)
+L.e("checkpoint", 192, 3)
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+L.gem_row(193, 224, 4.2, 3)                                # 11
+L.e("goldenApple", 175, 13, index=1)
+# Victory lap
+L.e("spring", 243, 3)
+L.gap(246, 266); glide(L, 245, 13, 5, step=4)              # 5
+L.e("goldenApple", 243.5, 17, index=2)
+L.ground(267, 288, 3)
+L.e("goal", 282, 3)
+top_up14(L, [(x + 0.5, 4.2) for x in range(268, 281)])
+L.save()
+
+# ---------------------------------------------------------------- 14-5 The Cellar
+L = W14("w14-l5", "The Cellar", "dark", 290)
+L.extra = {"dark": True}
+L.fill(0, L.W - 1, 16, L.H - 1, '#')
+def lamp14(x, y=3): L.e("glowShroom", x, y, h=1.3)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+for x in (8, 30, 50, 64): lamp14(x)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: sleepy ghosts glow a little in the dark
+L.gap(18, 40)
+for k, x in enumerate((21, 28, 35)): sleepy(L, x, 4, phase=0.65 - k * 0.15); L.gem_row(x, x + 2, 4.8, 1)   # 9
+L.e("checkpoint", 46, 3)
+L.e("rainbowGate", 64, 3)                                  # bubbles at 56-60
+L.gem_row(47, 54, 4.2, 2)                                  # 4
+# Develop: see-through walls and crystal doors
+for x in (72, 84): fake(L, x, 3, 1, 12); L.fill(x + 6, x + 6, 3, 15, '*'); L.gem_arc(x + 3, x + 9, 4.2, 2, 3)   # 6
+L.gem_row(70, 96, 4.2, 4)                                  # 7
+L.ground(97, 140, 3)
+L.e("checkpoint", 100, 3); lamp14(106); lamp14(124)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+L.gem_row(101, 126, 4.2, 2)                                # 13
+L.e("goldenApple", 81, 8, index=0)
+# Twist: a hidden treasure room behind a see-through wall
+L.fill(150, 166, 3, 15, '#'); L.fill(150, 166, 3, 8, '.'); fake(L, 150, 3, 2, 6); fake(L, 165, 3, 2, 6)   # a treasure room you walk into
+L.e("moonShard", 160, 3.6); L.gem_row(153, 163, 3.8, 1.5)  # 8
+L.e("goldenApple", 158, 7, index=1)
+for x in (146, 170, 184): lamp14(x)
+L.e("checkpoint", 172, 3)
+L.e("rainbowGate", 222, 3)                                 # bubbles at 214-218
+L.gem_row(173, 210, 4.2, 3)                                # 13
+# Victory lap: ghosts carry you to the exit
+L.gap(228, 252); L.e("mover", 228, 3, w=3, axis="x", range=21, period=6)
+L.gem_row(229, 249, 4.6, 2)                                # 11
+L.ground(253, 288, 3)
+L.e("goldenApple", 262, 8, index=2)
+lamp14(256); lamp14(276)
+L.e("goal", 280, 3)
+top_up14(L, [(x + 0.5, 4.2) for x in range(254, 278, 2)])
+L.save()
+
+# ---------------------------------------------------------------- 14-6 Bat Flight (sky, like 6-6)
+L = W14("w14-sky", "Bat Flight", "flight", 330, H=20)
+L.extra = {"flight": True, "noGates": True}
+L.fill(1, 12, 3, 7, '#')
+L.fill(13, 313, 2, 2, '~')                                 # soft clouds below (bouncy)
+L.fill(314, 328, 3, 5, '#')
+L.e("spawn", 4, 8); L.e("checkpoint", 4, 8)
+def pillar14(x, gc, gap=6.5, w=2):
+    a = int(round(gc - gap / 2))
+    L.fill(x, x + w - 1, 3, a - 1, '#')                    # a chimney stack
+    L.storm(x + w / 2, (gc + gap / 2 + 19) / 2, w=w + 0.4, h=19 - (gc + gap / 2))   # a rain cloud above
+L.gem_arc(14, 40, 8, 3, 10)                                # 10
+L.fill(48, 49, 3, 7, '#'); L.gem_arc(44, 53, 10, 2, 5)     # 5
+L.storm(62, 14.5, w=3, h=3); L.gem_row(58, 66, 8, 2)       # 5
+L.e("checkpoint", 72, 9, float=True)
+for x, gc in ((84, 10.5), (97, 9.5), (110, 9), (123, 10), (136, 10.5), (149, 9)):
+    pillar14(x, gc); L.gem_row(x - 1, x + 1, gc, 1)          # 18
+L.e("goldenApple", 129.5, 13.5, index=0)
+L.e("checkpoint", 162, 9.5, float=True)
+L.e("bee", 174, 9, range=2.5, axis="y", speed=1.6)
+L.gem_row(170, 178, 14, 2)                                 # 5
+L.storm(190, 6, w=2.6, h=3, range=2, axis="y", speed=2.2)
+L.storm(204, 14.8, w=2.6, h=3, range=2, axis="y", speed=2.2, phase=1.5)
+L.gem_row(186, 194, 12, 2); L.gem_row(200, 208, 8, 2)      # 10
+L.e("bee", 218, 13, range=1.5, axis="y", speed=1.4, phase=1)
+L.e("goldenApple", 218, 6, index=1)
+L.e("checkpoint", 232, 9.5, float=True)
+L.fill(244, 253, 3, 12, "#"); L.fill(245, 252, 4, 11, "."); L.fill(244, 244, 4, 11, "*"); L.fill(253, 253, 4, 11, "*")   # the stone arch
+L.e("moonShard", 248.5, 7.6)
+L.gem_ring(266, 9, 2.2, 8); L.gem_ring(280, 7.5, 2.2, 8); L.gem_ring(294, 10, 2.2, 8)   # 24
+L.e("goldenApple", 287, 13.8, index=2)
+L.e("goal", 322, 6)
+L.top_up([(300 + i * 1.2, 9 - i * 0.25) for i in range(12)] + [(16 + i * 2, 5) for i in range(20)])
+L.save()
+
+# ---------------------------------------------------------------- 14-7 Spooky Shuffle
+L = W14("w14-l6", "Spooky Shuffle", "rhythm", 345)
+L.extra = {"rhythm": {"bpm": 140, "x0": X0, "tilesPerBeat": B, "tune": "manor"}, "noGates": True}
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(bx(0), bx(3), 4.2, 3)                            # 4
+def hop14(k, top=3, n=4, h=3.2): L.gem_arc(bx(k), bx(k + 2), top + 0.9, h, n)
+for k in (4, 8, 12):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop14(k)       # 12
+L.e("checkpoint", bx(17), 3)
+for k in (20, 28):
+    L.ground(bx(k) + 3, bx(k) + 5, 11)
+    L.gem_col(bx(k) + 2, 5, 10)                            # 6 each
+    L.gem_row(bx(k) + 3, bx(k) + 5, 11.8, 1)               # 3 each
+L.e("goldenApple", bx(28) + 4, 16, index=0)
+L.e("checkpoint", bx(35), 3)
+for k in (38, 46):
+    L.gap(bx(k) + 2, bx(k) + 10); L.fill(bx(k) + 2, bx(k) + 10, 0, 0, '~')
+    L.gem_arc(bx(k), bx(k) + 6, 3.9, 3.2, 3); glide(L, bx(k) + 7, 6.2, 2, step=3)   # 5 each
+L.e("checkpoint", bx(53), 3)
+for k in (56, 58, 60, 62):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop14(k, n=3)  # 12
+L.e("checkpoint", bx(67), 3)
+L.ground(bx(70) + 3, bx(70) + 5, 14)
+L.gem_col(bx(70) + 2, 5, 13)                               # 9
+L.gap(bx(70) + 6, bx(70) + 30); L.fill(bx(70) + 6, bx(70) + 30, 0, 0, '~'); glide(L, bx(70) + 6, 14.5, 7)   # 7
+L.e("moonShard", bx(70) + 4, 20)
+L.e("checkpoint", bx(84), 3)
+for k in (86, 88):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop14(k, n=3)  # 6
+L.ground(bx(92) + 3, bx(92) + 5, 11); L.gem_col(bx(92) + 2, 5, 10); L.gem_row(bx(92) + 3, bx(92) + 5, 11.8, 1)   # 9
+L.e("goldenApple", bx(96), 8, index=1)
+L.e("goldenApple", bx(58) + 4, 8.4, index=2)
+L.gem_row(bx(100), bx(108), 4.2, 3)
+L.e("goal", bx(110), 3)
+L.top_up([(bx(k) + 0.5, 4.2) for k in range(15, 20)] + [(bx(k) + 0.5, 4.2) for k in range(64, 70)] + [(bx(k) + 0.5, 4.2) for k in range(81, 86)])
+L.save()
+
+
+
+
+
+
+
+
+
+# ---------------------------------------------------------------- 14-8 Grandpa Snooze
+L = W14("w14-boss", "Grandpa Snooze", "boss", 36, H=20)
+L.want = 40
+L.extra = {"noGates": True, "boss": "puff"}
+L.fill(2, 4, 3, 3, 'x')                                    # the thorny roses the yawn pushes you toward
+L.e("spawn", 9, 3); L.e("checkpoint", 9, 3)
+L.e("boss", 30, 3, kind="puff", look="ghost", x0=5, x1=35)
+L.fill(12, 15, 8, 8, '='); L.fill(19, 22, 8, 8, '=')       # two bookshelf ledges
+L.gem_arc(6, 14, 4, 4, 8); L.gem_arc(15, 24, 4, 4, 8)     # 16
+L.gem_row(12, 15, 9.2, 1); L.gem_row(19, 22, 9.2, 1)       # 8
+L.gem_row(9, 25, 12, 1.5)                                  # 11
+L.e("goldenApple", 13.5, 12.8, index=0); L.e("goldenApple", 20.5, 12.8, index=1); L.e("goldenApple", 30, 9.5, index=2)
+L.e("goal", 22, 3, locked=True)
+L.top_up([(x + 0.5, 4.2) for x in range(6, 26)])
+L.save()
