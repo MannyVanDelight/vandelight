@@ -47,6 +47,11 @@ export const BOSS_STORY = {
     { title: 'Into the Whispering Woods', text: 'The last piece fell into the Whispering Woods, where the trees grow tall and the paths are dark. A little star-owl called Pip will light the way.', art: { lit: 3, broken: true, storm: true } },
     { title: 'Wall-kick!', text: 'Sparklemane can now kick off walls: jump at a wall and press Jump again to bounce off it and climb higher.', art: { lit: 3, broken: true, unicorn: true } },
   ],
+  'w8-boss': [
+    { title: 'Captain Pinch lets go', text: '“Snip! Sorry! I only pinch when I’m scared. Nobody ever visits my lagoon.” Captain Pinch snips open a cage of shells.', art: { lit: 4, empty: true, night: true } },
+    { title: 'Coral is free!', text: 'Out splashes Coral, a pink unicorn with a sea-green mane. “The last of the herd were taken up into the hills, where the clockwork gardens tick.”', art: { lit: 4, empty: true, night: true, unicorn: true } },
+    { title: 'Next: Tinker Gardens', text: 'Three friends found. Coral waits at the castle with Breeze and Snowdrop. Up ahead, gears turn among the flowers…', art: { lit: 4, empty: true, night: true } },
+  ],
   'w7-boss': [
     { title: 'Grumblefrost sneezes', text: '“Ah-CHOO! Oh, that’s better. My nose was so cold I couldn’t stop grumbling.” Grumblefrost hugs Sparklemane, and an ice cage melts away.', art: { lit: 4, empty: true, night: true } },
     { title: 'Snowdrop is free!', text: 'Out skips Snowdrop, a snow-white unicorn with a frosty blue mane. “Thank you! The others were taken on, down the mountain, toward the sea.”', art: { lit: 4, empty: true, night: true, unicorn: true } },

@@ -99,6 +99,19 @@ export const WORLDS = [
       { id: 'w7-boss', name: 'Grumblefrost', blurb: 'Free Snowdrop', node: [915, 175], boss: true },
     ],
   },
+  {
+    n: 8, name: 'Bubble Lagoon', theme: 'lagoon', ability: 'Swimming', abilityHint: 'In water, tap Jump to swim up, as often as you like. Tap at the top to leap out. Touch a big bubble to ride it up; tap Jump to hop off.', friend: 'Coral',
+    levels: [
+      { id: 'w8-l1', name: 'Splash Cove', blurb: 'Swim!', node: [75, 300] },
+      { id: 'w8-l2', name: 'Bubble Bay', blurb: 'Ride the bubbles', node: [195, 185] },
+      { id: 'w8-l3', name: 'Coral Caves', blurb: 'Over and under', node: [315, 300] },
+      { id: 'w8-l4', name: 'Jellyfish Reef', blurb: 'Swim low', node: [435, 185] },
+      { id: 'w8-l5', name: 'Sunken Ship', blurb: 'Dark waters', node: [555, 300] },
+      { id: 'w8-sky', name: 'Seagull Sky', blurb: 'Fly!', node: [675, 185], sky: true },
+      { id: 'w8-l6', name: 'Steel Drum Beat', blurb: 'Run to the music', node: [795, 300], beat: true },
+      { id: 'w8-boss', name: 'Captain Pinch', blurb: 'Free Coral', node: [915, 175], boss: true },
+    ],
+  },
 ];
 export const CHAIN = WORLDS.flatMap(w => w.levels);
 export const ALL_LEVELS = [PRACTICE, ...CHAIN];

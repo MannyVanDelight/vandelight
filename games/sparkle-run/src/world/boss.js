@@ -37,8 +37,9 @@ export const BOSS_TIPS = {
   puff: 'When Sir Huffalot breathes in, run toward it so the wind can’t blow you onto the thistles. Jump the little puffs. When it runs out of air, hop on top. 3 hops!',
   grumblebark: 'Dodge the pinecones and the roots. When it bends down sleepy, hop on its head. 3 hops!',
   bonbon: 'Run away when it squishes, jump the gumballs. When it is out of breath, hop on top. 3 hops!',
+  crab: 'Run away when Captain Pinch crouches, jump the rolling pearls. When it is tired, hop on its shell. 3 hops!',
 };
-export const BOSS_NAMES = { grumblecloud: 'King Grumblecloud', rumblestone: 'Rumblestone', bonbon: 'Big Bonbon', grumblebark: 'Old Grumblebark', storm: 'The Grumble Storm', puff: 'Sir Huffalot', yeti: 'Grumblefrost' };
+export const BOSS_NAMES = { grumblecloud: 'King Grumblecloud', rumblestone: 'Rumblestone', bonbon: 'Big Bonbon', grumblebark: 'Old Grumblebark', storm: 'The Grumble Storm', puff: 'Sir Huffalot', yeti: 'Grumblefrost', crab: 'Captain Pinch' };
 
 const overlap = (p, x0, y0, x1, y1) => p.x + p.hw > x0 && p.x - p.hw < x1 && p.y + p.h > y0 && p.y < y1;
 
@@ -137,6 +138,37 @@ function buildYeti() {
   }
   const f = face(body, 1.4, 0.95, 1.05);
   g.userData = { body, rock: fur, feet, ...f };
+  return g;
+}
+
+// Captain Pinch (World 8): a big red crab with snappy claws. Same pattern as
+// Big Bonbon: it hops toward you, pearls roll out, after two hops it is tired.
+function buildCrab() {
+  const g = new THREE.Group();
+  const body = new THREE.Group(); g.add(body);
+  const shell = mat('#ff5a4a', { roughness: 0.45 });
+  const b = new THREE.Mesh(new THREE.SphereGeometry(1.3, 20, 14), shell);
+  b.scale.set(1.15, 0.62, 0.8); b.position.y = 1.0; body.add(b);
+  const spots = mat('#ff9a7a', { roughness: 0.5 });
+  [[-0.6, 1.5, 0.6], [0.5, 1.55, 0.55], [0, 1.65, 0.3]].forEach(([x, y, z]) => {
+    const sp = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), spots); sp.position.set(x, y, z); body.add(sp);
+  });
+  const claws = [];
+  for (const s of [-1, 1]) {
+    const arm = new THREE.Group(); arm.position.set(s * 1.45, 1.0, 0.3); body.add(arm);
+    const up = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 10), shell); up.scale.set(1, 0.8, 0.8); up.position.set(s * 0.3, 0.35, 0); arm.add(up);
+    const pin = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.6, 6), shell); pin.position.set(s * 0.45, 0.8, 0); pin.rotation.z = -s * 0.4; arm.add(pin);
+    claws.push(arm);
+    for (const k of [0, 1, 2]) {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.8, 5), shell);
+      leg.position.set(s * (0.6 + k * 0.28), 0.35, -0.2 + k * 0.1); leg.rotation.z = s * 0.7; g.add(leg);
+    }
+  }
+  for (const s of [-1, 1]) {
+    const st = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.5, 5), shell); st.position.set(s * 0.4, 1.75, 0.55); body.add(st);
+  }
+  const f = face(body, 1.25, 1.0, 1.0);
+  g.userData = { body, candy: shell, claws, ...f };
   return g;
 }
 
@@ -244,7 +276,7 @@ export function buildBoss(level, world, scene) {
   const e = level.entities.find(o => o.type === 'boss');
   if (!e) return null;
   const kind = e.kind || 'grumblecloud';
-  const mesh = kind === 'rumblestone' ? buildRumblestone() : kind === 'yeti' ? buildYeti() : kind === 'bonbon' ? buildBonbon() : kind === 'grumblebark' ? buildGrumblebark() : kind === 'puff' ? buildPuff() : buildGrumblecloud(kind === 'storm');
+  const mesh = kind === 'rumblestone' ? buildRumblestone() : kind === 'yeti' ? buildYeti() : kind === 'bonbon' ? buildBonbon() : kind === 'crab' ? buildCrab() : kind === 'grumblebark' ? buildGrumblebark() : kind === 'puff' ? buildPuff() : buildGrumblecloud(kind === 'storm');
   const S = kind === 'storm' ? 1.6 : 1;   // the Grumble Storm is a much bigger cloud
   mesh.scale.setScalar(S);
   const cloudy = kind === 'grumblecloud' || kind === 'storm';
@@ -270,6 +302,7 @@ export function buildBoss(level, world, scene) {
   });
   b.gums = gums;
   if (kind === 'puff') for (const gm of gums) gm.m.material.color.set('#dfe9f5');
+  if (kind === 'crab') for (const gm of gums) gm.m.material.color.set('#fff6ee');   // pearls
   const roots = Array.from({ length: 3 }, () => {
     const m = buildRoot(); m.visible = false; shardRoot.add(m);
     return { m, state: 'off', x: 0, t: 0 };
@@ -286,9 +319,9 @@ export function buildBoss(level, world, scene) {
   b.bolts = bolts;
   b.boltT = 0;
 
-  const W = kind === 'rumblestone' || kind === 'yeti' ? 2.4 : kind === 'bonbon' ? 2.4 : kind === 'grumblebark' ? 2.4 : kind === 'puff' ? 3.2 : 3.6;
-  const H = kind === 'rumblestone' || kind === 'yeti' ? 2.3 : kind === 'bonbon' ? 2.4 : kind === 'grumblebark' ? 6.5 : kind === 'puff' ? 4.0 : 2.0;
-  const ground = kind === 'rumblestone' || kind === 'yeti' || kind === 'bonbon' || kind === 'grumblebark' || kind === 'puff';
+  const W = kind === 'rumblestone' || kind === 'yeti' ? 2.4 : kind === 'bonbon' ? 2.4 : kind === 'crab' ? 3.2 : kind === 'grumblebark' ? 2.4 : kind === 'puff' ? 3.2 : 3.6;
+  const H = kind === 'rumblestone' || kind === 'yeti' ? 2.3 : kind === 'bonbon' ? 2.4 : kind === 'crab' ? 1.9 : kind === 'grumblebark' ? 6.5 : kind === 'puff' ? 4.0 : 2.0;
+  const ground = kind === 'rumblestone' || kind === 'yeti' || kind === 'bonbon' || kind === 'crab' || kind === 'grumblebark' || kind === 'puff';
   const hoverY = floor + (S > 1 ? 7.2 : 5.8), tiredY = floor + 1.25 * S;   // (hover low enough to stay on screen)
   b.w = W; b.h = H;
 
@@ -507,7 +540,7 @@ export function buildBoss(level, world, scene) {
       return;
     }
 
-    if (kind === 'bonbon') {
+    if (kind === 'bonbon' || kind === 'crab') {
       const left = b.x0 + W / 2 + 0.6, right = b.x1 - W / 2 - 0.6;
       const touching = !p.dead && !p.rescue && overlap(p, b.x - W / 2 + 0.2, b.y, b.x + W / 2 - 0.2, b.y + H);
       const top = b.y + H;
@@ -653,15 +686,16 @@ export function buildBoss(level, world, scene) {
       u.body.rotation.z = b.bend * 0.0 + (b.state === 'shake' ? Math.sin(time * 40) * 0.04 : 0) + (isHappy ? Math.sin(time * 4) * 0.08 : 0);
       u.body.scale.y = 1 - b.bend * 0.6;
       u.body.rotation.x = b.bend * 0.25;
-    } else if (kind === 'bonbon') {
-      const target = isHappy ? '#ffb3d9' : b.state === 'tired' ? '#ff9fcb' : '#ff7ab8';
+    } else if (kind === 'bonbon' || kind === 'crab') {
+      const target = kind === 'crab' ? (isHappy ? '#ff9a8a' : b.state === 'tired' ? '#ff8a7a' : '#ff5a4a') : isHappy ? '#ffb3d9' : b.state === 'tired' ? '#ff9fcb' : '#ff7ab8';
+      if (u.claws) u.claws.forEach((c, i) => { c.rotation.z = (i ? -1 : 1) * (b.state === 'warn' || b.state === 'hop' ? 0.3 + Math.sin(time * 20) * 0.3 : Math.sin(time * 2 + i) * 0.1); });
       u.candy.color.lerp(new THREE.Color(target), Math.min(1, dt * 4));
       mesh.position.set(b.x + (b.state === 'warn' ? Math.sin(time * 50) * 0.05 : 0), b.y, 0.2);
       mesh.rotation.y = b.dir > 0 ? 0.3 : -0.3;
       const sq = b.state === 'warn' ? 0.75 : b.state === 'tired' ? 0.88 + Math.sin(time * 4) * 0.03 : b.state === 'hop' ? 1.12 : 1;
       u.body.scale.set(1 / Math.sqrt(sq), sq, 1);
       u.body.position.y = isHappy ? Math.abs(Math.sin(time * 6)) * 0.5 : 0;
-      u.body.rotation.z = b.state === 'hop' ? -b.dir * b.t * 4 : 0;
+      u.body.rotation.z = b.state === 'hop' && kind === 'bonbon' ? -b.dir * b.t * 4 : 0;
     } else {
       const target = kind === 'yeti' ? (isHappy ? '#ffffff' : '#e8f2ff') : isHappy ? '#b996ff' : '#8370b5';
       u.rock.color.lerp(new THREE.Color(target), Math.min(1, dt * 4));

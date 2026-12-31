@@ -44,6 +44,13 @@ export const THEMES = {
     pebbles: ['#ffe066', '#b9a2ff', '#ffffff'], chasm: ['#7a6ab0', '#1d1538'], bramble: '#6a3f8f',
     light: { hemi: 0.75, sun: 1.1, fill: 1.0, rim: 1.2, bg: '#8f7fc8', ground: '#d9cdf0' },
   },
+  // Bubble Lagoon: warm sand with pale sand on top, pink coral flowers
+  lagoon: {
+    earth: { h: 0.11, hd: 0.02, s: 0.45, l: 0.68 }, strata: 0.06, grass: { h: 0.13, s: 0.55, l: 0.86 }, drip: '#fff4d6', tuft: '#7fd88a',
+    flowers: ['#ff7aa2', '#ffb36b', '#c9a2ff'], flowerGlow: 0.15, shroom: '#ff8fb8', shroomGlow: 0.25,
+    pebbles: ['#fff4e0', '#ffd6a0', '#9fe8ff'], chasm: ['#2f9fd0', '#0f3a6a'], bramble: '#d04a7a',
+    light: { hemi: 0.95, sun: 1.35, fill: 1.0, rim: 1.0, bg: '#9fe8ff', ground: '#fff0d0' },
+  },
   // Frosty Peaks: blue-grey rock with deep snow on top
   frost: {
     earth: { h: 0.6, hd: 0.02, s: 0.18, l: 0.62 }, strata: 0.05, grass: { h: 0.58, s: 0.25, l: 0.97 }, drip: '#ffffff', tuft: '#dff2ff',
@@ -287,6 +294,9 @@ const SKIES = {
   // Rainbow Castle: above the clouds, under the Grumble Storm; towers just behind the path
   castle: { top: '#3d3478', mid: '#8f7fc8', horizon: '#ffd6ec', fog: '#b9a8e0', fogNear: 40, fogFar: 200, mtn: ['#ffffff', '#f4ecff'], cap: '#ffffff',
     hills: ['#ffffff', '#f4ecff'], trees: ['#ff9fd6', '#b9a2ff'], trunk: '#ffffff', bush: ['#ffffff', '#f4ecff'], towers: true, sun: false, cloud: '#8a80b8', noCastle: true, stormSky: true },
+  // Bubble Lagoon: bright sky over a turquoise sea, palm trees, rising bubbles
+  lagoon: { top: '#3fa8ff', mid: '#9fe0ff', horizon: '#fff4e0', fog: '#cff0ff', mtn: ['#7fc8a8', '#9fd8b8'], cap: '#9fd8b8',
+    hills: ['#ffe8b8', '#ffd89a'], trees: ['#3faa5a', '#4fbf6a'], trunk: '#a0704a', bush: ['#5fcf7a', '#7fdf8a'], palms: true, sea: true, noCastle: true },
   // Frosty Peaks: icy blue sky, tall snowy mountains, snowy pines, falling snow
   frost: { top: '#5f9fe8', mid: '#bfe0ff', horizon: '#f4f8ff', fog: '#e0eeff', mtn: ['#9fb8dc', '#b8cce8'], cap: '#ffffff',
     hills: ['#f4f8ff', '#e2ecf8'], trees: ['#3f7a6a', '#4f8f7a'], trunk: '#6a4a3a', bush: ['#ffffff', '#e8f2ff'], pines: true, snow: true, noCastle: true },
@@ -434,6 +444,28 @@ export function buildBackdrop(scene, level) {
 
   // Rainbow Castle: towers with pointed roofs and banners behind the path,
   // and the Grumble Storm hanging low over everything
+  // Bubble Lagoon: a turquoise sea at the horizon and palm trees behind the path
+  if (P.sea) {
+    const sea = new THREE.Mesh(new THREE.PlaneGeometry(W + 400, 200), new THREE.MeshBasicMaterial({ color: '#3fc8e0' }));
+    sea.rotation.x = -Math.PI / 2; sea.position.set(W / 2, -0.5, -120); group.add(sea);
+  }
+  if (P.palms) {
+    const tm = m('#a0704a'), lm = m('#3faa5a'), cm = m('#7a4a2a');
+    const seg = new THREE.CylinderGeometry(0.22, 0.28, 1, 6), leaf = new THREE.ConeGeometry(0.5, 3.2, 4), nut = new THREE.SphereGeometry(0.22, 6, 5);
+    for (let x = -4, i = 0; x < W + 20; x += 7 + rnd(i * 13) * 9, i++) {
+      const z = -6 - rnd(i * 3) * 14, h = 5 + rnd(i * 5) * 3, lean = (rnd(i * 7) - 0.5) * 0.5;
+      const top = new THREE.Vector3(x + lean * h, 2.5 + h, z);
+      for (let j = 0; j < h; j++) {
+        const s = new THREE.Mesh(seg, tm); s.position.set(x + lean * (j + 0.5), 2.5 + j + 0.5, z); s.rotation.z = -lean; group.add(s);
+      }
+      for (let k = 0; k < 6; k++) {
+        const l = new THREE.Mesh(leaf, lm); const a = k / 6 * Math.PI * 2;
+        l.scale.set(1, 1, 0.25); l.position.set(top.x + Math.cos(a) * 1.3, top.y - 0.2, z + Math.sin(a) * 1.3);
+        l.rotation.set(Math.sin(a) * 1.2, 0, -Math.cos(a) * 1.2 - Math.PI / 2 * Math.sign(Math.cos(a) || 1) * 0.2); group.add(l);
+      }
+      for (let k = 0; k < 3; k++) { const c = new THREE.Mesh(nut, cm); c.position.set(top.x + (k - 1) * 0.3, top.y - 0.5, z + 0.3); group.add(c); }
+    }
+  }
   // Frosty Peaks: snowy pine trees behind the path and slow falling snow
   if (P.pines) {
     const pm = m('#3f7a6a'), sm = m('#ffffff'), tm = m('#6a4a3a');

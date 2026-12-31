@@ -234,6 +234,7 @@ async function boot() {
         }
         break;
       case 'refill':
+        if (e.source === 'water') { unicorn.refilled(); break; }   // quiet in water: every stroke would chime
         unicorn.refilled(); sfx.play('refill');
         sparks.burst(player.x, player.y + 1, 8, { speed: 2.5, life: 0.45, size: 0.4, colors: RAINBOW });
         break;
@@ -277,6 +278,21 @@ async function boot() {
         sparks.burst(e.gx, e.gy, 40, { speed: 7, life: 1.1, size: 0.7, g: 3, colors: RAINBOW.concat(['#ffffff']) });
         addGems(e.gems);
         factsEl.textContent = engine.data.practised.length;
+        break;
+      case 'splash':
+        sfx.play('bounce');
+        dust.burst(e.x, e.y, 16, { speed: 4 + Math.min(4, (e.speed || 0) * 0.3), angle: Math.PI / 2, spread: 1.6, life: 0.6, size: 0.45, g: 9, colors: ['#ffffff', '#9fe8ff', '#5fd0ff'] });
+        break;
+      case 'swim':
+        sfx.play('pop');
+        dust.burst(e.x, e.y - 0.4, 5, { speed: 1.5, angle: -Math.PI / 2, spread: 1.2, life: 0.8, size: 0.3, g: -3, colors: ['#ffffff', '#cff4ff'] });
+        break;
+      case 'bubbleCatch':
+        sfx.play('whee');
+        break;
+      case 'bubblePop':
+        if (!e.quiet) sfx.play('pop');
+        sparks.burst(e.x, e.y, 12, { speed: 3, life: 0.5, size: 0.4, colors: ['#ffffff', '#cff4ff', '#9fe8ff'] });
         break;
       case 'stomp':
         sfx.play('land', { speed: 16 }); cam.shake = Math.max(cam.shake || 0, 0.2);
@@ -426,6 +442,9 @@ async function boot() {
     else if (level.rhythm) toast('Run to the music!', 'Sparklemane runs by herself. Jump where the gems arc.');
     else if (level.dark && level.theme === 'castle') toast('Your horn shines', 'Sparklemane’s horn lights up the dark halls. Bump the crystal doors open.');
     else if (level.gimmick === 'gust') toast('Gusts!', 'Some winds come and go. When the white streaks fade, the wind is resting: go!');
+    else if (level.gimmick === 'bubble') toast('Bubble rides!', 'Touch a big bubble to ride it up. Tap Jump to hop off before it pops.');
+    else if (level.gimmick === 'jelly') toast('Jellyfish!', 'Don’t touch the jellyfish. Swim low, or wait for them to drift away.');
+    else if (level.dark && level.theme === 'lagoon') toast('Inside the ship', 'It is dark down here. The glowing mushrooms show the way.');
     else if (level.gimmick === 'ice') toast('Slippery ice!', 'On shiny ice you slide. Let go early to stop in time.');
     else if (level.gimmick === 'stomp') toast('Ice blocks', 'Jump on top, then press ↓ to stomp. Crack!');
     else if (level.gimmick === 'windHazard') toast('Watch the thistles', 'Jump with the wind, never into it.');

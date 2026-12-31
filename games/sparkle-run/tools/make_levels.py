@@ -2654,3 +2654,347 @@ L.gem_row(17, 26, 10.5, 1)                                 # 10
 L.e("goldenApple", 11, 11, index=0); L.e("goldenApple", 30, 11, index=1); L.e("goldenApple", 21.5, 12, index=2)
 L.e("goal", 21, 3, locked=True)
 L.save()
+
+
+# ================================================================ WORLD 8
+# Bubble Lagoon. New move: swimming. In water every Jump press is a stroke up
+# (as many as you like); you sink slowly; a stroke at the surface leaps you out
+# onto the bank. Big bubbles rise from the sea floor: touch one to ride it up,
+# press Jump to hop off. The friend to free here: Coral.
+# The land here is higher (top 7), so pools can be 5 deep.
+
+def W8(lid, name, gimmick, W, **k):
+    return Level(lid, name, gimmick, W, world=8, theme="lagoon", **k)
+
+def pool(L, x0, x1, top=7, floor=2):
+    """A pool of water from x0 to x1: the surface is level with the ground (top)."""
+    L.fill(x0, x1, floor, top - 1, '.')
+    L.e("water", x0, floor, w=x1 - x0 + 1, h=top - floor)
+
+def bubble(L, x, y, top, speed=2, phase=0):
+    L.e("bubble", x, y, top=top, speed=speed, phase=phase)
+
+def top_up8(L, extra=()):
+    L.top_up(list(extra) + [(x + 0.5, 8.2) for x in range(2, 4)] + [(x + 0.25, 9.4) for x in range(5, 14)] + [(x + 0.75, 10.6) for x in range(5, 14)])
+
+# ---------------------------------------------------------------- 8-1 Splash Cove
+L = W8("w8-l1", "Splash Cove", "swim", 290)
+L.ground(1, 288, 7)
+L.e("spawn", 3, 7); L.e("checkpoint", 3, 7)
+L.gem_row(5, 13, 8.2, 2)                                   # 5
+# Introduce: a pool. Jump in, tap to swim, leap out at the far side
+pool(L, 16, 30); L.gem_row(18, 28, 4, 2.5)                 # 5
+pool(L, 36, 54); L.gem_arc(38, 52, 3.5, 2.5, 6)            # 6 (a dip to the bottom)
+L.fill(44, 46, 2, 4, '#')                                  # a rock on the pool floor
+L.e("goldenApple", 45, 3 + 2.6, index=0)
+L.e("checkpoint", 58, 7)
+L.e("rainbowGate", 74, 7)                                  # bubbles at 66-70
+L.gem_row(59, 64, 8.2, 1.25)                               # 5
+# Develop: a bubble ride up a high cliff
+pool(L, 78, 83)
+for ph in (0, 0.33, 0.66): bubble(L, 83, 2.5, 17, speed=2.2, phase=ph)   # bubbles rise right by the cliff
+L.gem_col(83, 10, 13)                                      # 4
+L.ground(84, 104, 15); L.fill(84, 104, 7, 14, '#')
+L.gem_row(86, 102, 16.2, 2)                                # 9
+L.e("moonShard", 100, 16.6)
+L.ground(105, 140, 7)
+L.gem_arc(103, 110, 16, 2, 4)                              # 4
+L.e("checkpoint", 112, 7)
+L.e("rainbowGate", 138, 7)                                 # bubbles at 130-134
+# Twist: swim under a rock wall
+pool(L, 144, 170)
+L.fill(152, 160, 5, 22, '#')                               # the wall: swim under it (rows 2-4)
+L.gem_row(146, 150, 4, 1); L.gem_row(152, 160, 3.4, 2); L.gem_row(162, 168, 4, 1.5)   # 5 + 5 + 5
+L.e("goldenApple", 156, 2.6 + 0.9, index=1)
+L.e("checkpoint", 174, 7)
+# a pit with bubbles rising out of it: ride one, hop off to the far side
+L.gap(182, 196)
+for ph in (0, 0.33, 0.66): bubble(L, 189, 0.5, 12, speed=2.4, phase=ph)
+L.gem_col(189, 8, 10)                                      # 3
+glide(L, 190, 12, 2, step=3)                               # 2
+L.ground(197, 240, 7)
+L.e("checkpoint", 200, 7)
+L.e("rainbowGate", 236, 7)                                 # bubbles at 228-232
+L.gem_row(201, 224, 8.2, 2)                                # 12
+# Victory lap: a long pool, a spring, a glide to the finish
+pool(L, 242, 258); L.gem_row(244, 256, 4, 2)               # 7
+L.e("spring", 261, 7)
+L.gap(264, 274); glide(L, 262, 16, 4, step=3.6)            # 4
+L.e("goldenApple", 261.5, 20, index=2)
+L.ground(275, 288, 7)
+L.e("goal", 282, 7)
+top_up8(L, [(x + 0.5, 8.2) for x in range(276, 281)] + [(x + 0.5, 8.2) for x in range(113, 128, 2)])
+L.save()
+
+def bubble_col(L, x, y0, top, n=3, speed=2.4):
+    """A column of n bubbles at tile x, rising from y0 to top, evenly spaced in time."""
+    for i in range(n): bubble(L, x, y0, top, speed=speed, phase=i / n)
+
+# ---------------------------------------------------------------- 8-2 Bubble Bay
+L = W8("w8-l2", "Bubble Bay", "bubble", 290)
+L.ground(1, 288, 7)
+L.e("spawn", 3, 7); L.e("checkpoint", 3, 7)
+L.gem_row(5, 13, 8.2, 2)                                   # 5
+# Introduce: a pit with a bubble column in the middle: ride, hop off
+L.gap(20, 32); bubble_col(L, 26, 0.5, 12)
+L.gem_col(26, 8, 11)                                       # 4
+glide(L, 27, 13, 2, step=3)                                # 2
+# a pool whose bubbles rise out of the water to a high ledge
+pool(L, 40, 55); bubble_col(L, 54, 2.5, 15, speed=2.2)
+L.gem_row(42, 52, 4, 2.5)                                  # 5
+L.ground(56, 66, 14); L.fill(56, 66, 7, 13, '#'); L.gem_row(57, 65, 15.2, 2)   # 5
+L.e("goldenApple", 61, 18.5, index=0)
+L.e("checkpoint", 72, 7)
+L.e("rainbowGate", 90, 7)                                  # bubbles at 82-86
+L.gem_row(73, 80, 8.2, 2)                                  # 4
+# Develop: a long pit: bubble, stone pillar, bubble, pillar, bubble
+L.gap(96, 140)
+for x in (101, 117, 133): bubble_col(L, x, 0.5, 13); L.gem_col(x, 9, 12)   # 12
+for x in (108, 124): L.fill(x, x + 2, 0, 8, '#'); L.gem_row(x, x + 2, 9.8, 1)   # 6
+L.e("moonShard", 125, 15.5)
+L.e("checkpoint", 144, 7)
+L.e("rainbowGate", 162, 7)                                 # bubbles at 154-162
+# Twist: bubbles rising through a deep pool with a ceiling of brambles: hop off before the top!
+pool(L, 168, 190); bubble_col(L, 176, 2.5, 18, speed=2); bubble_col(L, 186, 2.5, 18, speed=2)
+L.fill(170, 189, 21, 21, 'x')                              # brambles overhead
+L.ground(191, 200, 15); L.fill(191, 200, 7, 14, '#')
+L.gem_col(176, 9, 14); L.gem_col(186, 9, 14)               # 12
+L.e("goldenApple", 181, 16, index=1)
+L.ground(201, 240, 7)
+L.gem_arc(199, 206, 15.5, 2, 4)                            # 4
+L.e("checkpoint", 210, 7)
+L.e("rainbowGate", 236, 7)                                 # bubbles at 228-232
+L.gem_row(211, 224, 8.2, 2)                                # 7
+# Victory lap: one more bubble pit, then the finish
+L.gap(246, 262); bubble_col(L, 254, 0.5, 13)
+L.gem_col(254, 8, 12)                                      # 5
+glide(L, 255, 14, 2, step=3)                               # 2
+L.e("goldenApple", 254, 17, index=2)
+L.ground(263, 288, 7)
+L.e("goal", 282, 7)
+top_up8(L, [(x + 0.5, 8.2) for x in range(264, 280, 2)] + [(x + 0.5, 8.2) for x in range(145, 152)])
+L.save()
+
+# ---------------------------------------------------------------- 8-3 Coral Caves
+L = W8("w8-l3", "Coral Caves", "swim", 290)
+L.ground(1, 288, 7)
+L.e("spawn", 3, 7); L.e("checkpoint", 3, 7)
+L.gem_row(5, 13, 8.2, 2)                                   # 5
+# Introduce: a long swim with coral (brambles) on the floor: stay up!
+pool(L, 16, 46); L.fill(22, 40, 2, 2, 'x')
+L.gem_row(18, 44, 5, 2)                                    # 14
+L.e("checkpoint", 50, 7)
+L.e("rainbowGate", 68, 7)                                  # bubbles at 60-64
+L.gem_row(51, 56, 8.2, 1.25)                               # 5
+# Develop: an underwater zig-zag: rock walls from above and below
+pool(L, 74, 120)
+for i, x in enumerate(range(80, 116, 8)):
+    if i % 2 == 0: L.fill(x, x + 1, 2, 4, '#')            # a rock from the floor: swim over
+    else: L.fill(x, x + 1, 5, 18, '#')                     # a wall from above: swim under
+    L.gem_row(x - 2, x + 3, 5.5 if i % 2 == 0 else 3, 1.5)  # 4 each = 20
+L.fill(74, 120, 19, 19, '#')                               # a ceiling over the cave
+L.e("goldenApple", 100, 3, index=0)
+L.e("checkpoint", 124, 7)
+L.e("rainbowGate", 142, 7)                                 # bubbles at 134-138
+# Twist: a hidden grotto under the floor, reached by swimming down a shaft
+pool(L, 148, 150, floor=2)
+L.fill(151, 168, 2, 4, '.'); L.e("water", 151, 2, w=18, h=3)   # a flooded tunnel to the right
+L.e("moonShard", 165, 2.6)
+L.gem_row(152, 167, 3, 2)                                  # 8
+L.e("goldenApple", 166, 4.2, index=1)
+L.e("checkpoint", 172, 7)
+# bubbles out of a pit up to a high reef
+L.gap(178, 186); bubble_col(L, 182, 0.5, 15)
+L.ground(187, 200, 14); L.fill(187, 200, 7, 13, '#')
+L.gem_col(182, 9, 13); L.gem_row(188, 199, 15.2, 2)       # 5 + 6
+L.ground(201, 240, 7)
+L.e("checkpoint", 204, 7)
+L.e("rainbowGate", 236, 7)                                 # bubbles at 228-232
+L.gem_row(205, 224, 8.2, 2)                                # 10
+# Victory lap: a pool, a spring and a glide
+pool(L, 242, 256); L.gem_row(244, 254, 4, 2)               # 6
+L.e("spring", 259, 7)
+L.gap(262, 274); glide(L, 260, 16, 4, step=3.6)            # 4
+L.e("goldenApple", 259.5, 20, index=2)
+L.ground(275, 288, 7)
+L.e("goal", 282, 7)
+top_up8(L, [(x + 0.5, 8.2) for x in range(276, 281)])
+L.save()
+
+
+# ---------------------------------------------------------------- 8-6 Seagull Sky (sky, like 6-6)
+L = W8("w8-sky", "Seagull Sky", "flight", 330, H=20)
+L.extra = {"flight": True, "noGates": True}
+L.fill(1, 12, 3, 7, '#')
+L.fill(13, 313, 2, 2, '~')                                 # soft foam below (bouncy)
+L.fill(314, 328, 3, 5, '#')
+L.e("spawn", 4, 8); L.e("checkpoint", 4, 8)
+def pillar8(x, gc, gap=6.5, w=2):
+    a = int(round(gc - gap / 2))
+    L.fill(x, x + w - 1, 3, a - 1, '#')                    # a sea stack
+    L.storm(x + w / 2, (gc + gap / 2 + 19) / 2, w=w + 0.4, h=19 - (gc + gap / 2))   # a rain cloud above
+L.gem_arc(14, 40, 8, 3, 10)                                # 10
+L.fill(48, 49, 3, 7, '#'); L.gem_arc(44, 53, 10, 2, 5)     # 5
+L.storm(62, 14.5, w=3, h=3); L.gem_row(58, 66, 8, 2)       # 5
+L.e("checkpoint", 72, 9, float=True)
+for x, gc in ((84, 10), (97, 9), (110, 10), (123, 9.5), (136, 10.5), (149, 9)):
+    pillar8(x, gc); L.gem_row(x - 1, x + 1, gc, 1)          # 18
+L.e("goldenApple", 129.5, 13.5, index=0)
+L.e("checkpoint", 162, 9.5, float=True)
+L.e("bee", 174, 9, range=2.5, axis="y", speed=1.6)
+L.gem_row(170, 178, 14, 2)                                 # 5
+L.storm(190, 6, w=2.6, h=3, range=2, axis="y", speed=2.2)
+L.storm(204, 14.8, w=2.6, h=3, range=2, axis="y", speed=2.2, phase=1.5)
+L.gem_row(186, 194, 12, 2); L.gem_row(200, 208, 8, 2)      # 10
+L.e("bee", 218, 13, range=1.5, axis="y", speed=1.4, phase=1)
+L.e("goldenApple", 218, 6, index=1)
+L.e("checkpoint", 232, 9.5, float=True)
+L.fill(244, 253, 3, 12, "#"); L.fill(245, 252, 4, 11, "."); L.fill(244, 244, 4, 11, "*"); L.fill(253, 253, 4, 11, "*")   # the rock arch
+L.e("moonShard", 248.5, 7.6)
+L.gem_ring(266, 9, 2.2, 8); L.gem_ring(280, 7.5, 2.2, 8); L.gem_ring(294, 10, 2.2, 8)   # 24
+L.e("goldenApple", 287, 13.8, index=2)
+L.e("goal", 322, 6)
+L.top_up([(300 + i * 1.2, 9 - i * 0.25) for i in range(12)] + [(16 + i * 2, 5) for i in range(20)])
+L.save()
+
+# ---------------------------------------------------------------- 8-7 Steel Drum Beat
+L = W8("w8-l6", "Steel Drum Beat", "rhythm", 345)
+L.extra = {"rhythm": {"bpm": 140, "x0": X0, "tilesPerBeat": B, "tune": "lagoon"}, "noGates": True}
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(bx(0), bx(3), 4.2, 3)                            # 4
+def hop8(k, top=3, n=4, h=3.2): L.gem_arc(bx(k), bx(k + 2), top + 0.9, h, n)
+for k in (4, 8, 12):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop8(k)       # 12
+L.e("checkpoint", bx(17), 3)
+for k in (20, 28):
+    L.ground(bx(k) + 3, bx(k) + 5, 11)
+    L.gem_col(bx(k) + 2, 5, 10)                            # 6 each
+    L.gem_row(bx(k) + 3, bx(k) + 5, 11.8, 1)               # 3 each
+L.e("goldenApple", bx(28) + 4, 16, index=0)
+L.e("checkpoint", bx(35), 3)
+for k in (38, 46):
+    L.gap(bx(k) + 2, bx(k) + 10); L.fill(bx(k) + 2, bx(k) + 10, 0, 0, '~')
+    L.gem_arc(bx(k), bx(k) + 6, 3.9, 3.2, 3); glide(L, bx(k) + 7, 6.2, 2, step=3)   # 5 each
+L.e("checkpoint", bx(53), 3)
+for k in (56, 58, 60, 62):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop8(k, n=3)  # 12
+L.e("checkpoint", bx(67), 3)
+L.ground(bx(70) + 3, bx(70) + 5, 14)
+L.gem_col(bx(70) + 2, 5, 13)                               # 9
+L.gap(bx(70) + 6, bx(70) + 30); L.fill(bx(70) + 6, bx(70) + 30, 0, 0, '~'); glide(L, bx(70) + 6, 14.5, 7)   # 7
+L.e("moonShard", bx(70) + 4, 20)
+L.e("checkpoint", bx(84), 3)
+for k in (86, 88):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop8(k, n=3)  # 6
+L.ground(bx(92) + 3, bx(92) + 5, 11); L.gem_col(bx(92) + 2, 5, 10); L.gem_row(bx(92) + 3, bx(92) + 5, 11.8, 1)   # 9
+L.e("goldenApple", bx(96), 8, index=1)
+L.e("goldenApple", bx(58) + 4, 8.4, index=2)
+L.gem_row(bx(100), bx(108), 4.2, 3)
+L.e("goal", bx(110), 3)
+L.top_up([(bx(k) + 0.5, 4.2) for k in range(15, 20)] + [(bx(k) + 0.5, 4.2) for k in range(64, 70)] + [(bx(k) + 0.5, 4.2) for k in range(81, 86)])
+L.save()
+
+
+
+# ---------------------------------------------------------------- 8-4 Jellyfish Reef
+L = W8("w8-l4", "Jellyfish Reef", "jelly", 290)
+L.ground(1, 288, 7)
+L.e("spawn", 3, 7); L.e("checkpoint", 3, 7)
+L.gem_row(5, 13, 8.2, 2)                                   # 5
+# Introduce: jellyfish bob near the surface of a deep pool: swim low to pass
+pool(L, 16, 44, floor=1)                                   # deeper: swim low, under the jellyfish
+for i, x in enumerate((26, 36)): L.e("bee", x, 5.8, range=0.9, axis="y", speed=1.2, phase=i * 1.5)
+L.gem_row(18, 42, 2, 2.5)                                  # 10
+L.e("checkpoint", 48, 7)
+L.e("rainbowGate", 66, 7)                                  # bubbles at 58-62
+L.gem_row(49, 54, 8.2, 1.25)                               # 5
+# Develop: jellyfish over a bubble pit
+L.gap(72, 100); bubble_col(L, 78, 0.5, 13); bubble_col(L, 92, 0.5, 13)
+L.e("bee", 85, 13, range=2, axis="y", speed=1.4)
+L.gem_col(78, 9, 12); L.gem_col(92, 9, 12)                 # 8
+L.e("goldenApple", 85, 17.5, index=0)
+L.e("checkpoint", 104, 7)
+L.e("rainbowGate", 122, 7)                                 # bubbles at 114-118
+# Twist: a deep reef with jellyfish drifting side to side; a hidden cave at the bottom
+pool(L, 128, 170, floor=1)
+L.fill(136, 138, 1, 3, '#'); L.fill(150, 152, 1, 3, '#')   # coral rocks
+for i, y in enumerate((2.1, 6.3)): L.e("bee", 144 + i * 12, y, range=4, axis="x", speed=1.3, phase=i * 2)   # one on the floor, one at the top: swim through the middle
+L.gem_row(130, 168, 5.5, 3)                                # 13
+L.fill(160, 168, 1, 1, '.'); L.e("moonShard", 164, 1.6)
+L.e("goldenApple", 145, 2.2, index=1)
+L.e("checkpoint", 174, 7)
+# a stair of floating reef ledges with jellyfish between
+for i, x in enumerate((180, 188, 196)):
+    L.ground(x, x + 4, 9 + 2 * i); L.fill(x, x + 4, 7, 8 + 2 * i, '#'); L.gem_row(x, x + 4, 9.8 + 2 * i, 1)   # 15
+L.e("bee", 186, 7.5, range=2, axis="x", speed=1.2)                # a jellyfish drifting along the sand under the ledges
+L.ground(201, 240, 7)
+L.gem_arc(199, 206, 13.5, 2, 4)                            # 4
+L.e("checkpoint", 210, 7)
+L.e("rainbowGate", 236, 7)                                 # bubbles at 228-232
+L.gem_row(211, 224, 8.2, 2)                                # 7
+# Victory lap: a pool, a spring, a glide
+pool(L, 242, 256); L.gem_row(244, 254, 4, 2)               # 6
+L.e("spring", 259, 7)
+L.gap(262, 274); glide(L, 260, 16, 4, step=3.6)            # 4
+L.e("goldenApple", 259.5, 20, index=2)
+L.ground(275, 288, 7)
+L.e("goal", 282, 7)
+top_up8(L, [(x + 0.5, 8.2) for x in range(276, 281)] + [(x + 0.5, 8.2) for x in range(105, 113)])
+L.save()
+
+# ---------------------------------------------------------------- 8-5 Sunken Ship
+L = W8("w8-l5", "Sunken Ship", "dark", 290)
+L.extra = {"dark": True}
+L.ground(1, 288, 7)
+L.fill(0, L.W - 1, 20, L.H - 1, '#')                       # a deck overhead: inside the ship
+def lamp8(x, y=7): L.e("glowShroom", x, y, h=1.3)
+L.e("spawn", 3, 7); L.e("checkpoint", 3, 7)
+for x in (8, 26, 46, 64): lamp8(x)
+L.gem_row(5, 13, 8.2, 2)                                   # 5
+# Introduce: a flooded hold
+pool(L, 16, 40); L.gem_row(18, 38, 4, 2.5)                 # 9
+L.fill(26, 28, 2, 4, '#')
+L.e("checkpoint", 44, 7)
+L.e("rainbowGate", 62, 7)                                  # bubbles at 54-58
+L.gem_row(45, 50, 8.2, 1.25)                               # 5
+# Develop: a cabin wall: swim under it through the flooded hold
+pool(L, 68, 100)
+L.fill(80, 86, 5, 19, '#')
+L.gem_row(70, 78, 4, 2); L.gem_row(80, 86, 3.2, 2); L.gem_row(88, 98, 4, 2)   # 5 + 4 + 6
+for x in (72, 92): lamp8(x, 2)
+L.e("goldenApple", 83, 2.6 + 0.9, index=0)
+L.e("checkpoint", 104, 7); lamp8(110); lamp8(130)
+L.e("rainbowGate", 136, 7)                                 # bubbles at 128-132
+# Twist: crystal doors and a treasure room
+for x in (146, 160): L.fill(x, x, 7, 19, '*'); L.gem_arc(x - 3, x + 3, 8.2, 3, 3)   # 6
+L.fill(170, 180, 7, 12, '#'); L.fill(171, 179, 7, 10, '.'); L.fill(170, 170, 7, 10, '*'); L.fill(180, 180, 7, 10, '*')
+L.e("moonShard", 175, 7.6); L.gem_row(171, 179, 13.8, 1.5)   # 6
+L.e("goldenApple", 175, 16.5, index=1)
+for x in (150, 166, 184): lamp8(x)
+L.e("checkpoint", 188, 7)
+# bubbles up through the hatch to the deck... and out!
+pool(L, 196, 204); bubble_col(L, 203, 2.5, 18, speed=2.2)
+L.fill(205, 230, 7, 14, '#'); L.ground(205, 230, 15)
+L.gem_col(203, 9, 14); L.gem_row(206, 228, 16.2, 2)        # 6 + 12
+lamp8(214, 15); lamp8(226, 15)
+L.ground(231, 288, 7)
+L.e("rainbowGate", 250, 7)                                 # bubbles at 242-246
+L.e("goldenApple", 262, 10.5, index=2)
+lamp8(256); lamp8(272)
+L.e("goal", 280, 7)
+top_up8(L, [(x + 0.5, 8.2) for x in range(232, 241)] + [(x + 0.5, 8.2) for x in range(252, 278, 2)] + [(x + 0.5, 8.2) for x in range(105, 127, 2)])
+L.save()
+
+# ---------------------------------------------------------------- 8-8 Captain Pinch
+L = W8("w8-boss", "Captain Pinch", "boss", 40, H=20)
+L.want = 40
+L.extra = {"noGates": True, "boss": "crab"}
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.e("boss", 30, 3, kind="crab", x0=7, x1=39)
+L.fill(11, 14, 8, 8, '='); L.fill(32, 35, 8, 8, '=')      # two driftwood ledges
+L.gem_arc(8, 17, 4, 4, 8); L.gem_arc(18, 27, 4, 4, 8); L.gem_arc(28, 37, 4, 4, 8)   # 24
+L.gem_row(11, 14, 9.2, 1); L.gem_row(32, 35, 9.2, 1)       # 8
+L.gem_row(19, 26, 12, 1)                                   # 8
+L.e("goldenApple", 12.5, 12, index=0); L.e("goldenApple", 33.5, 12, index=1); L.e("goldenApple", 22.5, 14, index=2)
+L.e("goal", 22, 3, locked=True)
+L.save()

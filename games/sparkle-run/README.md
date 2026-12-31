@@ -6,7 +6,7 @@ fully offline on iPhone in landscape once it has been opened once.
 
 The unicorn is called **Sparklemane**.
 
-**Current stage:** seven worlds of eight stops each (Act 1 is complete: the rainbow is restored; Act 2 has begun), picked from a **world map**,
+**Current stage:** eight worlds of eight stops each (Act 1 is complete: the rainbow is restored; Act 2 has begun), picked from a **world map**,
 with a story that runs through them. The plan for all 20 worlds is in
 [ROADMAP.md](ROADMAP.md).
 
@@ -125,6 +125,8 @@ Hold the phone sideways. If it's upright, the game pauses and asks you to turn i
 | Glide (World 3 on) | Keep holding Jump while falling. Let go to drop | hold Space |
 | Wall-kick (World 4 on) | In the air against a wall, tap Jump. Keep pushing toward the wall and tapping to climb it. Walls with thorns can't be climbed | Space against a wall |
 | Horn shine (World 5 on) | Nothing to press: the horn glows by itself and lights up dark halls | – |
+| Swim (World 8 on) | In water, tap Jump for each stroke up. Hold Jump to float. Tap at the surface to leap out | Space in water |
+| Ride a bubble (World 8 on) | Touch a big bubble to ride it up. Tap Jump to hop off | Space |
 | Horn stomp (World 7 on) | In the air, press the small round **↓** button left of Jump: slam straight down. Smashes ice blocks | ↓ or S in the air |
 | Drop through a cloud | – | ↓ + Space |
 | Pause, levels | ❚❚ button, top right | – |
@@ -312,6 +314,26 @@ friend to free is **Snowdrop**.
 | 7-7 Jingle Run | **Rhythm run** with a bell tune | As in 6-7 |
 | 7-8 Grumblefrost | **Boss**: a big snow bear on an icy floor. It charges wall to wall; each bonk shakes icicles loose. When it is dizzy, hop (or stomp) on its head. 3 hops. | Apples on the two ledges and above the boss |
 
+## World 8: Bubble Lagoon
+
+A sandy lagoon with palm trees and a turquoise sea. New move: **swimming**. In
+water every Jump press is a stroke up (as many as you like), holding Jump
+floats, and you sink slowly otherwise. A stroke at the surface leaps you out
+onto the bank. **Big bubbles** rise in columns: touch one to ride it up, press
+Jump to hop off (wings refill). **Jellyfish** sting. The land is higher here
+(top 7), so pools can be five tiles deep. The friend to free is **Coral**.
+
+| Level | New idea | Secrets |
+|---|---|---|
+| 8-1 Splash Cove | **Swimming**: two pools, a bubble ride up a cliff, a swim under a rock wall, a bubble pit | Apples above the pool rock, under the wall and above the spring; the moon shard on the cliff |
+| 8-2 Bubble Bay | **Bubble rides**: bubble pits, a long pit of bubbles and stone pillars, bubbles under a bramble ceiling | Apples on the high ledge, between the bramble bubbles and above the last pit; the moon shard above the pillars |
+| 8-3 Coral Caves | **Over and under**: a long swim over coral, an underwater zig-zag, a flooded tunnel | Apples in the zig-zag, in the tunnel and above the spring; the moon shard at the end of the tunnel |
+| 8-4 Jellyfish Reef | **Jellyfish**: swim under them in a deep pool, over a bubble pit, through a reef | Apples above the bubble pit, deep in the reef and above the spring; the moon shard in the reef floor |
+| 8-5 Sunken Ship | **Dark ship**: flooded holds, a cabin wall to swim under, crystal doors, a bubble up through the hatch | Apples under the cabin wall, above the treasure room and near the finish; the moon shard in the treasure room |
+| 8-6 Seagull Sky | **Sky level** with sea stacks, rain clouds and bees | As in 6-6 |
+| 8-7 Steel Drum Beat | **Rhythm run** | As in 6-7 |
+| 8-8 Captain Pinch | **Boss**: a big crab. It crouches, then hops toward you; pearls roll out when it lands. After two hops it is tired: hop on its shell. 3 hops. | Apples on the two ledges and above the boss |
+
 ## The Practice field (sandbox)
 
 Left to right, each section tests one thing:
@@ -372,6 +394,7 @@ levels/w4-*.json         World 4 (Whispering Woods)
 levels/w5-*.json         World 5 (Rainbow Castle)
 levels/w6-*.json         World 6 (Cloud Kingdom)
 levels/w7-*.json         World 7 (Frosty Peaks)
+levels/w8-*.json         World 8 (Bubble Lagoon)
 tools/make_levels.py     builds the level files
 src/main.js              boot and game loop (fixed 60 Hz physics, interpolated drawing)
 src/tuning.js            every movement number, plus the debug panel slider ranges
@@ -406,7 +429,7 @@ src/ui/                  rotate overlay, tuning panel, menus, world map, story c
 4. ~~Math Mode~~ first pass done: Rainbow Gates with bubbles, hints, spaced repetition, grown-ups screen. Still to come: other gate types (stepping stones, missing factor, treasure chest, finale), number-pad answers, speedy star
 5. Offline packaging: manifest, service worker and icons are in; only the airplane-mode check on a phone is left
 6. ~~World 1 levels and rhythm run~~ done, ~~world map~~ done. Still to come: save slots, wardrobe, level editor, Night versions (the moon shards)
-7. ~~World 2~~ done, with wings instead of the dash, a sky level and a boss in each world, and the story. ~~World 3~~, ~~World 4~~ and ~~World 5~~, ~~World 6~~ and ~~World 7~~ done (glide, updrafts, wall-kick, Pip, horn shine, the Grumble Storm, wind, ice, horn stomp). Still to come: Worlds 8–20 as laid out in ROADMAP.md, Wish Stars, Night versions, Herd Replay
+7. ~~World 2~~ done, with wings instead of the dash, a sky level and a boss in each world, and the story. ~~World 3~~, ~~World 4~~ and ~~World 5~~, ~~World 6~~, ~~World 7~~ and ~~World 8~~ done (glide, updrafts, wall-kick, Pip, horn shine, the Grumble Storm, wind, ice, horn stomp, swimming, bubbles). Still to come: Worlds 9–20 as laid out in ROADMAP.md, Wish Stars, Night versions, Herd Replay
 8. Polish: music, juice, performance pass on a real iPhone
 
 Still open from the handover: whether to add same-device co-op later.

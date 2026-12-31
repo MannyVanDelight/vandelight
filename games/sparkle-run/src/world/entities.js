@@ -90,6 +90,27 @@ export function buildEntities(level, gradient, scene) {
       }
       ent.rings = rings; ent.h = h; ent.w = w;
       ent.box = [e.x + 0.15, e.y + 0.3, e.x + w - 0.15, e.y + h];
+    } else if (e.type === 'water') {     // Bubble Lagoon: a pool of water to swim in (from the floor of the pool up to y+h)
+      const w = e.w ?? 6, h = e.h ?? 4;
+      g.position.set(e.x + w / 2, e.y, 0);
+      // the water's front face (in front of the path, so Sparklemane looks underwater) and a darker back
+      const body = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: '#2fb0e8', transparent: true, opacity: 0.34, depthWrite: false }));
+      body.position.set(0, h / 2, 1.42); body.renderOrder = 2;
+      const back = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: '#1f7fc0', transparent: true, opacity: 0.55, depthWrite: false }));
+      back.position.set(0, h / 2, -4.5); g.add(back);
+      const surf = new THREE.Mesh(new THREE.PlaneGeometry(w, 6, Math.max(2, Math.round(w)), 1), new THREE.MeshStandardMaterial({ color: '#9fe8ff', roughness: 0.1, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide }));
+      surf.rotation.x = -Math.PI / 2; surf.position.set(0, h - 0.02, -1.6); surf.renderOrder = 3;
+      const line = new THREE.Mesh(new THREE.PlaneGeometry(w, 0.08), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.8 }));
+      line.position.set(0, h - 0.05, 1.41); line.renderOrder = 3;
+      g.add(body, surf, line);
+      ent.surf = surf; ent.line = line;
+      ent.box = [e.x, e.y, e.x + w, e.y + h - 0.35];
+    } else if (e.type === 'bubble') {    // Bubble Lagoon: a big bubble that rises from y to top; touch it to ride, Jump to hop off
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.95, 20, 14), new THREE.MeshStandardMaterial({ color: '#cff4ff', roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.38, emissive: '#7fd8ff', emissiveIntensity: 0.2, depthWrite: false }));
+      const shine = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 6), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.85 }));
+      shine.position.set(-0.4, 0.45, 0.6);
+      ball.renderOrder = 4; g.add(ball, shine);
+      ent.y0 = e.y; ent.top = e.top ?? e.y + 8; ent.speed = e.speed ?? 2; ent.y = e.y + (e.phase ?? 0) * (ent.top - e.y); ent.rider = false; ent.pop = false; ent.wait = 0;
     } else if (e.type === 'ice') {       // Frosty Peaks: a glassy ice sheet on top of the ground (slippery)
       const w = e.w ?? 6;
       g.position.set(e.x + w / 2, e.y, 0);
@@ -152,6 +173,24 @@ export function stepEntities(list, p, dt, emit) {
       }
     } else if (e.type === 'updraft') {
       if (!p.grounded && !p.rail && overlap(p, e.box)) p.draft = 2;
+    } else if (e.type === 'water') {
+      if (!p.rail && overlap(p, e.box)) p.waterT = 2;
+      e.line.position.y = (e.h ?? 4) - 0.05 + Math.sin(e.t * 2) * 0.03; e.t += dt;
+    } else if (e.type === 'bubble') {
+      if (e.wait > 0) { e.wait -= dt; e.mesh.visible = false; if (e.wait <= 0) { e.y = e.y0; e.mesh.visible = true; } continue; }
+      e.y += e.speed * dt;
+      if (e.pop || e.y > e.top) {
+        if (p.bubble === e) { p.bubble = null; emit('bubblePop', { x: e.x, y: e.y }); }
+        else if (!e.pop) emit('bubblePop', { x: e.x, y: e.y, quiet: true });
+        e.pop = false; e.wait = 1.2; e.mesh.visible = false; continue;
+      }
+      if (p.bubble === e) { p.x = e.x; p.y = e.y - 0.75; p.px = p.x; p.py = p.y; }
+      else if (!p.bubble && !p.dead && !p.rescue && (!p.grounded || p.swimming) && (p.lastPop ?? 0) <= 0 &&
+               Math.abs(p.x - e.x) < 1.1 && p.y < e.y + 0.9 && p.y + p.h > e.y - 0.9) {
+        p.bubble = e; p.stomping = false; emit('bubbleCatch', { x: e.x, y: e.y });
+      }
+      e.mesh.position.set(e.x, e.y, 0);
+      e.mesh.scale.setScalar(1 + Math.sin(e.t * 6) * 0.04); e.t += dt;
     } else if (e.type === 'ice') {
       if (p.grounded && overlap(p, e.box)) p.iceT = 2;
     } else if (e.type === 'iceBlock') {

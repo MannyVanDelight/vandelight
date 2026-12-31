@@ -27,6 +27,7 @@ export class Player {
     this.windT = 0; this.windV = 0;   // a wind current pushing sideways (Cloud Kingdom), set by the wind object
     this.canStomp = false;   // World 7 on: horn stomp (in the air, press Stomp to slam straight down)
     this.iceT = 0;           // steps left standing on slippery ice (set by the ice object)
+    this.waterT = 0;         // steps left in water (Bubble Lagoon), set by the water object
     this.reset(spawn.x, spawn.y);
   }
 
@@ -47,6 +48,7 @@ export class Player {
     this.kickLock = 0;        // steering locked briefly after a wall-kick
     this.wallDir = 0; this.sliding = false; this.gliding = false;
     this.stomping = false; this.stompLand = 0;
+    this.swimming = false; this.bubble = null; this.lastPop = 0;   // in water / riding a bubble
     this.dropThrough = 0;
     this.dead = false; this.deadTimer = 0;
     this.rescue = null;       // cloud ride back to safe ground (Rainbow Gates mode)
@@ -68,6 +70,8 @@ export class Player {
     if (this.sliding) return 'slide';
     if (this.gliding) return 'glide';
     if (this.stomping) return 'fall';
+    if (this.bubble) return 'idle';
+    if (this.swimming) return this.vy > 0 ? 'jump' : 'glide';
     return this.vy > 0 ? 'jump' : 'fall';
   }
 
@@ -145,6 +149,33 @@ export class Player {
       else this.onMover = null;
     }
     if (this.rail && this.grind(dt, input, d)) return;
+    if (this.lastPop > 0) this.lastPop -= dt;
+    // Riding a bubble (Bubble Lagoon): the bubble carries you; Jump hops off
+    if (this.bubble) {
+      this.vx = 0; this.vy = 0; this.grounded = false;
+      if (!input.jumpPressed) return;
+      this.bubble.pop = true; this.bubble = null; this.lastPop = 0.35;
+      this.refillWings('bubble');
+      this.vy = derived().jumpVelocity * 0.9; this.rising = true; this.jumpHeldTime = 0; this.pendingCut = false;
+      this.emit('bubblePop', { x: this.x, y: this.y + 0.6 });
+      return;
+    }
+    // Water: you swim. Every Jump press is a stroke up, as many as you like
+    const wasSwimming = this.swimming;
+    this.swimming = this.waterT > 0 && !this.flying;
+    if (this.waterT > 0) this.waterT--;
+    if (this.swimming && !wasSwimming) { this.emit('splash', { x: this.x, y: this.y + 0.6, speed: -this.vy }); this.vy *= 0.35; this.stomping = false; }
+    if (!this.swimming && wasSwimming && this.vy > 2) {
+      // leaping out at the surface: a strong kick, so you can reach the bank
+      this.vy = Math.max(this.vy, derived().jumpVelocity * 0.85);
+      this.emit('splash', { x: this.x, y: this.y, speed: 4 });
+    }
+    if (this.swimming && input.jumpPressed) {
+      this.vy = Math.max(this.vy, 7.5); this.buffer = 0; this.rising = false; this.flapTime = 0;
+      this.refillWings('water'); this.lastJump = 'swim';
+      this.emit('swim', { x: this.x, y: this.y + 0.6 });
+      input = { ...input, jumpPressed: false };
+    }
 
     // ---- Timers ----
     if (input.jumpPressed) {
@@ -205,7 +236,7 @@ export class Player {
       // ---- Horizontal ----
       const air = this.grounded ? 1 : tuning.airControl;
       // (in a candy updraft the warm air holds you back, so you have time to rise)
-      const target = this.flying ? tuning.flightSpeed : moveX * tuning.runSpeed * (this.draft > 0 && !this.grounded ? tuning.draftSlow : 1);
+      const target = this.flying ? tuning.flightSpeed : moveX * tuning.runSpeed * (this.draft > 0 && !this.grounded ? tuning.draftSlow : 1) * (this.swimming ? 0.6 : 1);
       const over = Math.abs(this.vx) > tuning.runSpeed + 0.01;
       let rate;
       if (over && (moveX === 0 || Math.sign(moveX) === Math.sign(this.vx))) {
@@ -240,7 +271,10 @@ export class Player {
       if (this.vy <= 0) g *= tuning.fallGravity;
       if (input.jumpHeld && Math.abs(this.vy) < tuning.apexThreshold) g = d.gravity * tuning.apexHang;
       if (this.flying && !this.grounded) g = d.flightGravity;
+      if (this.swimming) g = d.gravity * 0.22;
       this.vy -= g * dt;
+      if (this.swimming && this.vy > 0) this.vy *= Math.max(0, 1 - dt * 1.0);   // water slows a stroke
+      if (this.swimming && input.jumpHeld) this.vy += g * dt * 0.85;            // holding Jump: you float
       // Candy updraft: no gravity, ease toward a rising speed (faster while Jump is held)
       if (this.draft > 0 && !this.grounded && !this.flying) {
         this.draft--;
@@ -263,6 +297,7 @@ export class Player {
         this.emit('stompStart', { x: this.x, y: this.y });
       }
       if (this.stomping) { this.gliding = false; this.sliding = false; this.vy -= 40 * dt; maxFall = 24; this.vx = 0; }
+      if (this.swimming) { this.gliding = false; this.sliding = false; maxFall = this.stomping ? 8 : 2.6; }
       if (this.vy < -maxFall) this.vy = -maxFall;
     }
 
