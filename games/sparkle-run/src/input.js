@@ -11,6 +11,7 @@ export class Input {
     this.padDir = 0;
     this.touches = new Set();   // pointers holding Jump (button or right half)
     this.jumpCount = 0;
+    this.stompCount = 0;        // horn stomp presses (button, or ↓ / S)
     this.padPointer = null;
     this.enabled = true;
 
@@ -18,6 +19,7 @@ export class Input {
     addEventListener('keydown', (e) => {
       if (e.repeat) { if (this.isGameKey(e)) e.preventDefault(); return; }
       if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') this.jumpCount++;
+      if (e.code === 'ArrowDown' || e.code === 'KeyS') this.stompCount++;
       this.keys.add(e.code);
       if (this.isGameKey(e)) e.preventDefault();
     });
@@ -53,6 +55,12 @@ export class Input {
       this.touches.delete(e.pointerId);
       if (!this.touches.size) jump.classList.remove('down');
     };
+    const stomp = root.querySelector('#stomp');
+    if (stomp) {
+      stomp.addEventListener('pointerdown', (e) => { stomp.setPointerCapture(e.pointerId); this.stompCount++; stomp.classList.add('down'); });
+      const up = () => stomp.classList.remove('down');
+      stomp.addEventListener('pointerup', up); stomp.addEventListener('pointercancel', up);
+    }
     for (const el of [jump, root.querySelector('#swipe')]) {
       el.addEventListener('pointerdown', press(el));
       el.addEventListener('pointerup', release);
@@ -76,11 +84,13 @@ export class Input {
       down: this.keys.has('ArrowDown') || this.keys.has('KeyS'),
       jumpHeld: this.keys.has('Space') || this.keys.has('ArrowUp') || this.keys.has('KeyW') || this.touches.size > 0,
       jumpPressed: this.jumpCount > 0,
+      stompPressed: this.stompCount > 0,
     };
     if (this.jumpCount > 0) this.jumpCount--;
-    if (!this.enabled) { out.moveX = 0; out.jumpPressed = false; out.jumpHeld = false; }
+    if (this.stompCount > 0) this.stompCount--;
+    if (!this.enabled) { out.moveX = 0; out.jumpPressed = false; out.jumpHeld = false; out.stompPressed = false; }
     return out;
   }
 
-  clear() { this.jumpCount = 0; }
+  clear() { this.jumpCount = 0; this.stompCount = 0; }
 }

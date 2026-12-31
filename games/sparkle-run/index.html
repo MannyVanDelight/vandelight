@@ -78,6 +78,13 @@
     position: absolute; right: calc(var(--sr) + 14px); bottom: calc(var(--sb) + 14px);
     width: 90px; height: 90px; border-radius: 50%; padding: 0;
   }
+  /* Horn stomp (World 7 on): a smaller button to the left of Jump */
+  #stomp {
+    position: absolute; right: calc(var(--sr) + 118px); bottom: calc(var(--sb) + 20px);
+    width: 66px; height: 66px; border-radius: 50%; padding: 0; display: none;
+  }
+  body.canstomp #stomp { display: grid; }
+  #stomp.down { transform: scale(1.07, .95); background: rgba(160, 215, 255, .4); }
   body.rhythm #pad { display: none; }   /* the rhythm run runs by itself */
   body:not(.playing) #controls, body:not(.playing) #hud, body:not(.playing) #stats { display: none; }
 
@@ -230,6 +237,7 @@
     <div class="half l btn"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     <div class="half r btn"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
   </div>
+    <button id="stomp" class="btn" aria-label="Horn stomp (in the air)"><svg viewBox="0 0 24 24"><path d="M12 4v13M6 12l6 6 6-6" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="jump" class="btn" aria-label="Jump (in the air: flap)"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </div>
 
@@ -316,6 +324,7 @@
       <div class="tile"><b>Pink updrafts</b> (World 3): jump into the warm candy air and hold Jump to float up. Glide out at the top.</div>
       <div class="tile"><b>Wall-kick</b> (World 4): jump at a wall, then tap Jump again to kick off it. Keep pushing toward the wall and tapping to climb. Not on thorny walls!</div>
       <div class="tile"><b>Horn shine</b> (World 5): Sparklemane’s horn glows by itself and lights up dark halls.</div>
+      <div class="tile"><b>Horn stomp</b> (World 7): in the air, press the small ↓ button to slam straight down. Stomp on top of an ice block to smash it. Shiny ice is slippery: let go early to stop.</div>
       <div class="tile"><b>Wind</b> (World 6): white streaks show the wind. It carries a glide far and slows you when you run into it. Gusts come and go: wait for the streaks to fade.</div>
       <div class="tile"><b>Wafers</b> drop a moment after you land on them. Hop on quickly!</div>
       <div class="tile"><b>Sky levels:</b> Sparklemane flies by herself. Tap to flap up, let go to float down. Fly around the <b>storm clouds</b>.</div>

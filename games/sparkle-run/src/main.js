@@ -114,6 +114,8 @@ async function boot() {
     player.maxFlaps = level.id === 'sandbox' ? 2 : Math.min(2, Math.max(1, level.world || 1));
     player.canGlide = (level.world || 1) >= 3;
     player.canWallKick = (level.world || 1) >= 4;
+    player.canStomp = (level.world || 1) >= 7 || level.id === 'sandbox';
+    document.body.classList.toggle('canstomp', player.canStomp && !level.flight);
     player.flying = !!level.flight;
     player.reset(spawn.x, spawn.y);
     // Light and abilities follow the world
@@ -276,6 +278,14 @@ async function boot() {
         addGems(e.gems);
         factsEl.textContent = engine.data.practised.length;
         break;
+      case 'stomp':
+        sfx.play('land', { speed: 16 }); cam.shake = Math.max(cam.shake || 0, 0.2);
+        dust.burst(e.x, e.y + 0.1, 14, { speed: 4, angle: Math.PI / 2, spread: 2.6, life: 0.5, size: 0.5, colors: ['#ffffff', '#cfeeff'] });
+        break;
+      case 'iceBreak':
+        sfx.play('shatter'); cam.shake = Math.max(cam.shake || 0, 0.3);
+        sparks.burst(e.x, e.y, 30, { speed: 6, life: 0.8, size: 0.6, g: 6, colors: ['#bfeaff', '#ffffff', '#7fd8ff'] });
+        break;
       case 'gateWrong':
         sfx.play('pop');
         dust.burst(e.x, e.y, 12, { speed: 3, life: 0.4, size: 0.4, colors: ['#ffffff', '#e8dcff'] });
@@ -383,6 +393,7 @@ async function boot() {
   const resetLevel = () => {
     player.checkpoint = { ...spawn };
     for (const e of entities) if (e.type === 'checkpoint') { e.active = false; e.star.visible = false; }
+    for (const e of entities) if (e.type === 'iceBlock') e.placed = false;   // ice blocks come back on a restart
     player.safeMode = mode === 'math';
     player.reset(spawn.x, spawn.y); cam.snap(player);
     for (const g of gates) g.reset(mode === 'math');
@@ -415,6 +426,8 @@ async function boot() {
     else if (level.rhythm) toast('Run to the music!', 'Sparklemane runs by herself. Jump where the gems arc.');
     else if (level.dark && level.theme === 'castle') toast('Your horn shines', 'Sparklemane’s horn lights up the dark halls. Bump the crystal doors open.');
     else if (level.gimmick === 'gust') toast('Gusts!', 'Some winds come and go. When the white streaks fade, the wind is resting: go!');
+    else if (level.gimmick === 'ice') toast('Slippery ice!', 'On shiny ice you slide. Let go early to stop in time.');
+    else if (level.gimmick === 'stomp') toast('Ice blocks', 'Jump on top, then press ↓ to stomp. Crack!');
     else if (level.gimmick === 'windHazard') toast('Watch the thistles', 'Jump with the wind, never into it.');
     else if (level.gimmick === 'storm') toast('Under the storm', 'Wait for the rain to stop, then run under the cloud.');
     else if (level.dark && level.theme === 'woods') toast('Pip lights the way', 'Stay close to Pip the star-owl. The glowing mushrooms show the path.');

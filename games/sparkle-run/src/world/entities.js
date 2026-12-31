@@ -7,6 +7,7 @@
 
 import * as THREE from '../../lib/three.module.min.js';
 import { tuning, derived } from '../tuning.js';
+import { SOLID, EMPTY } from '../physics.js';
 
 const rnd01 = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
@@ -89,6 +90,24 @@ export function buildEntities(level, gradient, scene) {
       }
       ent.rings = rings; ent.h = h; ent.w = w;
       ent.box = [e.x + 0.15, e.y + 0.3, e.x + w - 0.15, e.y + h];
+    } else if (e.type === 'ice') {       // Frosty Peaks: a glassy ice sheet on top of the ground (slippery)
+      const w = e.w ?? 6;
+      g.position.set(e.x + w / 2, e.y, 0);
+      const sheet = new THREE.Mesh(new THREE.BoxGeometry(w, 0.12, 5.6), new THREE.MeshStandardMaterial({ color: '#bfeaff', roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.85 }));
+      sheet.position.set(0, 0.03, -2.1);
+      const shine = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.9, 0.06), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.7 }));
+      shine.position.set(0, 0.1, 0.75);
+      g.add(sheet, shine);
+      ent.box = [e.x, e.y - 0.05, e.x + w, e.y + 0.25];
+    } else if (e.type === 'iceBlock') {  // Frosty Peaks: a solid block of ice; a horn stomp on top smashes it
+      const w = e.w ?? 2, h = e.h ?? 2;
+      g.position.set(e.x + w / 2, e.y, 0);
+      const cube = new THREE.Mesh(new THREE.BoxGeometry(w - 0.04, h - 0.04, 1.6), new THREE.MeshStandardMaterial({ color: '#9fdcff', roughness: 0.15, transparent: true, opacity: 0.82, emissive: '#1d4a6a', emissiveIntensity: 0.25 }));
+      cube.position.y = h / 2;
+      const crack = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.6, 0.05), new THREE.MeshBasicMaterial({ color: '#ffffff' }));
+      crack.position.set(0, h - 0.3, 0.82); crack.rotation.z = 0.5;
+      g.add(cube, crack);
+      ent.tx = e.x; ent.ty = e.y; ent.w = w; ent.h = h; ent.placed = false;
     } else if (e.type === 'wind') {      // Cloud Kingdom: a wind current that pushes you sideways
       const w = e.w ?? 8, h = e.h ?? 6, dir = e.dir ?? 1;
       g.position.set(e.x, e.y, 0.3);
@@ -133,6 +152,17 @@ export function stepEntities(list, p, dt, emit) {
       }
     } else if (e.type === 'updraft') {
       if (!p.grounded && !p.rail && overlap(p, e.box)) p.draft = 2;
+    } else if (e.type === 'ice') {
+      if (p.grounded && overlap(p, e.box)) p.iceT = 2;
+    } else if (e.type === 'iceBlock') {
+      if (!e.placed) {
+        for (let y = e.ty; y < e.ty + e.h; y++) for (let x = e.tx; x < e.tx + e.w; x++) p.world.set(x, y, SOLID);
+        e.placed = true; e.mesh.visible = true;
+      } else if (e.mesh.visible && p.stompLand > 0 && Math.abs(p.y - (e.ty + e.h)) < 0.1 && p.x + p.hw > e.tx && p.x - p.hw < e.tx + e.w) {
+        for (let y = e.ty; y < e.ty + e.h; y++) for (let x = e.tx; x < e.tx + e.w; x++) p.world.set(x, y, EMPTY);
+        e.mesh.visible = false; p.grounded = false;
+        emit('iceBreak', { x: e.tx + e.w / 2, y: e.ty + e.h / 2 });
+      }
     } else if (e.type === 'wind') {
       e.t += dt;
       e.active = !e.period || (e.t % e.period) < e.period * e.on;

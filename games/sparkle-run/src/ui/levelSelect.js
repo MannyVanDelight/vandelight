@@ -60,6 +60,13 @@ SCENERY.clouds = `<defs><linearGradient id="skyCl" x1="0" y1="0" x2="0" y2="1"><
     <g><path d="M480 60l22-34 22 34-22 40z" fill="#ff7aa2"/><path d="M502 100q-10 30 6 60t-4 60" stroke="#ffe066" stroke-width="3" fill="none"/>
        <path d="M880 170l16-26 16 26-16 30z" fill="#7fe08a"/><path d="M896 200q-8 24 4 48" stroke="#6fc8ff" stroke-width="3" fill="none"/></g>
     <g fill="#ffffff"><ellipse cx="200" cy="470" rx="420" ry="230"/><ellipse cx="760" cy="480" rx="460" ry="240" fill="#eef6ff"/><ellipse cx="480" cy="520" rx="520" ry="230" fill="#f8fbff"/></g>`;
+SCENERY.frost = `<defs><linearGradient id="skyF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f9fe8"/><stop offset=".6" stop-color="#bfe0ff"/><stop offset="1" stop-color="#f4f8ff"/></linearGradient></defs>
+    <rect width="1000" height="420" fill="url(#skyF)"/>
+    <g fill="#9fb8dc"><path d="M40 330L220 90 400 330z"/><path d="M330 330L520 60 720 330z"/><path d="M640 330L830 110 1000 330z"/></g>
+    <g fill="#ffffff"><path d="M175 150L220 90 265 150 245 140 220 160 195 140z"/><path d="M470 130L520 60 570 130 548 118 520 140 492 118z"/><path d="M790 160L830 110 870 160 852 150 830 168 808 150z"/></g>
+    <g fill="#3f7a6a"><path d="M120 340l20-50 20 50z"/><path d="M880 330l18-46 18 46z"/><path d="M620 350l16-40 16 40z"/></g>
+    <g fill="#ffffff" opacity=".9"><circle cx="90" cy="60" r="3"/><circle cx="300" cy="40" r="2.5"/><circle cx="420" cy="170" r="3"/><circle cx="660" cy="50" r="2.5"/><circle cx="940" cy="80" r="3"/><circle cx="760" cy="200" r="2"/></g>
+    <g fill="#ffffff"><ellipse cx="200" cy="470" rx="420" ry="230"/><ellipse cx="760" cy="480" rx="460" ry="240" fill="#eef6ff"/><ellipse cx="480" cy="520" rx="520" ry="230" fill="#f8fbff"/></g>`;
 const DARK_MAP = { cave: true, woods: true };
 
 export function initLevelSelect(h) {

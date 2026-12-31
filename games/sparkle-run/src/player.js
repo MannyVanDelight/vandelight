@@ -25,6 +25,8 @@ export class Player {
     this.canWallKick = false; // World 4 on: jump at a wall, press Jump again to kick off it
     this.draft = 0;          // steps left in a candy updraft (set by the updraft object)
     this.windT = 0; this.windV = 0;   // a wind current pushing sideways (Cloud Kingdom), set by the wind object
+    this.canStomp = false;   // World 7 on: horn stomp (in the air, press Stomp to slam straight down)
+    this.iceT = 0;           // steps left standing on slippery ice (set by the ice object)
     this.reset(spawn.x, spawn.y);
   }
 
@@ -44,6 +46,7 @@ export class Player {
     this.hover = !!this.flying; this.draft = 0;   // sky flight: wait in the air for the first tap
     this.kickLock = 0;        // steering locked briefly after a wall-kick
     this.wallDir = 0; this.sliding = false; this.gliding = false;
+    this.stomping = false; this.stompLand = 0;
     this.dropThrough = 0;
     this.dead = false; this.deadTimer = 0;
     this.rescue = null;       // cloud ride back to safe ground (Rainbow Gates mode)
@@ -64,6 +67,7 @@ export class Player {
     if (this.grounded) return Math.abs(this.vx) > 0.3 ? 'run' : 'idle';
     if (this.sliding) return 'slide';
     if (this.gliding) return 'glide';
+    if (this.stomping) return 'fall';
     return this.vy > 0 ? 'jump' : 'fall';
   }
 
@@ -215,6 +219,8 @@ export class Player {
       // Wind current: it moves the speed you settle at, so you drift with it and run slower against it
       let wind = 0;
       if (this.windT > 0 && !this.flying) { this.windT--; wind = this.windV; } else this.windV = 0;
+      // Slippery ice: speeding up and slowing down both take much longer
+      if (this.iceT > 0) { this.iceT--; if (this.grounded) rate *= moveX !== 0 && Math.sign(moveX) === Math.sign(this.vx) ? 0.3 : 0.12; }
       this.vx = approach(this.vx, target + wind, (wind && moveX === 0 ? Math.max(rate, d.runAccel * 0.6 * air) : rate) * dt);
       if (this.cartAir) this.vx = tuning.cartSpeed;   // a jumping mine cart keeps rolling forward
 
@@ -251,6 +257,12 @@ export class Player {
       if (this.sliding) maxFall = tuning.maxFallSpeed * tuning.wallSlide;
       this.gliding = (toggles.glide || this.canGlide) && !this.flying && !this.grounded && this.vy < 0 && input.jumpHeld && !this.sliding;
       if (this.gliding) maxFall = Math.min(maxFall, tuning.glideFallSpeed);
+      // Horn stomp: slam straight down, fast
+      if (input.stompPressed && this.canStomp && !this.grounded && !this.flying && !this.rail && !this.stomping) {
+        this.stomping = true; this.rising = false; this.vy = Math.min(this.vy, -6); this.vx = 0;
+        this.emit('stompStart', { x: this.x, y: this.y });
+      }
+      if (this.stomping) { this.gliding = false; this.sliding = false; this.vy -= 40 * dt; maxFall = 24; this.vx = 0; }
       if (this.vy < -maxFall) this.vy = -maxFall;
     }
 
@@ -287,6 +299,11 @@ export class Player {
       const e = 0.08;
       const hits = this.world.tilesIn(this.x - this.hw - e, this.y - e, this.x + this.hw + e, this.y + this.h + e, CRYSTAL);
       if (hits.length) this.emit('breakCrystal', { tiles: hits });
+    }
+    if (this.stompLand > 0) this.stompLand--;
+    if (this.grounded && this.stomping) {
+      this.stomping = false; this.stompLand = 2;
+      this.emit('stomp', { x: this.x, y: this.y });
     }
     if (this.grounded) {
       if (this.firmGround()) { this.safe = { x: this.x, y: this.y }; this.bounceCount = 0; }

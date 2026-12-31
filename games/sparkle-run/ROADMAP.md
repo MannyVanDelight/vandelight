@@ -7,7 +7,7 @@ next open item, ticks it off here, and notes anything left unfinished under
 ## Size of the game
 
 - 20 worlds, 8 stops each: 5 levels, 1 sky level, 1 rhythm run, 1 boss.
-- 160 stops in total. Done so far: 48 (Worlds 1–6).
+- 160 stops in total. Done so far: 56 (Worlds 1–7).
 - Pace: about one world per build session.
 
 ## The story in one breath
@@ -42,7 +42,7 @@ Goal: free one unicorn friend per world. Each friend teaches a move.
 | # | World | New move / gimmick | Friend freed |
 |---|-------|--------------------|--------------|
 | 6 | Cloud Kingdom ✅ | Wind currents push you | Breeze ✅ (boss: Sir Huffalot) |
-| 7 | Frosty Peaks | Slippery ice, horn stomp | Snowdrop |
+| 7 | Frosty Peaks ✅ | Slippery ice, horn stomp | Snowdrop ✅ (boss: Grumblefrost) |
 | 8 | Bubble Lagoon | Swimming, bubble rides | Coral |
 | 9 | Tinker Gardens | Gears, switches, moving platforms | Cogsworth |
 | 10 | Moonrise Observatory | Telescope puzzles, night levels | Stella |

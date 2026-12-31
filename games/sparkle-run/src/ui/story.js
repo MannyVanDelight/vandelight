@@ -47,6 +47,11 @@ export const BOSS_STORY = {
     { title: 'Into the Whispering Woods', text: 'The last piece fell into the Whispering Woods, where the trees grow tall and the paths are dark. A little star-owl called Pip will light the way.', art: { lit: 3, broken: true, storm: true } },
     { title: 'Wall-kick!', text: 'Sparklemane can now kick off walls: jump at a wall and press Jump again to bounce off it and climb higher.', art: { lit: 3, broken: true, unicorn: true } },
   ],
+  'w7-boss': [
+    { title: 'Grumblefrost sneezes', text: '“Ah-CHOO! Oh, that’s better. My nose was so cold I couldn’t stop grumbling.” Grumblefrost hugs Sparklemane, and an ice cage melts away.', art: { lit: 4, empty: true, night: true } },
+    { title: 'Snowdrop is free!', text: 'Out skips Snowdrop, a snow-white unicorn with a frosty blue mane. “Thank you! The others were taken on, down the mountain, toward the sea.”', art: { lit: 4, empty: true, night: true, unicorn: true } },
+    { title: 'Next: Bubble Lagoon', text: 'Two friends found. Snowdrop will wait at the castle with Breeze. Far below, a blue lagoon sparkles with bubbles…', art: { lit: 4, empty: true, night: true } },
+  ],
   'w6-boss': [
     { title: 'Sir Huffalot laughs', text: '“Whoosh! I huffed and puffed because I was so lonely up here.” He blows a soft breeze, and a cloud cage opens.', art: { lit: 4, empty: true, night: true } },
     { title: 'Breeze is free!', text: 'Out trots Breeze, a sky-blue unicorn with a cloud-white mane. “The herd was carried off across the sky. I heard them heading for the cold mountains.”', art: { lit: 4, empty: true, night: true, unicorn: true } },

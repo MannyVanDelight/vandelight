@@ -86,6 +86,19 @@ export const WORLDS = [
       { id: 'w6-boss', name: 'Sir Huffalot', blurb: 'Free Breeze', node: [915, 175], boss: true },
     ],
   },
+  {
+    n: 7, name: 'Frosty Peaks', theme: 'frost', ability: 'Horn stomp', abilityHint: 'In the air, press the ↓ button to slam straight down. A stomp on top of an ice block smashes it. Ice floors are slippery: slow down early!', friend: 'Snowdrop',
+    levels: [
+      { id: 'w7-l1', name: 'Slippery Slopes', blurb: 'Stomp the ice', node: [75, 300] },
+      { id: 'w7-l2', name: 'Frozen Lake', blurb: 'Slide and hop', node: [195, 185] },
+      { id: 'w7-l3', name: 'Snowball Slide', blurb: 'Watch out below', node: [315, 300] },
+      { id: 'w7-l4', name: 'Avalanche Pass', blurb: 'Smash through', node: [435, 185] },
+      { id: 'w7-l5', name: 'Glacier Cave', blurb: 'Ice in the dark', node: [555, 300] },
+      { id: 'w7-sky', name: 'Snowflake Flight', blurb: 'Fly!', node: [675, 185], sky: true },
+      { id: 'w7-l6', name: 'Jingle Run', blurb: 'Run to the music', node: [795, 300], beat: true },
+      { id: 'w7-boss', name: 'Grumblefrost', blurb: 'Free Snowdrop', node: [915, 175], boss: true },
+    ],
+  },
 ];
 export const CHAIN = WORLDS.flatMap(w => w.levels);
 export const ALL_LEVELS = [PRACTICE, ...CHAIN];

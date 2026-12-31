@@ -6,7 +6,7 @@ fully offline on iPhone in landscape once it has been opened once.
 
 The unicorn is called **Sparklemane**.
 
-**Current stage:** six worlds of eight stops each (Act 1 is complete: the rainbow is restored; Act 2 has begun), picked from a **world map**,
+**Current stage:** seven worlds of eight stops each (Act 1 is complete: the rainbow is restored; Act 2 has begun), picked from a **world map**,
 with a story that runs through them. The plan for all 20 worlds is in
 [ROADMAP.md](ROADMAP.md).
 
@@ -125,6 +125,7 @@ Hold the phone sideways. If it's upright, the game pauses and asks you to turn i
 | Glide (World 3 on) | Keep holding Jump while falling. Let go to drop | hold Space |
 | Wall-kick (World 4 on) | In the air against a wall, tap Jump. Keep pushing toward the wall and tapping to climb it. Walls with thorns can't be climbed | Space against a wall |
 | Horn shine (World 5 on) | Nothing to press: the horn glows by itself and lights up dark halls | – |
+| Horn stomp (World 7 on) | In the air, press the small round **↓** button left of Jump: slam straight down. Smashes ice blocks | ↓ or S in the air |
 | Drop through a cloud | – | ↓ + Space |
 | Pause, levels | ❚❚ button, top right | – |
 | Tuning panel | ⚙ button, top right | ` key |
@@ -292,6 +293,25 @@ The friend to free is **Breeze**.
 | 6-7 Cloud Beat | **Rhythm run** with a flute tune | Apples above a pillar and in the hops; the moon shard above the tall pillar |
 | 6-8 Sir Huffalot | **Boss**: a big puffy cloud. It breathes in, then blows a long gust toward the thistles (run toward it); then it blows little puffs along the floor (jump them). Out of breath, it sags low: hop on top. | Apples on the two cloud ledges and above the boss |
 
+## World 7: Frosty Peaks
+
+Snowy mountains, pine trees and falling snow. **Slippery ice** (shiny sheets on
+the ground): Sparklemane is slow to speed up and slow to stop. New move: the
+**horn stomp**. In the air, press the round **↓** button (or the Down arrow / S
+key) to slam straight down. A stomp on top of an **ice block** smashes it. The
+friend to free is **Snowdrop**.
+
+| Level | New idea | Secrets |
+|---|---|---|
+| 7-1 Slippery Slopes | **Ice and the stomp**: an ice sheet, an ice plug that drops you into a tunnel under a thorny cliff, an ice slope ending in brambles | Apples above the bramble, in the hidden room and above the last spring; the moon shard in the room under the second plug |
+| 7-2 Frozen Lake | **Ice islands** over gaps, a stomp tunnel, a long ice sheet with small gaps | Apples over the ice gaps, on the high ledge and over the last glide; the moon shard behind a crystal door |
+| 7-3 Snowball Slide | **Snowballs on ice**, icy steps up a hill, a stomp tunnel with a snowball inside | Apples above the icy steps, on the ledge and above the spring; the moon shard behind a crystal door |
+| 7-4 Avalanche Pass | **Ice blocks**: a tall block to stomp, two stomp tunnels, crumbly snow steps | Apples between the tunnels, on the crumbly steps and above the spring; the moon shard behind a crystal door |
+| 7-5 Glacier Cave | **Dark ice cave**: an ice plug in the floor, crystal doors on ice | Apples between the doors, in the treasure room and at the finish; the moon shard in the treasure room |
+| 7-6 Snowflake Flight | **Sky level** with ice pillars, snow clouds and bees | As in 6-6 |
+| 7-7 Jingle Run | **Rhythm run** with a bell tune | As in 6-7 |
+| 7-8 Grumblefrost | **Boss**: a big snow bear on an icy floor. It charges wall to wall; each bonk shakes icicles loose. When it is dizzy, hop (or stomp) on its head. 3 hops. | Apples on the two ledges and above the boss |
+
 ## The Practice field (sandbox)
 
 Left to right, each section tests one thing:
@@ -351,6 +371,7 @@ levels/w3-*.json         World 3 levels, sky level, rhythm run and boss arena
 levels/w4-*.json         World 4 (Whispering Woods)
 levels/w5-*.json         World 5 (Rainbow Castle)
 levels/w6-*.json         World 6 (Cloud Kingdom)
+levels/w7-*.json         World 7 (Frosty Peaks)
 tools/make_levels.py     builds the level files
 src/main.js              boot and game loop (fixed 60 Hz physics, interpolated drawing)
 src/tuning.js            every movement number, plus the debug panel slider ranges
@@ -385,7 +406,7 @@ src/ui/                  rotate overlay, tuning panel, menus, world map, story c
 4. ~~Math Mode~~ first pass done: Rainbow Gates with bubbles, hints, spaced repetition, grown-ups screen. Still to come: other gate types (stepping stones, missing factor, treasure chest, finale), number-pad answers, speedy star
 5. Offline packaging: manifest, service worker and icons are in; only the airplane-mode check on a phone is left
 6. ~~World 1 levels and rhythm run~~ done, ~~world map~~ done. Still to come: save slots, wardrobe, level editor, Night versions (the moon shards)
-7. ~~World 2~~ done, with wings instead of the dash, a sky level and a boss in each world, and the story. ~~World 3~~, ~~World 4~~ and ~~World 5~~ and ~~World 6~~ done (glide, updrafts, wall-kick, Pip, horn shine, the Grumble Storm, wind). Still to come: Worlds 7–20 as laid out in ROADMAP.md, Wish Stars, Night versions, Herd Replay
+7. ~~World 2~~ done, with wings instead of the dash, a sky level and a boss in each world, and the story. ~~World 3~~, ~~World 4~~ and ~~World 5~~, ~~World 6~~ and ~~World 7~~ done (glide, updrafts, wall-kick, Pip, horn shine, the Grumble Storm, wind, ice, horn stomp). Still to come: Worlds 8–20 as laid out in ROADMAP.md, Wish Stars, Night versions, Herd Replay
 8. Polish: music, juice, performance pass on a real iPhone
 
 Still open from the handover: whether to add same-device co-op later.

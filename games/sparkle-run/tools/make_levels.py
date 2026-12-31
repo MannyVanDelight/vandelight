@@ -2320,3 +2320,337 @@ L.e("goldenApple", 13.5, 12.8, index=0); L.e("goldenApple", 20.5, 12.8, index=1)
 L.e("goal", 22, 3, locked=True)
 L.top_up([(x + 0.5, 4.2) for x in range(6, 26)])
 L.save()
+
+
+# ================================================================ WORLD 7
+# Frosty Peaks. Slippery ice sheets (slow to speed up, slow to stop) and the
+# new horn stomp: in the air, press Stomp to slam straight down. A stomp on
+# top of an ice block smashes it. The friend to free here: Snowdrop.
+
+def W7(lid, name, gimmick, W, **k):
+    return Level(lid, name, gimmick, W, world=7, theme="frost", **k)
+
+def ice(L, x, y, w):
+    """A slippery ice sheet on the ground surface at height y, from tile x, w wide."""
+    L.e("ice", x, y, w=w)
+
+def plug(L, x, y, w=2, h=2):
+    """An ice block (stomp on top to smash it): carves the tiles and places the block."""
+    L.fill(x, x + w - 1, y, y + h - 1, '.')
+    L.e("iceBlock", x, y, w=w, h=h)
+
+def top_up7(L, extra=()):
+    L.top_up(list(extra) + [(x + 0.5, 4.2) for x in range(2, 4)] + [(x + 0.25, 5.4) for x in range(5, 14)] + [(x + 0.75, 6.6) for x in range(5, 14)])
+
+# ---------------------------------------------------------------- 7-1 Slippery Slopes
+L = W7("w7-l1", "Slippery Slopes", "ice", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: an ice sheet (feel the slide), a small gap at its end
+ice(L, 16, 3, 16); L.gem_row(17, 30, 4.2, 2.5)             # 6
+L.gap(33, 37); L.gem_arc(31, 39, 4.2, 3, 4)                # 4
+# the first ice plug: stand on the block in the floor, stomp, drop into the tunnel
+L.ground(42, 74, 9)                                        # a snowy plateau...
+L.fill(40, 41, 3, 5, '#')                                  # a step up
+L.gem_row(43, 47, 9.8, 1)                                  # 5
+L.fill(48, 74, 3, 5, '.')                                  # ...with a tunnel inside (rows 3-5)
+plug(L, 48, 6, 2, 3)                                       # the plug: a shaft from the plateau down to the tunnel
+L.fill(72, 74, 9, 22, '#'); thorny(L, 72, 9, 22)           # a tall thorny cliff: no way over, only through
+L.gem_row(50, 70, 4.2, 2)                                  # 11
+L.e("checkpoint", 52, 3)
+L.ground(75, 110, 3)
+L.e("rainbowGate", 96, 3)                                  # bubbles at 88-92
+L.gem_row(76, 86, 4.2, 2)                                  # 6
+# Develop: a long ice slope with brambles at the end: slow down early!
+ice(L, 112, 3, 22); L.ground(112, 140, 3)
+L.fill(136, 137, 3, 3, 'x')
+L.gem_row(113, 131, 4.2, 3); L.gem_arc(133, 140, 4.2, 3, 4)   # 7 + 4
+L.e("goldenApple", 136.5, 8.5, index=0)
+L.e("checkpoint", 144, 3)
+L.e("rainbowGate", 162, 3)                                 # bubbles at 154-158
+# Twist: stomp down through a stack of two ice plugs to a hidden room with the moon shard
+L.ground(166, 196, 10)
+L.fill(166, 167, 3, 9, '#'); climb(L, 166, 4, 9)             # 3: kick up
+L.fill(168, 194, 3, 6, '.')                                # a lower room
+plug(L, 168, 7, 2, 3)
+L.e("moonShard", 182, 3.6)
+L.gem_row(171, 193, 4.2, 2)                                # 12
+L.fill(195, 196, 3, 9, '#')
+L.fill(193, 194, 7, 9, '.')                                # an open shaft on the far side: kick back up
+L.e("goldenApple", 182, 13.5, index=1)
+L.gem_row(197, 205, 11.8, 2)                               # 5
+L.ground(197, 206, 10)
+L.gap(207, 222); glide(L, 207, 10.5, 4, step=3.8)          # 4
+L.ground(223, 250, 3)
+L.e("checkpoint", 226, 3)
+L.e("rainbowGate", 248, 3)                                 # bubbles at 240-244
+# Victory lap: an ice sheet into a spring, a glide to the finish
+ice(L, 252, 3, 12); L.e("spring", 265, 3)
+L.gap(267, 278); glide(L, 266, 12, 3, step=3.8)            # 3
+L.e("goldenApple", 265.5, 16, index=2)
+L.ground(279, 288, 3)
+L.e("goal", 284, 3)
+top_up7(L, [(x + 0.5, 4.2) for x in range(227, 239, 2)] + [(x + 0.5, 4.2) for x in range(145, 153)] + [(x + 0.5, 4.2) for x in range(280, 283)])
+L.save()
+
+def stomp_tunnel(L, x0, x1, T=9):
+    """A snowy plateau x0..x1 (top T) with a thorny cliff at its right end. The
+    only way on is down: an ice plug at x0+6 drops you into a tunnel (rows 3-5)
+    that runs under the cliff. A step at x0-2 helps you up. Gems: 11."""
+    L.fill(x0 - 2, x0 - 1, 3, T - 4, '#')
+    L.ground(x0, x1, T)
+    L.fill(x1 - 2, x1, T, T + 13, '#'); thorny(L, x1 - 2, T, T + 13)
+    L.fill(x0 + 6, x1, 3, 5, '.')
+    plug(L, x0 + 6, 6, 2, T - 6)
+    L.gem_row(x0 + 1, x0 + 5, T + 0.8, 1)                  # 5
+    L.gem_row(x0 + 9, x1 - 2, 4.2, (x1 - x0 - 11) / 5)    # 6
+
+# ---------------------------------------------------------------- 7-2 Frozen Lake
+L = W7("w7-l2", "Frozen Lake", "ice", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: ice islands over icy water (a gap): slide, then jump from the edge
+ice(L, 15, 3, 10); L.gap(26, 30); ice(L, 31, 3, 8); L.gap(40, 44); ice(L, 45, 3, 8)
+L.gem_arc(24, 32, 4.2, 3, 4); L.gem_arc(38, 46, 4.2, 3, 4) # 8
+L.e("checkpoint", 56, 3)
+L.e("rainbowGate", 72, 3)                                  # bubbles at 64-68
+L.gem_row(57, 62, 4.2, 1.25)                               # 5
+# Develop: a stomp tunnel
+stomp_tunnel(L, 78, 108)                                   # 11
+L.ground(109, 140, 3)
+L.e("checkpoint", 112, 3); L.e("puffball", 126, 3)
+L.e("rainbowGate", 138, 3)                                 # bubbles at 130-134
+# Twist: a long ice sheet with three small gaps: keep your speed and hop
+L.ground(142, 200, 3); ice(L, 142, 3, 58)
+for x in (152, 166, 180):
+    L.gap(x, x + 2); L.gem_arc(x - 3, x + 5, 4.2, 3, 4)    # 12
+L.e("goldenApple", 167, 8, index=0)
+L.ground(186, 191, 9); L.fill(186, 186, 3, 5, '*'); L.fill(187, 190, 3, 5, '.'); L.e("moonShard", 189, 3.6)
+climb(L, 186, 5, 8)                                        # 2
+L.e("checkpoint", 204, 3)
+L.e("rainbowGate", 222, 3)                                 # bubbles at 214-218
+L.gem_row(205, 212, 4.2, 2)                                # 4
+# Victory lap: ice to a spring, kick up, glide
+ice(L, 226, 3, 10); L.e("spring", 237, 3)
+L.ground(242, 247, 14); climb(L, 242, 8, 13)               # 3
+L.e("goldenApple", 244.5, 18, index=1)
+L.gap(248, 270); glide(L, 248, 14.5, 6, step=3.8)          # 6
+L.e("goldenApple", 260, 16, index=2)
+L.ground(271, 288, 3)
+L.e("goal", 282, 3)
+top_up7(L, [(x + 0.5, 4.2) for x in range(113, 125, 2)] + [(x + 0.5, 4.2) for x in range(272, 281)] + [(x + 0.5, 4.2) for x in range(192, 203)])
+L.save()
+
+# ---------------------------------------------------------------- 7-3 Snowball Slide
+L = W7("w7-l3", "Snowball Slide", "ice", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: snowballs (puffballs) on ice: jump them, or stomp on them
+ice(L, 15, 3, 30); L.e("puffball", 28, 3); L.e("puffball", 40, 3)
+L.gem_arc(24, 32, 4.2, 3, 4); L.gem_arc(36, 44, 4.2, 3, 4) # 8
+L.e("checkpoint", 50, 3)
+L.e("rainbowGate", 66, 3)                                  # bubbles at 58-62
+L.gem_row(51, 56, 4.2, 1.25)                               # 5
+# Develop: ice steps up a hill
+for i, x in enumerate((70, 77, 84)):
+    L.ground(x, x + 6, 5 + 2 * i); ice(L, x, 5 + 2 * i, 7); L.gem_row(x + 1, x + 5, 5.8 + 2 * i, 1)   # 5 each = 15
+L.ground(91, 100, 11)
+L.gap(101, 116); glide(L, 101, 11.5, 4, step=3.8)          # 4
+L.e("goldenApple", 87, 15, index=0)
+L.ground(117, 150, 3)
+L.e("checkpoint", 120, 3)
+L.e("rainbowGate", 146, 3)                                 # bubbles at 138-142
+# Twist: a stomp tunnel with snowballs inside
+stomp_tunnel(L, 154, 186)                                  # 11
+L.e("puffball", 176, 3)
+L.ground(187, 240, 3)
+L.e("checkpoint", 190, 3)
+L.ground(204, 209, 9); L.fill(204, 204, 3, 5, '*'); L.fill(205, 208, 3, 5, '.'); L.e("moonShard", 207, 3.6)
+climb(L, 204, 5, 8)                                        # 2
+L.e("goldenApple", 206.5, 13, index=1)
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+L.gem_row(212, 224, 4.2, 2)                                # 7
+# Victory lap: a long ice run with snowballs, a spring and a glide
+ice(L, 240, 3, 14); L.e("puffball", 248, 3); L.e("spring", 255, 3)
+L.gap(258, 272); glide(L, 256, 12, 4, step=3.8)            # 4
+L.e("goldenApple", 255.5, 16, index=2)
+L.ground(273, 288, 3)
+L.e("goal", 282, 3)
+top_up7(L, [(x + 0.5, 4.2) for x in range(121, 135, 2)] + [(x + 0.5, 4.2) for x in range(274, 281)] + [(x + 0.5, 4.2) for x in range(191, 203)])
+L.save()
+
+# ---------------------------------------------------------------- 7-4 Avalanche Pass
+L = W7("w7-l4", "Avalanche Pass", "stomp", 290)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+# Introduce: an ice-block wall: climb the step, stomp the top block, then the next
+L.fill(16, 17, 3, 5, '#')
+L.e("iceBlock", 20, 3, w=2, h=4)                           # a tall ice block in the way...
+L.ground(18, 19, 7)                                        # ...with a ledge beside it to stomp from
+L.gem_row(18, 21, 7.8, 1)                                  # 4
+L.gem_row(22, 34, 4.2, 2)                                  # 7
+L.e("checkpoint", 38, 3)
+L.e("rainbowGate", 54, 3)                                  # bubbles at 46-50
+# Develop: two stomp tunnels in a row
+stomp_tunnel(L, 60, 90)                                    # 11
+L.ground(91, 96, 3)
+stomp_tunnel(L, 100, 128)                                  # 11
+L.ground(129, 160, 3)
+L.e("checkpoint", 132, 3)
+L.e("rainbowGate", 156, 3)                                 # bubbles at 148-152
+L.e("goldenApple", 95, 7, index=0)
+# Twist: crumbly snow steps over a pit, then ice
+L.gap(162, 190); L.fill(162, 190, 0, 0, '~')
+for i, x in enumerate((164, 171, 178)):
+    L.fill(x, x + 2, 4 + i, 4 + i, 'c'); L.gem_row(x, x + 2, 5.8 + i, 1)   # 9
+L.ground(185, 230, 3); ice(L, 191, 3, 20)
+L.e("goldenApple", 178, 11, index=1)
+L.ground(214, 219, 9); L.fill(214, 214, 3, 5, '*'); L.fill(215, 218, 3, 5, '.'); L.e("moonShard", 217, 3.6)
+climb(L, 214, 5, 8)                                        # 2
+L.e("checkpoint", 222, 3)
+L.e("rainbowGate", 240, 3)                                 # bubbles at 232-236
+L.ground(230, 250, 3)
+# Victory lap: a spring, kick, glide
+L.e("spring", 245, 3)
+L.gap(250, 272); glide(L, 248, 13, 6, step=3.8)            # 6
+L.e("goldenApple", 247, 17, index=2)
+L.ground(273, 288, 3)
+L.e("goal", 282, 3)
+top_up7(L, [(x + 0.5, 4.2) for x in range(133, 147, 2)] + [(x + 0.5, 4.2) for x in range(274, 281)] + [(x + 0.5, 4.2) for x in range(192, 212, 2)] + [(x + 0.5, 4.2) for x in range(223, 231)])
+L.save()
+
+# ---------------------------------------------------------------- 7-5 Glacier Cave
+L = W7("w7-l5", "Glacier Cave", "dark", 290)
+L.extra = {"dark": True}
+L.fill(0, L.W - 1, 16, L.H - 1, '#')
+def lamp7(x, y=3): L.e("glowShroom", x, y, h=1.3)
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(5, 13, 4.2, 2)                                   # 5
+for x in (8, 24, 44, 64): lamp7(x)
+# Introduce: an ice floor in the dark, a gap
+ice(L, 15, 3, 14); L.gap(30, 33); L.gem_arc(27, 36, 4.2, 3, 4)   # 4
+L.e("checkpoint", 40, 3)
+L.e("rainbowGate", 58, 3)                                  # bubbles at 50-54
+L.gem_row(41, 48, 4.2, 2)                                  # 4
+# Develop: an ice plug in the floor drops you to a lower cave (the floor here is raised)
+L.ground(62, 100, 7)
+L.fill(60, 61, 3, 4, '#')
+L.fill(66, 100, 3, 4, '.')                                 # a low cave under the floor
+plug(L, 66, 5, 2, 2)
+L.fill(98, 100, 7, 15, '#')                                # a wall down to the ceiling
+L.gem_row(63, 65, 7.8, 1); L.gem_row(69, 96, 3.6, 3)       # 3 + 10
+L.ground(101, 140, 3)
+L.e("checkpoint", 104, 3); lamp7(110); lamp7(130)
+L.e("rainbowGate", 136, 3)                                 # bubbles at 128-132
+# Twist: crystal doors on ice
+L.ground(142, 200, 3); ice(L, 142, 3, 56)
+for x in (154, 168, 182):
+    L.fill(x, x, 3, 15, '*'); L.gem_arc(x - 3, x + 3, 4.2, 3, 3)   # 9
+L.e("goldenApple", 168, 9, index=0)
+for x in (150, 164, 178, 194): lamp7(x)
+L.e("checkpoint", 204, 3)
+L.fill(210, 219, 3, 8, '#'); L.fill(211, 218, 3, 6, '.'); L.fill(210, 210, 3, 6, '*'); L.fill(219, 219, 3, 6, '*'); L.e("moonShard", 215, 3.6)   # a treasure room (crystal doors both sides)
+L.gem_row(211, 218, 9.8, 1.5)                              # 6
+L.e("goldenApple", 214.5, 12.5, index=1)
+L.e("rainbowGate", 236, 3)                                 # bubbles at 228-232
+# Victory lap: up a stair to the finish
+for i, x in enumerate((240, 246, 252)):
+    L.ground(x, x + 5, 5 + 2 * i); L.gem_row(x + 1, x + 4, 5.8 + 2 * i, 1.5)   # 9
+L.ground(258, 288, 11)
+L.e("goldenApple", 262, 14.5, index=2)
+lamp7(262, 11); lamp7(274, 11)
+L.e("goal", 280, 11)
+top_up7(L, [(x + 0.5, 11.8) for x in range(259, 278, 2)] + [(x + 0.5, 4.2) for x in range(105, 127, 2)] + [(x + 0.5, 4.2) for x in range(220, 227)] + [(x + 0.5, 4.2) for x in range(186, 200, 2)])
+L.save()
+
+
+# ---------------------------------------------------------------- 7-6 Snowflake Flight (sky, like 6-6)
+L = W7("w7-sky", "Snowflake Flight", "flight", 330, H=20)
+L.extra = {"flight": True, "noGates": True}
+L.fill(1, 12, 3, 7, '#')
+L.fill(13, 313, 2, 2, '~')                                 # soft snow below (bouncy)
+L.fill(314, 328, 3, 5, '#')
+L.e("spawn", 4, 8); L.e("checkpoint", 4, 8)
+def pillar7(x, gc, gap=6.5, w=2):
+    a = int(round(gc - gap / 2))
+    L.fill(x, x + w - 1, 3, a - 1, '#')                    # an ice pillar
+    L.storm(x + w / 2, (gc + gap / 2 + 19) / 2, w=w + 0.4, h=19 - (gc + gap / 2))   # a rain cloud above
+L.gem_arc(14, 40, 8, 3, 10)                                # 10
+L.fill(48, 49, 3, 7, '#'); L.gem_arc(44, 53, 10, 2, 5)     # 5
+L.storm(62, 14.5, w=3, h=3); L.gem_row(58, 66, 8, 2)       # 5
+L.e("checkpoint", 72, 9, float=True)
+for x, gc in ((84, 9.5), (97, 10.5), (110, 9), (123, 10), (136, 9.5), (149, 10)):
+    pillar7(x, gc); L.gem_row(x - 1, x + 1, gc, 1)          # 18
+L.e("goldenApple", 129.5, 13.5, index=0)
+L.e("checkpoint", 162, 9.5, float=True)
+L.e("bee", 174, 9, range=2.5, axis="y", speed=1.6)
+L.gem_row(170, 178, 14, 2)                                 # 5
+L.storm(190, 6, w=2.6, h=3, range=2, axis="y", speed=2.2)
+L.storm(204, 14.8, w=2.6, h=3, range=2, axis="y", speed=2.2, phase=1.5)
+L.gem_row(186, 194, 12, 2); L.gem_row(200, 208, 8, 2)      # 10
+L.e("bee", 218, 13, range=1.5, axis="y", speed=1.4, phase=1)
+L.e("goldenApple", 218, 6, index=1)
+L.e("checkpoint", 232, 9.5, float=True)
+L.fill(244, 253, 3, 12, "#"); L.fill(245, 252, 4, 11, "."); L.fill(244, 244, 4, 11, "*"); L.fill(253, 253, 4, 11, "*")   # the ice arch
+L.e("moonShard", 248.5, 7.6)
+L.gem_ring(266, 9, 2.2, 8); L.gem_ring(280, 7.5, 2.2, 8); L.gem_ring(294, 10, 2.2, 8)   # 24
+L.e("goldenApple", 287, 13.8, index=2)
+L.e("goal", 322, 6)
+L.top_up([(300 + i * 1.2, 9 - i * 0.25) for i in range(12)] + [(16 + i * 2, 5) for i in range(20)])
+L.save()
+
+# ---------------------------------------------------------------- 7-7 Jingle Run
+L = W7("w7-l6", "Jingle Run", "rhythm", 345)
+L.extra = {"rhythm": {"bpm": 140, "x0": X0, "tilesPerBeat": B, "tune": "frost"}, "noGates": True}
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.gem_row(bx(0), bx(3), 4.2, 3)                            # 4
+def hop7(k, top=3, n=4, h=3.2): L.gem_arc(bx(k), bx(k + 2), top + 0.9, h, n)
+for k in (4, 8, 12):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop7(k)       # 12
+L.e("checkpoint", bx(17), 3)
+for k in (20, 28):
+    L.ground(bx(k) + 3, bx(k) + 5, 11)
+    L.gem_col(bx(k) + 2, 5, 10)                            # 6 each
+    L.gem_row(bx(k) + 3, bx(k) + 5, 11.8, 1)               # 3 each
+L.e("goldenApple", bx(28) + 4, 16, index=0)
+L.e("checkpoint", bx(35), 3)
+for k in (38, 46):
+    L.gap(bx(k) + 2, bx(k) + 10); L.fill(bx(k) + 2, bx(k) + 10, 0, 0, '~')
+    L.gem_arc(bx(k), bx(k) + 6, 3.9, 3.2, 3); glide(L, bx(k) + 7, 6.2, 2, step=3)   # 5 each
+L.e("checkpoint", bx(53), 3)
+for k in (56, 58, 60, 62):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop7(k, n=3)  # 12
+L.e("checkpoint", bx(67), 3)
+L.ground(bx(70) + 3, bx(70) + 5, 14)
+L.gem_col(bx(70) + 2, 5, 13)                               # 9
+L.gap(bx(70) + 6, bx(70) + 30); L.fill(bx(70) + 6, bx(70) + 30, 0, 0, '~'); glide(L, bx(70) + 6, 14.5, 7)   # 7
+L.e("moonShard", bx(70) + 4, 20)
+L.e("checkpoint", bx(84), 3)
+for k in (86, 88):
+    L.fill(bx(k) + 3, bx(k) + 3, 3, 3, 'x'); hop7(k, n=3)  # 6
+L.ground(bx(92) + 3, bx(92) + 5, 11); L.gem_col(bx(92) + 2, 5, 10); L.gem_row(bx(92) + 3, bx(92) + 5, 11.8, 1)   # 9
+L.e("goldenApple", bx(96), 8, index=1)
+L.e("goldenApple", bx(58) + 4, 8.4, index=2)
+L.gem_row(bx(100), bx(108), 4.2, 3)
+L.e("goal", bx(110), 3)
+L.top_up([(bx(k) + 0.5, 4.2) for k in range(15, 20)] + [(bx(k) + 0.5, 4.2) for k in range(64, 70)] + [(bx(k) + 0.5, 4.2) for k in range(81, 86)])
+L.save()
+
+
+# ---------------------------------------------------------------- 7-8 Grumblefrost
+# A snow cave: Grumblefrost charges wall to wall; each bonk shakes icicles loose.
+L = Level("w7-boss", "Grumblefrost", "boss", 36, H=20, world=7, theme="frost")
+L.want = 40
+C = 14
+L.fill(0, L.W - 1, C, L.H - 1, '#')
+L.extra = {"noGates": True, "boss": "yeti"}
+L.e("spawn", 3, 3); L.e("checkpoint", 3, 3)
+L.e("boss", 27, 3, kind="yeti", x0=7, x1=35, ceil=C)
+L.fill(10, 12, 7, 7, '='); L.fill(29, 31, 7, 7, '=')
+ice(L, 7, 3, 28)
+L.gem_arc(8, 16, 4, 4, 8); L.gem_arc(17, 25, 4, 4, 8); L.gem_arc(26, 34, 4, 4, 8)   # 24
+L.gem_row(10, 12, 8.2, 1); L.gem_row(29, 31, 8.2, 1)       # 6
+L.gem_row(17, 26, 10.5, 1)                                 # 10
+L.e("goldenApple", 11, 11, index=0); L.e("goldenApple", 30, 11, index=1); L.e("goldenApple", 21.5, 12, index=2)
+L.e("goal", 21, 3, locked=True)
+L.save()

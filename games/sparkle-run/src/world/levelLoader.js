@@ -44,6 +44,13 @@ export const THEMES = {
     pebbles: ['#ffe066', '#b9a2ff', '#ffffff'], chasm: ['#7a6ab0', '#1d1538'], bramble: '#6a3f8f',
     light: { hemi: 0.75, sun: 1.1, fill: 1.0, rim: 1.2, bg: '#8f7fc8', ground: '#d9cdf0' },
   },
+  // Frosty Peaks: blue-grey rock with deep snow on top
+  frost: {
+    earth: { h: 0.6, hd: 0.02, s: 0.18, l: 0.62 }, strata: 0.05, grass: { h: 0.58, s: 0.25, l: 0.97 }, drip: '#ffffff', tuft: '#dff2ff',
+    flowers: ['#bfeaff', '#ffffff', '#c9b8ff'], flowerGlow: 0.2, shroom: '#9fdcff', shroomGlow: 0.3,
+    pebbles: ['#bfeaff', '#ffffff', '#8fa6c0'], chasm: ['#5a78a8', '#14203a'], bramble: '#5a6fa8',
+    light: { hemi: 0.9, sun: 1.3, fill: 1.1, rim: 1.1, bg: '#bfe0ff', ground: '#eef6ff' },
+  },
   // Cloud Kingdom: soft white cloud ground with a sky-blue shadow underneath
   clouds: {
     earth: { h: 0.58, hd: 0.02, s: 0.45, l: 0.86 }, strata: 0.04, grass: { h: 0.6, s: 0.2, l: 0.98 }, drip: '#ffffff', tuft: '#e6f4ff',
@@ -280,6 +287,9 @@ const SKIES = {
   // Rainbow Castle: above the clouds, under the Grumble Storm; towers just behind the path
   castle: { top: '#3d3478', mid: '#8f7fc8', horizon: '#ffd6ec', fog: '#b9a8e0', fogNear: 40, fogFar: 200, mtn: ['#ffffff', '#f4ecff'], cap: '#ffffff',
     hills: ['#ffffff', '#f4ecff'], trees: ['#ff9fd6', '#b9a2ff'], trunk: '#ffffff', bush: ['#ffffff', '#f4ecff'], towers: true, sun: false, cloud: '#8a80b8', noCastle: true, stormSky: true },
+  // Frosty Peaks: icy blue sky, tall snowy mountains, snowy pines, falling snow
+  frost: { top: '#5f9fe8', mid: '#bfe0ff', horizon: '#f4f8ff', fog: '#e0eeff', mtn: ['#9fb8dc', '#b8cce8'], cap: '#ffffff',
+    hills: ['#f4f8ff', '#e2ecf8'], trees: ['#3f7a6a', '#4f8f7a'], trunk: '#6a4a3a', bush: ['#ffffff', '#e8f2ff'], pines: true, snow: true, noCastle: true },
   // Cloud Kingdom: a bright sky, cloud mountains and hills, kites on the wind
   clouds: { top: '#3fa8ff', mid: '#9fd6ff', horizon: '#fff4e0', fog: '#d6ecff', mtn: ['#ffffff', '#eef6ff'], cap: '#ffffff',
     hills: ['#ffffff', '#e6f2ff'], trees: ['#ffffff', '#fff4c0', '#ffd6ec'], trunk: '#ffffff', bush: ['#ffffff', '#eaf4ff'], kites: true, noCastle: true },
@@ -424,6 +434,31 @@ export function buildBackdrop(scene, level) {
 
   // Rainbow Castle: towers with pointed roofs and banners behind the path,
   // and the Grumble Storm hanging low over everything
+  // Frosty Peaks: snowy pine trees behind the path and slow falling snow
+  if (P.pines) {
+    const pm = m('#3f7a6a'), sm = m('#ffffff'), tm = m('#6a4a3a');
+    const cone = new THREE.ConeGeometry(1, 1, 8), trunkG = new THREE.CylinderGeometry(0.25, 0.3, 1, 6);
+    for (let x = -4, i = 0; x < W + 20; x += 5 + rnd(i * 17) * 7, i++) {
+      const z = -7 - rnd(i * 3) * 14, h = 4 + rnd(i * 5) * 4, s = 0.8 + rnd(i * 7) * 0.5;
+      const t = new THREE.Mesh(trunkG, tm); t.scale.set(s, 1.2, s); t.position.set(x, 2.4, z); group.add(t);
+      for (let j = 0; j < 3; j++) {
+        const c = new THREE.Mesh(cone, pm); c.scale.set(s * (1.9 - j * 0.5), h * 0.45, s * (1.9 - j * 0.5));
+        c.position.set(x, 3 + h * 0.25 + j * h * 0.25, z); group.add(c);
+        const cap = new THREE.Mesh(cone, sm); cap.scale.set(s * (1.2 - j * 0.32), h * 0.18, s * (1.2 - j * 0.32));
+        cap.position.set(x, 3 + h * 0.25 + j * h * 0.25 + h * 0.15, z); group.add(cap);
+      }
+    }
+  }
+  if (P.snow) {
+    const n = Math.round(W * 2.5), pos = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { pos[i * 3] = rnd(i * 3.3) * (W + 20) - 10; pos[i * 3 + 1] = rnd(i * 5.1) * 30; pos[i * 3 + 2] = -2 - rnd(i * 7.7) * 20; }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const flakes = new THREE.Points(geo, new THREE.PointsMaterial({ color: '#ffffff', size: 0.18, transparent: true, opacity: 0.85, depthWrite: false }));
+    flakes.onBeforeRender = () => { flakes.position.y = -((performance.now() / 1000) * 1.2 % 30); };
+    const flakes2 = flakes.clone(); flakes2.position.y = 30;
+    flakes2.onBeforeRender = () => { flakes2.position.y = 30 - ((performance.now() / 1000) * 1.2 % 30); };
+    group.add(flakes, flakes2);
+  }
   // Cloud Kingdom: kites with ribbon tails dancing in the wind behind the path
   if (P.kites) {
     const cols = ['#ff7aa2', '#ffe066', '#7fe08a', '#6fc8ff', '#b98cff', '#ffb35c'];
