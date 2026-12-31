@@ -96,6 +96,7 @@ async function boot() {
     backdrop = buildBackdrop({ add: (o) => levelRoot.add(o), userData: scene.userData, set fog(f) { scene.fog = f; } }, level);
     ({ list: entities, spawn } = buildEntities(level, null, levelRoot));
     gates = level.entities.filter(e => e.type === 'rainbowGate').map(e => new RainbowGate(e, levelRoot));
+    for (const g of gates) g.finale = (level.world || 0) === 20;   // finale gates also ask for the missing number: 7 × ? = 56
     tiles = new DynamicTiles(world, levelRoot, level.theme);
     enemies = buildEnemies(level, world, levelRoot);
     items = buildCollectibles(level, levelRoot);
@@ -118,6 +119,7 @@ async function boot() {
     document.body.classList.toggle('canstomp', player.canStomp && !level.flight);
     player.flying = !!level.flight;
     player.lowGrav = level.lowGravity ? 0.55 : 1;
+    herdOn((level.world || 0) === 20 && !level.flight);   // (the herd runs with you in Heart of the Sky)
     player.reset(spawn.x, spawn.y);
     // Light and abilities follow the world
     const L = themeOf(level).light, dark = !!level.dark;
@@ -172,6 +174,24 @@ async function boot() {
   const unicorn = new Unicorn();
   scene.add(unicorn.root);
   unicorn.tryLoadGLB();
+
+  // Heart of the Sky (World 20): the whole herd runs along behind Sparklemane.
+  // Each friend replays where Sparklemane was a moment ago, a little further back.
+  const HERD = [
+    { name: 'Breeze', coat: '#bfe4ff', mane: ['#ffffff', '#e8f4ff'] },
+    { name: 'Snowdrop', coat: '#ffffff', mane: ['#9fd8ff', '#c8ecff'] },
+    { name: 'Coral', coat: '#ffc4dc', mane: ['#6fe0c0', '#a8f0dc'] },
+    { name: 'Cogsworth', coat: '#ffd98a', mane: ['#d8844a', '#f0a060'] },
+    { name: 'Stella', coat: '#d8c8ff', mane: ['#f4f0ff', '#fff27a'] },
+  ];
+  let herd = null, herdTrail = [];
+  const herdOn = (on) => {
+    if (on && !herd) {
+      herd = HERD.map((h) => { const u = new Unicorn(null, h); u.root.scale.setScalar(0.85); scene.add(u.root); return u; });
+    }
+    if (herd) for (const u of herd) u.root.visible = on;
+    herdTrail = [];
+  };
 
   const shadowTex = (() => {
     const c = document.createElement('canvas'); c.width = c.height = 64;
@@ -244,6 +264,7 @@ async function boot() {
         sparks.burst(e.x, e.y, 24, { speed: 5, life: 0.6, size: 0.6, drag: 4, colors: RAINBOW.concat(['#ffffff']) });
         break;
       case 'respawn':
+        herdTrail = [];
         sfx.play('respawn'); musicSync();
         if (Math.abs(cam.x - player.x) > 18) cam.snap(player);
         sparks.burst(e.x, e.y, 16, { speed: 3.5, life: 0.5, size: 0.5, colors: RAINBOW.concat(['#ffffff']) });
@@ -441,7 +462,7 @@ async function boot() {
         sfx.play('fanfare'); showBoss();
         for (let i = 0; i < 5; i++) sparks.burst(e.x + (i - 2) * 1.2, e.y + 1 + (i % 2), 26, { speed: 6, life: 1.2, size: 0.7, g: 3, colors: RAINBOW.concat(['#ffffff']) });
         items.goal?.unlock();
-        toast(`${e.name} is happy!`, boss.kind === 'storm' ? 'The storm is gone! Run to the finish.' : worldOf(levelId)?.friend ? `${worldOf(levelId).friend} is free! Run to the finish.` : worldOf(levelId)?.moonbeam ? 'A moonbeam shines where the finish is. Go and get it!' : worldOf(levelId)?.star ? 'A friendship star shines where the finish is. Go and get it!' : 'A rainbow piece shines where the finish is. Go and get it!');
+        toast(`${e.name} is happy!`, boss.kind === 'storm' ? 'The storm is gone! Run to the finish.' : worldOf(levelId)?.friend ? `${worldOf(levelId).friend} is free! Run to the finish.` : worldOf(levelId)?.moonbeam ? 'A moonbeam shines where the finish is. Go and get it!' : worldOf(levelId)?.finale ? 'Gloom is smiling! Run to the finish together.' : worldOf(levelId)?.star ? 'A friendship star shines where the finish is. Go and get it!' : 'A rainbow piece shines where the finish is. Go and get it!');
         break;
       case 'corner': debug.flash('corner correction'); break;
       case 'ledge': debug.flash('ledge assist'); break;
@@ -496,6 +517,7 @@ async function boot() {
     else if (level.rhythm) toast('Run to the music!', 'Sparklemane runs by herself. Jump where the gems arc.');
     else if (level.dark && level.theme === 'castle') toast('Your horn shines', 'Sparklemane’s horn lights up the dark halls. Bump the crystal doors open.');
     else if (level.gimmick === 'gust') toast('Gusts!', 'Some winds come and go. When the white streaks fade, the wind is resting: go!');
+    else if (level.gimmick === 'herd') toast('Heart of the Sky', 'The whole herd runs with you now! One last run through everything you have learned, up to Gloom. Some Rainbow Gates ask for the missing number: 7 × ? = 56.');
     else if (level.gimmick === 'storm') toast('Storm’s Eye', 'Little thunderclouds flicker before they zap: wait for the bolt, then dash under. Everything you have learned comes back here!');
     else if (level.dark && level.theme === 'storm') toast('Into the dark storm', 'Only the lightning and the glowing mushrooms light the way.');
     else if (level.gimmick === 'stars') toast('Starlight Garden', 'Gravity is light here: you jump higher and float down slowly. Touch a golden star in the air for a fresh jump, and hop from star to star!');
@@ -627,6 +649,22 @@ async function boot() {
     unicorn.root.rotation.x = flipK * Math.PI;
     unicorn.root.visible = !player.dead;
     unicorn.update(dt, player);
+    if (herd && herd[0].root.visible) {
+      if (running) {
+        herdTrail.push({ t: time, x: rx, y: ry, state: player.state, facing: player.facing, vx: player.vx, vy: player.vy, grounded: player.grounded, flapTime: player.flapTime, flying: player.flying, dead: player.dead });
+        while (herdTrail.length > 2 && herdTrail[0].t < time - 2) herdTrail.shift();
+      }
+      herd.forEach((u, i) => {
+        const want = time - 0.22 * (i + 1);
+        let k = herdTrail.length - 1;
+        while (k > 0 && herdTrail[k].t > want) k--;
+        const s = herdTrail[k];
+        if (!s || player.dead) { u.root.visible = !!s && !s.dead; if (!s) return; }
+        else u.root.visible = !s.dead;
+        u.root.position.set(s.x - 0.3 * (i + 1), s.y, -0.5 - 0.32 * i);
+        u.update(dt, { ...s, flaps: 1, rail: null, x: s.x, y: s.y });
+      });
+    }
 
     rescueCloud.visible = !!player.rescue;
     if (player.rescue) rescueCloud.position.set(rx, ry - 0.05 + Math.sin(time * 8) * 0.03, 0.1);

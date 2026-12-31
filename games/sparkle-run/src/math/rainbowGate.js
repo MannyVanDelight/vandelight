@@ -80,7 +80,7 @@ export class RainbowGate {
   prog() { return { n: QUESTIONS_PER_GATE, done: this.done }; }
 
   ask(engine, now = 0) {
-    this.q = engine.next();
+    this.q = engine.next({ mix: this.finale });
     this.misses = 0; this.t0 = this.done ? now : 0;
     this.layoutBubbles(this.q.options);
     drawSign(this.signCanvas, this.q, 0, false, this.prog()); this.signTex.needsUpdate = true;

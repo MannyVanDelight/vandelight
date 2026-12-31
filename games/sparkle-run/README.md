@@ -6,7 +6,7 @@ fully offline on iPhone in landscape once it has been opened once.
 
 The unicorn is called **Sparklemane**.
 
-**Current stage:** nineteen worlds of eight stops each (Acts 1, 2 and 3 are complete: the rainbow and the Moon are restored; Act 4 has begun), picked from a **world map**,
+**Current stage:** all twenty worlds of eight stops each (Acts 1, 2 and 3 are complete: the rainbow and the Moon are restored; Act 4 has begun), picked from a **world map**,
 with a story that runs through them. The plan for all 20 worlds is in
 [ROADMAP.md](ROADMAP.md).
 
@@ -562,7 +562,28 @@ brambles.
 | 19-5 Blackout | **Dark**: thunderclouds, a sleepy ghost bridge, crystal doors, a jack up to a hidden ledge | Apples above the ghost bridge, above the ledge and near the exit; the moon shard on the ledge |
 | 19-6 Lightning Flight | **Sky level** | As in 6-6 |
 | 19-7 Thunder Drums | **Rhythm run** | As in 6-7 |
-| 19-8 Thundertot | **Boss**: the storm's littlest grey cloud with a lightning-bolt cap. Like Captain Puff he takes a big breath and blows, sends little rain clouds, and sags when he runs out of breath. Hop on him 3 times. | Apples on the ledges and above the boss |
+| 19-8 Thundertot | **Boss**: the storm's littlest grey cloud with a lightning-bolt cap. Like Sir Huffalot he takes a big breath and blows, sends little rain clouds, and sags when he runs out of breath. Hop on him 3 times. | Apples on the ledges and above the boss |
+
+## World 20: Heart of the Sky
+
+The finale. The storm has cleared into a golden sunrise; the castle stands
+far away under a rainbow, with rosy rock and flowers in every colour. The
+whole herd (Breeze, Snowdrop, Coral, Cogsworth and Stella) runs along behind
+Sparklemane in every level, a little further back each. One level recaps
+each act, then the last climb leads to Gloom. In Rainbow Gates mode, half
+the questions here are **missing-number** questions: 7 × ? = 56, with three
+numbers from 1–12 to choose from.
+
+| Level | Recap | Secrets |
+|---|---|---|
+| 20-1 Rainbow Homecoming | Act 1: a rainbow rail, rails over a pit, a candy updraft up to a long glide | Apples above the first rail, above the glide and above the spring; the moon shard above the high ledge |
+| 20-2 The Herd Runs | Act 2: a tail wind, moving plates with a rest rock, bouncy clouds and crumbly clouds | Apples above the rest rock, above the bouncy clouds and above the spring; the moon shard above the crumbly clouds |
+| 20-3 Moonbeam Path | Act 3: a geyser to a ledge, a sleepy ghost bridge, a magic mirror bridge | Apples above the ghosts, above the mirror bridge and above the spring; the moon shard high above the mirror bridge |
+| 20-4 Friendship Bridge | Act 4: jack-in-the-boxes up toy towers, wind-up cars, a long chain of hop stars | Apples above the cars, above the star chain and above the spring; the moon shard above the chain |
+| 20-5 Heart of the Sky | The last climb: a spring staircase and a glide, a tail wind over crumbly clouds, a geyser and a wall-kick | Apples above the clouds, above the geyser ledge and above the spring; the moon shard above the wall |
+| 20-6 Rainbow Flight | **Sky level** | As in 6-6 |
+| 20-7 Celebration Song | **Rhythm run** | As in 6-7 |
+| 20-8 Gloom | **Boss**, but a friendly one: Gloom is a soft little shadow with big eyes and a tiny star on an antenna. Their sad shadow-drops fall from above; when they get tired and float low, give them a friendly boop on the head. After 3 boops Gloom glows lilac and smiles. The ending: Gloom joins the herd, a big celebration at the castle, then **The End**. | Apples on the ledges and above Gloom |
 
 ## The Practice field (sandbox)
 
@@ -636,6 +657,7 @@ levels/w16-*.json        World 16 (Dreamy Clouds)
 levels/w17-*.json        World 17 (Toybox Tower)
 levels/w18-*.json        World 18 (Starlight Garden)
 levels/w19-*.json        World 19 (Storm's Eye)
+levels/w20-*.json        World 20 (Heart of the Sky)
 tools/make_levels.py     builds the level files
 src/main.js              boot and game loop (fixed 60 Hz physics, interpolated drawing)
 src/tuning.js            every movement number, plus the debug panel slider ranges
@@ -670,7 +692,7 @@ src/ui/                  rotate overlay, tuning panel, menus, world map, story c
 4. ~~Math Mode~~ first pass done: Rainbow Gates with bubbles, hints, spaced repetition, grown-ups screen. Still to come: other gate types (stepping stones, missing factor, treasure chest, finale), number-pad answers, speedy star
 5. Offline packaging: manifest, service worker and icons are in; only the airplane-mode check on a phone is left
 6. ~~World 1 levels and rhythm run~~ done, ~~world map~~ done. Still to come: save slots, wardrobe, level editor, Night versions (the moon shards)
-7. ~~World 2~~ done, with wings instead of the dash, a sky level and a boss in each world, and the story. ~~World 3~~, ~~World 4~~ and ~~World 5~~, ~~World 6~~, ~~World 7~~, ~~World 8~~, ~~World 9~~, ~~World 10~~, ~~World 11~~, ~~World 12~~, ~~World 13~~, ~~World 14~~, ~~World 15~~, ~~World 16~~, ~~World 17~~, ~~World 18~~ and ~~World 19~~ done (glide, updrafts, wall-kick, Pip, horn shine, the Grumble Storm, wind, ice, horn stomp, swimming, bubbles, gears, switches, star steps, telescopes, lily pads, fireflies, sand slides, sinking sand, steam geysers, friendly ghosts, see-through walls, magic mirrors, gravity flip, wind-up toys, jack-in-the-boxes, low gravity, hop stars, thunderclouds). Acts 1, 2 and 3 are complete. Still to come: World 20 as laid out in ROADMAP.md, Wish Stars, Night versions, Herd Replay
+7. ~~World 2~~ done, with wings instead of the dash, a sky level and a boss in each world, and the story. ~~World 3~~, ~~World 4~~ and ~~World 5~~, ~~World 6~~, ~~World 7~~, ~~World 8~~, ~~World 9~~, ~~World 10~~, ~~World 11~~, ~~World 12~~, ~~World 13~~, ~~World 14~~, ~~World 15~~, ~~World 16~~, ~~World 17~~, ~~World 18~~, ~~World 19~~ and ~~World 20~~ done (glide, updrafts, wall-kick, Pip, horn shine, the Grumble Storm, wind, ice, horn stomp, swimming, bubbles, gears, switches, star steps, telescopes, lily pads, fireflies, sand slides, sinking sand, steam geysers, friendly ghosts, see-through walls, magic mirrors, gravity flip, wind-up toys, jack-in-the-boxes, low gravity, hop stars, thunderclouds) and the finale with the herd and Gloom. All four acts are complete. as laid out in ROADMAP.md, Wish Stars, Night versions, Herd Replay
 8. Polish: music, juice, performance pass on a real iPhone
 
 Still open from the handover: whether to add same-device co-op later.

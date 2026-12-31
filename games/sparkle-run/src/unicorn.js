@@ -20,12 +20,14 @@ export function toonGradient() {
 }
 
 export class Unicorn {
-  constructor(gradient) {
+  // look (World 20 herd): { coat, mane } colours for a friend unicorn
+  constructor(gradient, look = null) {
+    this.look = look;
     this.root = new THREE.Group();     // positioned by main.js
     this.body = new THREE.Group();     // squash/stretch + turning
     this.root.add(this.body);
     const toon = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.5, metalness: 0, ...extra });
-    const white = toon('#fff7fc'), hoof = toon('#f6a6c8'), gold = toon('#ffd36b', { emissive: '#7a4a00', emissiveIntensity: 0.4, roughness: 0.3, metalness: 0.3 });
+    const white = toon(look ? look.coat : '#fff7fc'), hoof = toon('#f6a6c8'), gold = toon('#ffd36b', { emissive: '#7a4a00', emissiveIntensity: 0.4, roughness: 0.3, metalness: 0.3 });
 
     // Torso
     const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.33, 0.62, 6, 12), white);
@@ -200,7 +202,8 @@ export class Unicorn {
     this.charged += ((ready ? 1 : 0) - this.charged) * Math.min(1, dt * (ready ? 12 : 8));
     this.flash = Math.max(0, this.flash - dt * 3);
     this.maneMats.forEach((m, i) => {
-      m.color.set(RAINBOW[i]).lerp(GREY, 1 - this.charged);
+      if (this.look) m.color.set(this.look.mane[i % this.look.mane.length]);
+      else m.color.set(RAINBOW[i]).lerp(GREY, 1 - this.charged);
       m.emissive.setScalar(this.flash * 0.6);
     });
 

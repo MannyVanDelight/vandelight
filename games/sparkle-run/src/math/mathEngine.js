@@ -93,7 +93,7 @@ export class MathEngine {
   }
 
   // Pick the next fact. Returns { a, b, answer, options[3], k }.
-  next() {
+  next(opts = {}) {
     const pool = this.pool();
     const d = this.data;
     const notLast = (list) => (list.length > 1 ? list.filter(x => x.k !== this.last) : list);
@@ -124,6 +124,8 @@ export class MathEngine {
     // Show either order: 7 × 6 or 6 × 7.
     const [a, b] = Math.random() < 0.5 ? [choice.a, choice.b] : [choice.b, choice.a];
     const answer = a * b;
+    // Finale gates (World 20): half the time, ask for the missing number instead: 7 × ? = 56
+    if (opts.mix && Math.random() < 0.5) return { k: choice.k, a, b, answer: b, product: answer, missing: true, options: shuffle([b, ...missingDistractors(a, b)]) };
     return { k: choice.k, a, b, answer, options: shuffle([answer, ...distractors(a, b)]) };
   }
 
@@ -171,6 +173,16 @@ export function distractors(a, b) {
   const out = [];
   for (const v of pool) {
     if (v > 0 && v !== ans && !out.includes(v)) out.push(v);
+    if (out.length === 2) break;
+  }
+  return out;
+}
+
+// Wrong answers for a missing-number question: neighbouring numbers 1–12.
+export function missingDistractors(a, b) {
+  const out = [];
+  for (const v of shuffle([b + 1, b - 1, b + 2, b - 2, a])) {
+    if (v >= 1 && v <= 12 && v !== b && !out.includes(v)) out.push(v);
     if (out.length === 2) break;
   }
   return out;

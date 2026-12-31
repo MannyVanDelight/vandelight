@@ -44,6 +44,13 @@ export const THEMES = {
     pebbles: ['#ffe066', '#b9a2ff', '#ffffff'], chasm: ['#7a6ab0', '#1d1538'], bramble: '#6a3f8f',
     light: { hemi: 0.75, sun: 1.1, fill: 1.0, rim: 1.2, bg: '#8f7fc8', ground: '#d9cdf0' },
   },
+  // Heart of the Sky: warm rosy rock, bright spring grass, flowers in every colour
+  heart: {
+    earth: { h: 0.95, hd: 0.02, s: 0.45, l: 0.72 }, strata: 0.05, grass: { h: 0.32, s: 0.6, l: 0.62 }, drip: '#9fe08a', tuft: '#b8f0a0',
+    flowers: ['#ff5c8a', '#ffd93d', '#4fc3f7', '#9b7bff', '#ff9f43'], flowerGlow: 0.2, shroom: '#ff9fd0', shroomGlow: 0.3,
+    pebbles: ['#ffd8e8', '#ffe8c8', '#e8d8ff'], chasm: ['#ffc8e0', '#d8a8ff'], bramble: '#8a4a7a',
+    light: { hemi: 1.15, sun: 1.25, fill: 0.9, rim: 1.1, bg: '#ffd8e8', ground: '#ffe8d0' },
+  },
   // Storm's Eye: dark slate rock, silver-blue grass bent by the wind, little yellow flowers
   storm: {
     earth: { h: 0.7, hd: 0.02, s: 0.12, l: 0.4 }, strata: 0.06, grass: { h: 0.58, s: 0.25, l: 0.62 }, drip: '#9ab0d0', tuft: '#b0c4e0',
@@ -371,6 +378,9 @@ const SKIES = {
   // Rainbow Castle: above the clouds, under the Grumble Storm; towers just behind the path
   castle: { top: '#3d3478', mid: '#8f7fc8', horizon: '#ffd6ec', fog: '#b9a8e0', fogNear: 40, fogFar: 200, mtn: ['#ffffff', '#f4ecff'], cap: '#ffffff',
     hills: ['#ffffff', '#f4ecff'], trees: ['#ff9fd6', '#b9a2ff'], trunk: '#ffffff', bush: ['#ffffff', '#f4ecff'], towers: true, sun: false, cloud: '#8a80b8', noCastle: true, stormSky: true },
+  // Heart of the Sky: a golden sunrise after the storm, the castle far away
+  heart: { top: '#ff9fcf', mid: '#ffc8b0', horizon: '#fff0c0', fog: '#ffe0d8', fogNear: 45, fogFar: 220, mtn: ['#e8b8e0', '#f0c8e8'], cap: '#ffffff',
+    hills: ['#b8e8a0', '#c8f0b0'], trees: ['#ff9fd6', '#ffd36b', '#9fd8ff'], trunk: '#ffffff', bush: ['#b8e8a0', '#ffd8f0'], sun: true, cloud: '#ffffff' },
   // Storm's Eye: a dark swirling storm all around, a calm bright eye far above
   storm: { top: '#2a2a50', mid: '#5a5a88', horizon: '#a8a0c8', fog: '#5a5878', fogNear: 35, fogFar: 180, mtn: ['#3a3a5a', '#444466'], cap: '#8a8ab0',
     hills: ['#3a3a58', '#454566'], trees: ['#5a5a80', '#6a6a90'], trunk: '#3a3a50', bush: ['#3a3a58', '#454566'], stormSky: true, vortex: true, sun: false, cloud: '#6a6890', noCastle: true },

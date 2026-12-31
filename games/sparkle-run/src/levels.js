@@ -255,6 +255,19 @@ export const WORLDS = [
       { id: 'w19-boss', name: 'Thundertot', blurb: 'Win the last friendship star', node: [915, 175], boss: true },
     ],
   },
+  {
+    n: 20, name: 'Heart of the Sky', theme: 'heart', ability: 'The whole herd runs with you', abilityHint: 'Breeze, Snowdrop, Coral, Cogsworth and Stella run along behind you! One last run through everything you have learned. Some Rainbow Gates ask for the missing number: 7 × ? = 56.', finale: true,
+    levels: [
+      { id: 'w20-l1', name: 'Rainbow Homecoming', blurb: 'Rails and updrafts', node: [75, 300] },
+      { id: 'w20-l2', name: 'The Herd Runs', blurb: 'Wind and clouds', node: [195, 185] },
+      { id: 'w20-l3', name: 'Moonbeam Path', blurb: 'Ghosts and mirrors', node: [315, 300] },
+      { id: 'w20-l4', name: 'Friendship Bridge', blurb: 'Toys and stars', node: [435, 185] },
+      { id: 'w20-l5', name: 'Heart of the Sky', blurb: 'The last climb', node: [555, 300] },
+      { id: 'w20-sky', name: 'Rainbow Flight', blurb: 'Fly!', node: [675, 185], sky: true },
+      { id: 'w20-l6', name: 'Celebration Song', blurb: 'Run to the music', node: [795, 300], beat: true },
+      { id: 'w20-boss', name: 'Gloom', blurb: 'Make a friend', node: [915, 175], boss: true },
+    ],
+  },
 ];
 export const CHAIN = WORLDS.flatMap(w => w.levels);
 export const ALL_LEVELS = [PRACTICE, ...CHAIN];

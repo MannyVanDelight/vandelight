@@ -7,7 +7,7 @@ next open item, ticks it off here, and notes anything left unfinished under
 ## Size of the game
 
 - 20 worlds, 8 stops each: 5 levels, 1 sky level, 1 rhythm run, 1 boss.
-- 160 stops in total. Done so far: 152 (Worlds 1–19; Acts 1, 2 and 3 complete, Act 4 started).
+- 160 stops in total. Done so far: 160 (Worlds 1–20, the whole game; Acts 1, 2 and 3 complete, Act 4 started).
 - Pace: about one world per build session.
 
 ## The story in one breath
@@ -75,7 +75,7 @@ Goal: reach Gloom and make friends, not fight.
 | 17 | Toybox Tower ✅ | Wind-up toy cars that drive off when you hop on, jack-in-the-boxes that pop you up, tumbling toy blocks (boss: Teddy Tumble; second friendship star) |
 | 18 | Starlight Garden ✅ | Low gravity (higher, floatier jumps), golden hop stars for a fresh jump in mid-air, star chains and spires (boss: Nebula the Star Whale; third friendship star) |
 | 19 | Storm's Eye ✅ | All moves mixed (wind, wall-kicks, springs, crumbly clouds, jacks, geysers, hop stars, dream bubbles, mirrors, wind-up cars, sleepy ghosts, crystal doors), plus little thunderclouds that flicker and then zap (boss: Thundertot; fourth friendship star) |
-| 20 | Heart of the Sky | Final run with the whole herd |
+| 20 | Heart of the Sky ✅ | Final run with the whole herd running behind you: one recap level per act, then the last climb (boss: Gloom; a friendly boop, not a fight). Rainbow Gates also ask for the missing number |
 
 - World 20 ending: Gloom is cheered up and joins the herd. Big celebration,
   then credits.
@@ -94,7 +94,7 @@ Goal: reach Gloom and make friends, not fight.
 - World 5 on: stepping stones (step on the right answer).
 - World 10 on: missing factor (? × 7 = 56).
 - World 15 on: treasure chests (open the chest with the right answer).
-- World 20: the finale gate mixes all types.
+- World 20: the finale gate mixes all types. (Done for the two types that exist: the usual question and the missing number, 7 × ? = 56. Stepping stones and treasure chests are not built yet.)
 
 ## Build order per world
 

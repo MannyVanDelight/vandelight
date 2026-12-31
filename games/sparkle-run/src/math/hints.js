@@ -29,7 +29,7 @@ export function drawSign(canvas, q, misses, solved, prog = null) {
   }
 
   // Question
-  const qText = solved ? `${q.a} × ${q.b} = ${q.answer}` : `${q.a} × ${q.b} = ?`;
+  const qText = q.missing ? (solved ? `${q.a} × ${q.b} = ${q.product}` : `${q.a} × ? = ${q.product}`) : solved ? `${q.a} × ${q.b} = ${q.answer}` : `${q.a} × ${q.b} = ?`;
   g.textAlign = 'center'; g.textBaseline = 'middle';
   g.font = `900 ${misses === 0 && !solved ? 104 : 80}px ${FONT}`;
   g.fillStyle = '#3d2466';

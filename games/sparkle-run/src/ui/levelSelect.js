@@ -146,6 +146,13 @@ SCENERY.storm = `<defs><radialGradient id="skySt" cx=".5" cy=".3" r=".8"><stop o
     <g fill="none" stroke-width="22" opacity=".55"><ellipse cx="500" cy="126" rx="170" ry="60" stroke="#6a6890"/><ellipse cx="500" cy="126" rx="300" ry="105" stroke="#55537a"/><ellipse cx="500" cy="126" rx="440" ry="150" stroke="#4a4870"/></g>
     <g fill="#ffe04a"><path d="M180 60 l22 0 -12 30 16 0 -34 50 10 -36 -14 0z"/><path d="M820 80 l18 0 -10 24 13 0 -28 40 8 -29 -11 0z"/></g>
     <g fill="#3a3a58"><ellipse cx="180" cy="470" rx="420" ry="190"/><ellipse cx="820" cy="480" rx="420" ry="190" fill="#454566"/></g>`;
+SCENERY.heart = `<defs><linearGradient id="skyHt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9fcf"/><stop offset=".55" stop-color="#ffc8b0"/><stop offset="1" stop-color="#fff0c0"/></linearGradient></defs>
+    <rect width="1000" height="420" fill="url(#skyHt)"/>
+    <circle cx="500" cy="300" r="90" fill="#fff6c8"/>
+    <g fill="none" stroke-width="16" opacity=".75"><path d="M120 330 A380 290 0 0 1 880 330" stroke="#ff5c8a"/><path d="M136 330 A364 274 0 0 1 864 330" stroke="#ffd93d"/><path d="M152 330 A348 258 0 0 1 848 330" stroke="#6bdc6b"/><path d="M168 330 A332 242 0 0 1 832 330" stroke="#4fc3f7"/><path d="M184 330 A316 226 0 0 1 816 330" stroke="#9b7bff"/></g>
+    <g fill="#ffffff"><ellipse cx="150" cy="90" rx="60" ry="20"/><ellipse cx="190" cy="80" rx="40" ry="22"/><ellipse cx="820" cy="120" rx="60" ry="20"/><ellipse cx="860" cy="110" rx="40" ry="22"/></g>
+    <g fill="#ffffff"><rect x="470" y="190" width="60" height="70"/><rect x="455" y="170" width="20" height="90"/><rect x="525" y="170" width="20" height="90"/><path d="M455 170 l10 -22 10 22z M525 170 l10 -22 10 22z M470 190 l30 -40 30 40z" fill="#ff9fd0"/></g>
+    <g fill="#b8e8a0"><ellipse cx="180" cy="470" rx="420" ry="190"/><ellipse cx="820" cy="480" rx="420" ry="190" fill="#c8f0b0"/></g>`;
 const DARK_MAP = { cave: true, woods: true, moon: true, manor: true, starlight: true, storm: true };
 
 export function initLevelSelect(h) {
