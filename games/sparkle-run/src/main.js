@@ -579,7 +579,9 @@ async function boot() {
     click,
   });
   initParentScreen({ engine, settings, saveSettings });
-  addEventListener('pointerdown', () => sfx.unlock(), { passive: true });
+  // Every tap wakes the sound (iOS needs a tap; touchend and click count as one there)
+  for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) addEventListener(ev, () => sfx.unlock(), { passive: true });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && sfx.ctx && sfx.ctx.state !== 'running') sfx.ctx.resume().catch(() => {}); });
 
   // ---- Resize ----
   const resize = () => {

@@ -1,6 +1,6 @@
 // Sparkle Run offline cache. Bump VERSION whenever you upload a changed file,
 // and add any new file to FILES.
-const VERSION = 'sparkle-run-v26';
+const VERSION = 'sparkle-run-v27';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
   './lib/three.module.min.js',

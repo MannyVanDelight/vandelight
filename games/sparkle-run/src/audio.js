@@ -1,12 +1,39 @@
 // Synthesized sound effects (handover §12). No files needed.
 // iOS only allows audio after a tap, so unlock() is called from the first tap.
 
-const PENTA = [0, 2, 4, 7, 9];   // pentatonic: random notes always sound nice
+const PENTA = [0, 2, 4, 7, 9];
+
+// A tiny silent WAV (0.25 s, 8 kHz, 8-bit), made on the spot so no file is needed
+function silentWav() {
+  const n = 2000, b = new Uint8Array(44 + n), v = new DataView(b.buffer);
+  const str = (o, s) => [...s].forEach((c, i) => (b[o + i] = c.charCodeAt(0)));
+  str(0, 'RIFF'); v.setUint32(4, 36 + n, true); str(8, 'WAVEfmt '); v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true);
+  v.setUint16(32, 1, true); v.setUint16(34, 8, true); str(36, 'data'); v.setUint32(40, n, true);
+  b.fill(128, 44);
+  return URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
+}   // pentatonic: random notes always sound nice
 
 export class Sfx {
   constructor() { this.ctx = null; this.muted = false; this.volume = 0.6; }
 
   unlock() {
+    // iPhone: Web Audio stays silent while the ring/silent switch is on silent,
+    // unless the page plays as media. Ask for the "playback" audio session
+    // (Safari 17+), and on older iOS loop a silent <audio> clip, which does the same.
+    if (!this.sessionSet) {
+      this.sessionSet = true;
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* not supported */ }
+      if (!navigator.audioSession && /iPhone|iPad|iPod/.test(navigator.userAgent)) {
+        try {
+          const a = document.createElement('audio');
+          a.setAttribute('x-webkit-airplay', 'deny'); a.preload = 'auto'; a.loop = true;
+          a.src = silentWav(); a.play().catch(() => {});
+          this.silent = a;
+        } catch (e) { /* no audio element: game sounds still work with the switch on ring */ }
+      }
+    }
+    if (this.silent && this.silent.paused) this.silent.play().catch(() => {});
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
@@ -20,7 +47,8 @@ export class Sfx {
       const d = this.noise.getChannelData(0);
       for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
     }
-    if (this.ctx.state === 'suspended') this.ctx.resume();
+    // 'suspended' before the first tap, 'interrupted' on iOS after a call or the app was in the background
+    if (this.ctx.state !== 'running') this.ctx.resume().catch(() => {});
   }
 
   setMuted(m) { this.muted = m; this.applyVolume(); }
